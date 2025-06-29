@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS experience_categories (
 ) ENGINE=InnoDB;
 
 -- EXPERIENCES TABLE
+
 CREATE TABLE IF NOT EXISTS experiences (
                                            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
                                            host_id INT UNSIGNED,
@@ -34,22 +35,27 @@ CREATE TABLE IF NOT EXISTS experiences (
                                            privatePrice INT,
                                            groupMinAttendees INT,
                                            groupMaxAttendees INT,
+                                           rating DECIMAL(2,1) DEFAULT 0.0,
+                                           reviews_count INT DEFAULT 0,
                                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                                            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                                            FOREIGN KEY (host_id) REFERENCES users(id),
                                            FOREIGN KEY (category_id) REFERENCES experience_categories(id)
 ) ENGINE=InnoDB;
 
+
+
 # AVAILABILITY TABLE
 CREATE TABLE IF NOT EXISTS availability (
-                                            id BIGINT(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                                            experience_id BIGINT(20) NOT NULL,
+                                            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                                            experience_id INT UNSIGNED NOT NULL,
                                             available_date DATE,
                                             start_time TIME,
                                             end_time TIME,
                                             capacity INT,
                                             FOREIGN KEY (experience_id) REFERENCES experiences(id)
 ) ENGINE=InnoDB;
+
 
 
 -- BOOKINGS TABLE
