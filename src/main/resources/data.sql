@@ -17,7 +17,10 @@ INSERT INTO experience_categories (id, name, description) VALUES
                                                               (5, 'Nature', 'Wildlife and natural exploration'),
                                                               (6, 'Food', 'Tasting tours and culinary events');
 
-INSERT INTO experiences (host_id, category_id, title, description, location, duration_minutes, session_type, groupPricePerPerson, privatePrice, groupMinAttendees, groupMaxAttendees, rating, reviews_count)
+INSERT INTO experiences
+(host_id, category_id, title, description, location, duration_minutes, session_type,
+ group_price_per_person, private_price, group_min_attendees, group_max_attendees,
+ rating, reviews_count)
 VALUES
     (1, 1, 'Sunset Kayaking', 'Paddle under golden skies along the scenic coastline.', 'Brighton Beach, UK', 120, 'Group', 35, 150, 2, 8, 4.7, 15),
     (2, 2, 'Sushi Masterclass', 'Learn authentic sushi with a Tokyo chef.', 'Tokyo, Japan', 90, 'Group', 55, 220, 3, 10, 4.9, 32),
