@@ -1,0 +1,26 @@
+package com.mybeez.teamb.controller;
+
+import com.mybeez.teamb.service.SearchService;
+import com.mybeez.teamb.model.Experience;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/search")
+@CrossOrigin(origins = "http://localhost:3000")
+public class SearchController {
+
+    private final SearchService searchService;
+
+    public SearchController(SearchService searchService) {
+        this.searchService = searchService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Experience>> search(@RequestParam String keyword) {
+        List<Experience> results = searchService.searchExperiences(keyword);
+        return ResponseEntity.ok(results);
+    }
+}

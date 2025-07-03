@@ -1,7 +1,7 @@
 package com.mybeez.teamb.controller;
 
-import com.mybeez.teamb.model.Experience;
 import com.mybeez.teamb.service.ExperienceService;
+import com.mybeez.teamb.model.Experience;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
