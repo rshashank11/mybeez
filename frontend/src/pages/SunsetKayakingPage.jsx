@@ -265,7 +265,7 @@ export default function SunsetKayakingPage() {
             </div>
             <div className="border-t mt-12 pt-8">
                 <h3 className="text-xl font-semibold mb-2">Where you’ll be</h3>
-                <p className="text-sm text-gray-600 mb-4">Greater London, England, United Kingdom</p>
+                <p className="text-sm text-gray-600 mb-4">Brighton, England, United Kingdom</p>
                 <div className="rounded-xl overflow-hidden shadow-lg">
                     <iframe
                         title="Location Map"
@@ -273,7 +273,8 @@ export default function SunsetKayakingPage() {
                         height="400"
                         frameBorder="0"
                         style={{ border: 0 }}
-                        src={`https://www.google.com/maps/embed/v1/place?key=YOUR_KEY&q=Stratford,London,UK`}
+                        src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBcIkX9V9VbeE_86MKyJE1OpOTkozFvQwA&q=${encodeURIComponent(experience.location)}`}
+
                         allowFullScreen
                     ></iframe>
                 </div>
