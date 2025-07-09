@@ -11,23 +11,25 @@ import java.util.List;
 @Repository
 public interface ExperienceRepository extends JpaRepository<Experience, Long> {
 
+    // Simple keyword search
     @Query("""
         SELECT e FROM Experience e
-        WHERE LOWER(e.title) LIKE CONCAT('%', :keyword, '%') 
-           OR LOWER(e.description) LIKE CONCAT('%', :keyword, '%') 
-           OR LOWER(e.location) LIKE CONCAT('%', :keyword, '%') 
-           OR LOWER(e.sessionType) LIKE CONCAT('%', :keyword, '%')
+        WHERE LOWER(e.title) LIKE CONCAT('%', LOWER(:keyword), '%')
+           OR LOWER(e.description) LIKE CONCAT('%', LOWER(:keyword), '%')
+           OR LOWER(e.location) LIKE CONCAT('%', LOWER(:keyword), '%')
+           OR LOWER(CAST(e.sessionType AS string)) LIKE CONCAT('%', LOWER(:keyword), '%')
     """)
     List<Experience> searchByKeyword(@Param("keyword") String keyword);
 
+    // Flexible multi-criteria filter
     @Query("""
         SELECT e FROM Experience e
         WHERE 
             (:keyword IS NULL OR 
-             LOWER(e.title) LIKE CONCAT('%', :keyword, '%') OR 
-             LOWER(e.description) LIKE CONCAT('%', :keyword, '%') OR 
-             LOWER(e.location) LIKE CONCAT('%', :keyword, '%') OR 
-             LOWER(e.sessionType) LIKE CONCAT('%', :keyword, '%'))
+             LOWER(e.title) LIKE CONCAT('%', LOWER(:keyword), '%') OR 
+             LOWER(e.description) LIKE CONCAT('%', LOWER(:keyword), '%') OR 
+             LOWER(e.location) LIKE CONCAT('%', LOWER(:keyword), '%') OR 
+             LOWER(CAST(e.sessionType AS string)) LIKE CONCAT('%', LOWER(:keyword), '%'))
         AND (:categoryId IS NULL OR e.categoryId = :categoryId)
         AND (:sessionType IS NULL OR e.sessionType = :sessionType)
         AND (:minDuration IS NULL OR e.durationMinutes >= :minDuration)

@@ -16,24 +16,4 @@ public class ExperienceService {
     public List<Experience> getAllExperiences() {
         return experienceRepository.findAll();
     }
-
-    public List<Experience> filterExperiences(
-            String keyword,
-            Integer categoryId,
-            Experience.SessionType sessionType,
-            Integer minDuration,
-            Integer maxDuration,
-            Integer minPrice,
-            Integer maxPrice
-    ) {
-        return experienceRepository.filterExperiences(
-                keyword != null ? keyword.toLowerCase() : null,
-                categoryId,
-                sessionType,
-                minDuration,
-                maxDuration,
-                minPrice,
-                maxPrice
-        );
-    }
 }
