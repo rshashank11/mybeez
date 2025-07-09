@@ -28,17 +28,16 @@ public class Experience {
     @Column(name = "session_type")
     private SessionType sessionType;
 
-    // FIXED: these now map to your snake_case DB columns
-    @Column(name = "group_price_per_person")
+    @Column(name = "groupPricePerPerson")
     private int groupPricePerPerson;
 
-    @Column(name = "private_price")
+    @Column(name = "privatePrice")
     private int privatePrice;
 
-    @Column(name = "group_min_attendees")
+    @Column(name = "groupMinAttendees")
     private int groupMinAttendees;
 
-    @Column(name = "group_max_attendees")
+    @Column(name = "groupMaxAttendees")
     private int groupMaxAttendees;
 
     private double rating;
@@ -57,7 +56,7 @@ public class Experience {
         Group
     }
 
-    // --- Getters & Setters ---
+    // Getters and setters below (generate them as usual)
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

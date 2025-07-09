@@ -72,3 +72,14 @@ CREATE TABLE IF NOT EXISTS availability (
 #                                         FOREIGN KEY (experience_id) REFERENCES experiences(id),
 #                                         FOREIGN KEY (availability_id) REFERENCES availability(id)
 # ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS experience_images (
+                                                 id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                                                 experience_id INT UNSIGNED NOT NULL,
+                                                 url TEXT NOT NULL,
+                                                 alt_text TEXT,
+                                                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                                                 FOREIGN KEY (experience_id) REFERENCES experiences(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB;
+
