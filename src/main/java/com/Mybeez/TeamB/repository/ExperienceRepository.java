@@ -11,10 +11,37 @@ import java.util.List;
 @Repository
 public interface ExperienceRepository extends JpaRepository<Experience, Long> {
 
-    @Query("SELECT e FROM Experience e " +
-            "WHERE LOWER(e.title) LIKE %:keyword% " +
-            "OR LOWER(e.description) LIKE %:keyword% " +
-            "OR LOWER(e.location) LIKE %:keyword% " +
-            "OR LOWER(e.sessionType) LIKE %:keyword%")
+    @Query("""
+        SELECT e FROM Experience e
+        WHERE LOWER(e.title) LIKE CONCAT('%', :keyword, '%') 
+           OR LOWER(e.description) LIKE CONCAT('%', :keyword, '%') 
+           OR LOWER(e.location) LIKE CONCAT('%', :keyword, '%') 
+           OR LOWER(e.sessionType) LIKE CONCAT('%', :keyword, '%')
+    """)
     List<Experience> searchByKeyword(@Param("keyword") String keyword);
+
+    @Query("""
+        SELECT e FROM Experience e
+        WHERE 
+            (:keyword IS NULL OR 
+             LOWER(e.title) LIKE CONCAT('%', :keyword, '%') OR 
+             LOWER(e.description) LIKE CONCAT('%', :keyword, '%') OR 
+             LOWER(e.location) LIKE CONCAT('%', :keyword, '%') OR 
+             LOWER(e.sessionType) LIKE CONCAT('%', :keyword, '%'))
+        AND (:categoryId IS NULL OR e.categoryId = :categoryId)
+        AND (:sessionType IS NULL OR e.sessionType = :sessionType)
+        AND (:minDuration IS NULL OR e.durationMinutes >= :minDuration)
+        AND (:maxDuration IS NULL OR e.durationMinutes <= :maxDuration)
+        AND (:minPrice IS NULL OR e.groupPricePerPerson >= :minPrice)
+        AND (:maxPrice IS NULL OR e.groupPricePerPerson <= :maxPrice)
+    """)
+    List<Experience> filterExperiences(
+            @Param("keyword") String keyword,
+            @Param("categoryId") Integer categoryId,
+            @Param("sessionType") Experience.SessionType sessionType,
+            @Param("minDuration") Integer minDuration,
+            @Param("maxDuration") Integer maxDuration,
+            @Param("minPrice") Integer minPrice,
+            @Param("maxPrice") Integer maxPrice
+    );
 }
