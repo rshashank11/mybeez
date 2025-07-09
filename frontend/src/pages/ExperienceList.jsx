@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ExperienceCard from './ExperienceCard';
 import SearchBar from './SearchBar';
+import FiltersModal from './FiltersModal';
 
 export default function ExperienceList() {
     const [experiences, setExperiences] = useState([]);
@@ -8,11 +9,27 @@ export default function ExperienceList() {
     const [position, setPosition] = useState(0);
 
     useEffect(() => {
-        fetch('http://localhost:8080/api/experiences')
-            .then(response => response.json())
-            .then(data => setExperiences(data))
-            .catch(err => console.error('Error fetching experiences:', err));
+        fetchExperiences();
     }, []);
+
+    const fetchExperiences = (filters = {}) => {
+        const params = new URLSearchParams();
+        Object.entries(filters).forEach(([key, value]) => {
+            if (value) params.append(key, value);
+        });
+
+        const url = params.toString()
+            ? `http://localhost:8080/api/experiences/filter?${params.toString()}`
+            : `http://localhost:8080/api/experiences`;
+
+        fetch(url)
+            .then(response => response.json())
+            .then(data => {
+                setExperiences(data);
+                setPosition(0);
+            })
+            .catch(err => console.error('Error fetching experiences:', err));
+    };
 
     const handleSearch = () => {
         if (!searchTerm.trim()) return;
@@ -31,56 +48,59 @@ export default function ExperienceList() {
 
     return (
         <div className="min-h-screen bg-white">
-            {/* Full width light gray background with search bar centered */}
-            <div className="w-full bg-[#f8f8f8] py-12">
-                <div className="max-w-4xl mx-auto px-6">
-                    <SearchBar
-                        searchTerm={searchTerm}
-                        setSearchTerm={setSearchTerm}
-                        handleSearch={handleSearch}
-                    />
+            {/* Header search & filters */}
+            <div className="w-full flex justify-center pt-8 pb-12 bg-white">
+                <div className="w-full max-w-screen-xl px-4">
+                    <div className="flex items-center justify-between gap-4 border border-gray-200 rounded-full shadow-sm px-6 py-4 bg-white">
+                        <SearchBar
+                            searchTerm={searchTerm}
+                            setSearchTerm={setSearchTerm}
+                            handleSearch={handleSearch}
+                        />
+                        <FiltersModal onApply={fetchExperiences} />
+                    </div>
                 </div>
             </div>
 
-            <div className="max-w-7xl mx-auto px-6 py-12">
-                <h1 className="text-3xl font-bold mb-10 text-center">Available Experiences</h1>
-
-                <div className="relative">
-                    <div className="overflow-hidden">
-                        <div
-                            className="flex transition-transform duration-500"
-                            style={{ transform: `translateX(-${position}px)` }}
+            {/* Title + arrows */}
+            <div className="max-w-7xl mx-auto px-6 flex justify-between items-center mb-6">
+                <h2 className="text-xl font-semibold flex items-center">
+                    Available experiences <span className="ml-1 text-2xl leading-none">›</span>
+                </h2>
+                {experiences.length > visibleCards && (
+                    <div className="flex space-x-3">
+                        <button
+                            onClick={() => setPosition(prev => Math.max(0, prev - cardWidth))}
+                            className="bg-white border shadow rounded-full w-8 h-8 flex items-center justify-center text-lg hover:bg-gray-100 transition"
                         >
-                            {experiences.length > 0 ? (
-                                experiences.map(exp => (
-                                    <div key={exp.id} className="flex-shrink-0 w-72 mr-4">
-                                        <ExperienceCard experience={exp} />
-                                    </div>
-                                ))
-                            ) : (
-                                <p className="text-center text-gray-500 mt-8 w-full">No results found.</p>
-                            )}
-                        </div>
+                            ‹
+                        </button>
+                        <button
+                            onClick={() => setPosition(prev => Math.min(maxPosition, prev + cardWidth))}
+                            className="bg-white border shadow rounded-full w-8 h-8 flex items-center justify-center text-lg hover:bg-gray-100 transition"
+                        >
+                            ›
+                        </button>
                     </div>
+                )}
+            </div>
 
-                    {experiences.length > visibleCards && (
-                        <>
-                            <button
-                                onClick={() => setPosition(prev => Math.max(0, prev - cardWidth))}
-                                className="absolute left-0 top-1/2 -translate-y-1/2 bg-white border shadow rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold hover:scale-110 hover:bg-gray-100 transition"
-                                style={{ transform: 'translate(-50%, -50%)' }}
-                            >
-                                ←
-                            </button>
-                            <button
-                                onClick={() => setPosition(prev => Math.min(maxPosition, prev + cardWidth))}
-                                className="absolute right-0 top-1/2 -translate-y-1/2 bg-white border shadow rounded-full w-10 h-10 flex items-center justify-center text-xl font-bold hover:scale-110 hover:bg-gray-100 transition"
-                                style={{ transform: 'translate(50%, -50%)' }}
-                            >
-                                →
-                            </button>
-                        </>
-                    )}
+            {/* Carousel */}
+            <div className="max-w-7xl mx-auto px-6 pb-12">
+                <div className="overflow-hidden">
+                    <div className="flex space-x-4 transition-transform duration-500"
+                         style={{ transform: `translateX(-${position}px)` }}>
+                        {experiences.length > 0 ? (
+                            experiences.map(exp => (
+                                <div key={exp.id}
+                                     className="flex-shrink-0 w-72 rounded-2xl overflow-hidden shadow hover:shadow-lg transition">
+                                    <ExperienceCard experience={exp} />
+                                </div>
+                            ))
+                        ) : (
+                            <p className="text-center text-gray-500 mt-8 w-full">No results found.</p>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>
