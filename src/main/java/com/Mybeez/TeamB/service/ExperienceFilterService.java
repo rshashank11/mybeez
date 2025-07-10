@@ -13,12 +13,22 @@ public class ExperienceFilterService {
     @Autowired
     private ExperienceRepository experienceRepository;
 
-    public List<Experience> filterExperiences(Integer categoryId, Integer minPrice, Integer maxPrice, Integer maxDuration) {
-        return experienceRepository.findAll().stream()
-                .filter(exp -> categoryId == null || exp.getCategoryId() == categoryId)
-                .filter(exp -> minPrice == null || exp.getGroupPricePerPerson() >= minPrice)
-                .filter(exp -> maxPrice == null || exp.getGroupPricePerPerson() <= maxPrice)
-                .filter(exp -> maxDuration == null || exp.getDurationMinutes() <= maxDuration)
-                .toList();
+    public List<Experience> filterExperiences(
+            String keyword,
+            Integer categoryId,
+            Experience.SessionType sessionType,
+            Integer minDuration,
+            Integer maxDuration,
+            Integer minPrice,
+            Integer maxPrice) {
+
+        return experienceRepository.filterExperiences(
+                keyword,
+                categoryId,
+                sessionType,
+                minDuration,
+                maxDuration,
+                minPrice,
+                maxPrice);
     }
 }

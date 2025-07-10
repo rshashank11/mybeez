@@ -28,16 +28,16 @@ public class Experience {
     @Column(name = "session_type")
     private SessionType sessionType;
 
-    @Column(name = "groupPricePerPerson")
+    @Column(name = "group_price_per_person")
     private int groupPricePerPerson;
 
-    @Column(name = "privatePrice")
+    @Column(name = "private_price")
     private int privatePrice;
 
-    @Column(name = "groupMinAttendees")
+    @Column(name = "group_min_attendees")
     private int groupMinAttendees;
 
-    @Column(name = "groupMaxAttendees")
+    @Column(name = "group_max_attendees")
     private int groupMaxAttendees;
 
     private double rating;
@@ -56,7 +56,7 @@ public class Experience {
         Group
     }
 
-    // Getters and setters below (generate them as usual)
+    // Getters and setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

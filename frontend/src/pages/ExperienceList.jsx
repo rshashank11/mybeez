@@ -48,16 +48,16 @@ export default function ExperienceList() {
     const maxPosition = Math.max(0, (experiences.length - visibleCards) * cardWidth);
 
     const imageMap = {
-        121: 'https://wallpapers.com/images/hd/kayaking-at-sunset-4w04pf9oqj0rpyf3.jpg',
-        122: 'https://tse4.mm.bing.net/th/id/OIP.V0xyGnGjyGQEMZ2al7NfPwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3',
-        123: 'https://i0.wp.com/bilykart.gallery/wp-content/uploads/2023/02/night-paris-bilykart-scaled.jpg?fit=1000%2C708&ssl=1',
-        124: 'https://images.squarespace-cdn.com/content/v1/5c2e0d0550a54fd25cffd260/9b986d5c-0b91-4ba0-a6f7-b5dbf7ce5354/Loughrigg+Fell+.jpg',
-        125: 'https://scottwyden.com/wp-content/uploads/2022/02/The-4-Basic-Elements-of-Photography.jpg',
-        126: 'https://www.58starstravel.com/wp-content/uploads/2024/04/AdobeStock_314808299.jpeg',
-        127: 'https://www.sailingeurope.com/blog/wp-content/uploads/2013/08/M_Regatta27.jpg',
-        128: 'https://tse3.mm.bing.net/th/id/OIP.JKXYSVWuPCwx_ZAVj2hBswHaEc?rs=1&pid=ImgDetMain&o=7&rm=3',
-        129: 'https://thumbs.dreamstime.com/b/modern-dance-performance-ballet-dancers-art-house-halle-saale-saxony-anhalt-germany-261533358.jpg',
-        130: 'https://travel-buddies.com/wp-content/uploads/2024/07/1_kensington-market-neighborhood-food-tour.jpg'
+        131: 'https://wallpapers.com/images/hd/kayaking-at-sunset-4w04pf9oqj0rpyf3.jpg',
+        132: 'https://tse4.mm.bing.net/th/id/OIP.V0xyGnGjyGQEMZ2al7NfPwHaE8?rs=1&pid=ImgDetMain&o=7&rm=3',
+        133: 'https://i0.wp.com/bilykart.gallery/wp-content/uploads/2023/02/night-paris-bilykart-scaled.jpg?fit=1000%2C708&ssl=1',
+        134: 'https://images.squarespace-cdn.com/content/v1/5c2e0d0550a54fd25cffd260/9b986d5c-0b91-4ba0-a6f7-b5dbf7ce5354/Loughrigg+Fell+.jpg',
+        135: 'https://scottwyden.com/wp-content/uploads/2022/02/The-4-Basic-Elements-of-Photography.jpg',
+        136: 'https://www.58starstravel.com/wp-content/uploads/2024/04/AdobeStock_314808299.jpeg',
+        137: 'https://www.sailingeurope.com/blog/wp-content/uploads/2013/08/M_Regatta27.jpg',
+        138: 'https://tse3.mm.bing.net/th/id/OIP.JKXYSVWuPCwx_ZAVj2hBswHaEc?rs=1&pid=ImgDetMain&o=7&rm=3',
+        139: 'https://thumbs.dreamstime.com/b/modern-dance-performance-ballet-dancers-art-house-halle-saale-saxony-anhalt-germany-261533358.jpg',
+        140: 'https://travel-buddies.com/wp-content/uploads/2024/07/1_kensington-market-neighborhood-food-tour.jpg'
     };
 
     return (

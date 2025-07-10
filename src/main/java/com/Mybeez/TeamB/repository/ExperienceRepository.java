@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface ExperienceRepository extends JpaRepository<Experience, Long> {
 
-    // Simple keyword search
+    // Simple keyword search across multiple fields including sessionType as string
     @Query("""
         SELECT e FROM Experience e
         WHERE LOWER(e.title) LIKE CONCAT('%', LOWER(:keyword), '%')
@@ -21,7 +21,7 @@ public interface ExperienceRepository extends JpaRepository<Experience, Long> {
     """)
     List<Experience> searchByKeyword(@Param("keyword") String keyword);
 
-    // Flexible multi-criteria filter
+    // Flexible multi-criteria filtering with optional parameters
     @Query("""
         SELECT e FROM Experience e
         WHERE 
