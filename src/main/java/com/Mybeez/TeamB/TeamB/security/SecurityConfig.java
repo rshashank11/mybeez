@@ -1,4 +1,4 @@
-package com.Mybeez.TeamB.TeamB.config;
+package com.Mybeez.TeamB.TeamB.security;
 
 import com.Mybeez.TeamB.TeamB.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
