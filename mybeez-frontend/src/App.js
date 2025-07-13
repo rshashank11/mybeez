@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate} from 'react-router-dom';
 import Header from './components/PublicNavbar';
+import Footer from './components/Footer';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -77,7 +78,7 @@ function App() {
                             {/* Other routes for privacy, terms, etc. */}
                         </Routes>
                     </main>
-
+                    <Footer/>
                 </div>
             </div>
         </Router>
