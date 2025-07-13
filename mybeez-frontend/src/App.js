@@ -1,7 +1,6 @@
-
 import React, { useState, useEffect } from 'react';
 import {BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate} from 'react-router-dom';
-
+import Header from './components/PublicNavbar';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -44,31 +43,41 @@ function App() {
     return (
         <Router>
             <div>
-                <nav className="p-4 bg-gray-800 text-white flex justify-between fixed top-0 left-0 right-0 z-20">
-                    <Link to={"/"} className="font-bold text-xl">MyBeez</Link>
-                    <div className="flex items-center gap-4">
-                        {currentUser ? (
-                            <>
-                                <Link to={"/profile"}>Profile</Link>
-                                <a href="/login" className="cursor-pointer" onClick={logOut}>LogOut</a>
-                            </>
-                        ) : (
-                            <>
-                                <Link to={"/login"}>Login</Link>
-                                <Link to={"/signup"}>Sign Up</Link>
-                            </>
-                        )}
-                    </div>
-                </nav>
+                {/*<nav className="p-4 bg-gray-800 text-white flex justify-between fixed top-0 left-0 right-0 z-20">*/}
+                {/*    <Link to={"/"} className="font-bold text-xl">MyBeez</Link>*/}
+                {/*    <div className="flex items-center gap-4">*/}
+                {/*        {currentUser ? (*/}
+                {/*            <>*/}
+                {/*                <Link to={"/profile"}>Profile</Link>*/}
+                {/*                <a href="/login" className="cursor-pointer" onClick={logOut}>LogOut</a>*/}
+                {/*            </>*/}
+                {/*        ) : (*/}
+                {/*            <>*/}
+                {/*                <Link to={"/login"}>Login</Link>*/}
+                {/*                <Link to={"/signup"}>Sign Up</Link>*/}
+                {/*            </>*/}
+                {/*        )}*/}
+                {/*    </div>*/}
+                {/*</nav>*/}
 
-                <div className="pt-16">
-                    <Routes>
-                        <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to Mybeez</h1>} />
-                        <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                        <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/experience/:id" element={<ExperienceDetail />} />
-                    </Routes>
+                <div className="flex flex-col min-h-screen">
+                    <Header/>
+                    <main className="flex-grow">
+                        <Routes>
+                            <Route path="/"
+                                   element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to Mybeez</h1>}/>
+                            {/*<Route path="/" element={<HomePage/>}/>*/}
+                            <Route path="/login" element={currentUser ? <Navigate to="/profile"/> : <Login/>}/>
+                            <Route path="/signup" element={currentUser ? <Navigate to="/profile"/> : <SignUp/>}/>
+                            <Route path="/profile" element={<ProfilePage/>}/>
+                            <Route path="/experience/:id" element={<ExperienceDetail/>}/>
+                            {/*<Route path="/explore" element={<ExplorePage/>}/>*/}
+                            {/*<Route path="/become-a-host" element={<HostPage/>}/>*/}
+                            {/*<Route path="/about" element={<AboutPage/>}/>*/}
+                            {/* Other routes for privacy, terms, etc. */}
+                        </Routes>
+                    </main>
+
                 </div>
             </div>
         </Router>
