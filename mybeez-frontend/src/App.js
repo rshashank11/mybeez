@@ -1,5 +1,8 @@
+
 import React, { useState, useEffect } from 'react';
 import {BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate} from 'react-router-dom';
+
+import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
 import AuthService from './services/auth.service';
@@ -64,6 +67,7 @@ function App() {
                         <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
                         <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                         <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/experience/:id" element={<ExperienceDetail />} />
                     </Routes>
                 </div>
             </div>

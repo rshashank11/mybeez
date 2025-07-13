@@ -49,8 +49,8 @@ public class AuthController {
         user.setFirstName(signUpRequest.getFirstName());
         user.setLastName(signUpRequest.getLastName());
         user.setEmail(signUpRequest.getEmail());
-        user.setPassword(passwordEncoder.encode(signUpRequest.getPassword()));
-        user.setRole("ROLE_USER");
+        user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
+        user.setRole(User.Role.USER);
 
         userRepository.save(user);
 
