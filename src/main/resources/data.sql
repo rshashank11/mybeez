@@ -1,34 +1,80 @@
-DELETE FROM experiences;
-DELETE FROM experience_categories;
-DELETE FROM users;
+use mybeezdb;
 
-INSERT INTO users (id, first_name, last_name, email, password_hash, role) VALUES
-                                                                              (1, 'Alice', 'Smith', 'alice@example.com', 'hashed_pw1', 'host'),
-                                                                              (2, 'Bob', 'Johnson', 'bob@example.com', 'hashed_pw2', 'host'),
-                                                                              (3, 'Clara', 'Williams', 'clara@example.com', 'hashed_pw3', 'host'),
-                                                                              (4, 'David', 'Brown', 'david@example.com', 'hashed_pw4', 'host'),
-                                                                              (5, 'Eva', 'Jones', 'eva@example.com', 'hashed_pw5', 'host');
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE experiences;
+TRUNCATE TABLE experience_categories;
+TRUNCATE TABLE users;
+TRUNCATE TABLE experience_images;
+TRUNCATE TABLE reviews;
+SET FOREIGN_KEY_CHECKS = 1;
 
-INSERT INTO experience_categories (id, name, description) VALUES
-                                                              (1, 'Adventure', 'Outdoor and adrenaline activities'),
-                                                              (2, 'Cooking', 'Learn to prepare dishes from around the world'),
-                                                              (3, 'Arts', 'Painting, sculpture, creative activities'),
-                                                              (4, 'Photography', 'Tours and workshops with photographers'),
-                                                              (5, 'Nature', 'Wildlife and natural exploration'),
-                                                              (6, 'Food', 'Tasting tours and culinary events');
-
-INSERT INTO experiences
-(host_id, category_id, title, description, location, duration_minutes, session_type,
- group_price_per_person, private_price, group_min_attendees, group_max_attendees,
- rating, reviews_count)
+# DELETE from users;
+INSERT INTO users (id, first_name, last_name, email, password_hash, role, summary, profile_picture_url)
 VALUES
-    (1, 1, 'Sunset Kayaking', 'Paddle under golden skies along the scenic coastline.', 'Brighton Beach, UK', 120, 'Group', 35, 150, 2, 8, 4.7, 15),
-    (2, 2, 'Sushi Masterclass', 'Learn authentic sushi with a Tokyo chef.', 'Tokyo, Japan', 90, 'Group', 55, 220, 3, 10, 4.9, 32),
-    (3, 3, 'Paris Painting Night', 'Sip wine and paint with local artists.', 'Montmartre, Paris', 150, 'Group', 28, 100, 4, 15, 4.6, 22),
-    (4, 1, 'Mountain Hike', 'Explore hidden trails with stunning views.', 'Lake District, UK', 240, 'Group', 40, 180, 2, 6, 4.8, 18),
-    (5, 4, 'Street Photography', 'Capture vibrant city scenes.', 'New York City, USA', 120, 'Group', 30, 120, 3, 12, 4.5, 9),
-    (1, 2, 'Pasta Workshop', 'Make pasta in a rustic Italian farmhouse kitchen.', 'Tuscany, Italy', 180, 'Group', 45, 200, 2, 8, 4.9, 41),
-    (2, 1, 'Mediterranean Sailing', 'Cruise crystal waters and swim in secret coves.', 'Santorini, Greece', 480, 'Group', 120, 600, 4, 12, 4.7, 27),
-    (3, 5, 'Wildlife Safari', 'Spot lions and elephants on a guided jeep tour.', 'Masai Mara, Kenya', 360, 'Group', 95, 400, 3, 10, 4.8, 34),
-    (4, 3, 'Dance Experience', 'Express yourself in a modern dance studio.', 'Berlin, Germany', 90, 'Group', 25, 90, 2, 15, 4.4, 13),
-    (5, 6, 'Market Food Tour', 'Taste local treats with a guide through bustling markets.', 'Bangkok, Thailand', 120, 'Group', 35, 140, 3, 12, 4.6, 19);
+    (1, 'Lina', 'Smith', 'lina@example.com', 'hashedpassword1', 'HOST', 'Passionate yoga teacher and wellness coach based in Cardiff Bay, dedicated to helping individuals find balance, strength, and inner peace. With a focus on mindful movement and holistic health, I create supportive spaces where people of all levels can reconnect with their bodies and minds.', '/images/yoga1.jpg'),
+    (2, 'James', 'Brown', 'james@example.com', 'hashedpassword2', 'HOST', 'Creative photographer and experienced tour guide based in London, committed to capturing the city’s vibrant energy and sharing its hidden stories. I lead engaging photo walks and tours that blend visual storytelling with local insights, helping visitors connect with the heart of London through the lens.', '/images/yoga1.jpg'),
+    (3, 'Amina', 'Bennani', 'amina@example.com', 'hashedpassword3', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine, passionate about bringing people together through food. Based in the heart of the city, I host immersive cooking experiences that celebrate traditional flavors, culinary heritage, and the joy of sharing a home-cooked meal.', '/images/yoga1.jpg');
+
+
+# DELETE from experience_categories;
+INSERT INTO experience_categories (id, name, description)
+VALUES
+    (1, 'Wellness', 'Activities focused on mental and physical well-being'),
+    (2, 'Photography', 'Capture life through the lens'),
+    (3, 'Cooking', 'Explore culinary arts and traditional cooking');
+
+# DELETE from experiences;
+INSERT INTO experiences (
+    host_id, category_id, title, description, location, duration_minutes,
+    session_type, group_price_per_person, private_price, group_min_attendees,
+    group_max_attendees, image_url
+)
+VALUES
+    (
+        1, 1, 'Sunset Yoga by the Sea',
+        'Join us for a calming sunset yoga session overlooking the waves of Cardiff Bay.',
+        'Cardiff Bay, Wales', 90, 'Group', 25, NULL, 3, 10,
+        '/images/yoga1.jpg'
+    ),
+    (
+        2, 2, 'Street Photography Masterclass',
+        'Explore urban photography techniques in this hands-on city tour experience.',
+        'Central London', 120, 'Individual', NULL, 80, NULL, NULL,
+        '/images/photography1.jpg'
+    ),
+    (
+        3, 3, 'Moroccan Cooking Experience',
+        'Learn to make traditional Moroccan tagines and mint tea with a local chef.',
+        'Casablanca, Morocco', 150, 'Group', 30, NULL, 2, 8,
+        '/images/cooking1.jpg'
+    );
+
+# DELETE from experience_images;
+INSERT INTO experience_images (experience_id, image_url) VALUES
+                                                             (1, '/images/yoga1.jpg'),
+                                                             (1, '/images/yoga2.jpg'),
+                                                             (1, '/images/yoga3.jpg'),
+                                                             (1, '/images/yoga4.jpg'),
+                                                             (1, '/images/yoga5.jpg'),
+                                                             (2, '/images/photography1.jpg'),
+                                                             (2, '/images/photography2.jpg'),
+                                                             (2, '/images/photography3.jpg'),
+                                                             (2, '/images/photography4.jpg'),
+                                                             (3, '/images/cooking1.jpg'),
+                                                             (3, '/images/cooking2.jpg'),
+                                                             (3, '/images/cooking3.jpg'),
+                                                             (3, '/images/cooking4.jpg');
+
+# DELETE from reviews;
+INSERT INTO reviews (experience_id, reviewer_name, review_text, rating) VALUES
+                                                                            (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
+                                                                            (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (1, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
+                                                                            (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
+                                                                            (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4),
+                                                                            (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
+                                                                            (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4);
