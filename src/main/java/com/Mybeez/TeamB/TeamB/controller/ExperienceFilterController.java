@@ -1,7 +1,7 @@
-package com.mybeez.teamb.controller;
+package com.Mybeez.TeamB.TeamB.controller;
 
 import com.mybeez.teamb.model.Experience;
-import com.mybeez.teamb.service.ExperienceFilterService;
+import com.Mybeez.TeamB.TeamB.service.ExperienceFilterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

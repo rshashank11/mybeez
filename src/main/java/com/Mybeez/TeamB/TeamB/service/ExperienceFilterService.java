@@ -1,4 +1,4 @@
-package com.mybeez.teamb.service;
+package com.Mybeez.TeamB.TeamB.service;
 
 import com.mybeez.teamb.model.Experience;
 import com.mybeez.teamb.repository.ExperienceRepository;
