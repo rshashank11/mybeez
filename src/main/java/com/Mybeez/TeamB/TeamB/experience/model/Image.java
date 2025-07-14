@@ -18,6 +18,9 @@ public class Image {
     @Column(nullable = false, length = 1024)
     private String url;
 
+    @Column(name = "public_id", nullable = false)
+    private String publicId;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "experience_id", nullable = false)
     private Experience experience;

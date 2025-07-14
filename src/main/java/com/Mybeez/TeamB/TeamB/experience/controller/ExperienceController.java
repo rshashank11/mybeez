@@ -30,7 +30,7 @@ public class ExperienceController {
             @AuthenticationPrincipal UserDetails userDetails
     ) {
         User host = (User) userDetails;
-        Experience createdExperience = experienceService.createExperience(request, host.getId());
+        Experience createdExperience = experienceService.createExperience(request, 1);
         return new ResponseEntity<>(createdExperience, HttpStatus.CREATED);
     }
 
@@ -42,8 +42,8 @@ public class ExperienceController {
 
     @GetMapping("/host-experiences")
     public ResponseEntity<List<Experience>> getHostExperiences(@AuthenticationPrincipal UserDetails userDetails) {
-        User host = (User) userDetails;
-        List<Experience> experiences = experienceService.getExperiencesByHost(host.getId());
+//        User host = (User) userDetails;
+        List<Experience> experiences = experienceService.getExperiencesByHost(1);
         return ResponseEntity.ok(experiences);
     }
 }

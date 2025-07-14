@@ -176,7 +176,6 @@ const CreateExperienceForm = () => {
     
     if(errors.availableSlots) setErrors(prev => ({...prev, availableSlots: ""}));
     
-    // Reset inputs after adding
     setSelectedSlots([]);
     setSlotError("");
     setIsPickerOpen(false);
@@ -194,8 +193,7 @@ const CreateExperienceForm = () => {
       <p className="text-yellow-600 text-sm mt-1">{errors[field]}</p>
     );
 
-  // --- Functions (validateForm, uploadImages, handleSubmit) remain the same ---
-  // ... (Your existing validateForm, uploadImages, and handleSubmit functions)
+ 
     const validateForm = () => {
     const newErrors = {};
 

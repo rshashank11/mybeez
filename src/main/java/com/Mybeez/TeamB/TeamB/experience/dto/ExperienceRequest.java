@@ -1,16 +1,15 @@
 package com.Mybeez.TeamB.TeamB.experience.dto;
 
+import com.Mybeez.TeamB.TeamB.experience.model.SessionType;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
-
-import com.Mybeez.TeamB.TeamB.experience.model.SessionType;
-
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import lombok.Data;
 
 @Data
 public class ExperienceRequest {
@@ -21,31 +20,37 @@ public class ExperienceRequest {
     @NotBlank(message = "Description is required")
     private String description;
 
-    @NotBlank(message = "Location is required")
-    private String location;
+    @Valid // This annotation tells Spring to validate the nested object
+    @NotNull(message = "Location data is required")
+    private LocationDto location;
+
+    @NotNull(message = "Duration is required")
+    @Min(value = 1, message = "Duration must be at least 1 minute")
+    private Integer durationInMinutes;
 
     @NotEmpty(message = "At least one session type must be selected")
     private Set<SessionType> sessionTypes;
     
     @Min(value = 0, message = "Group price must be 0 or more")
-    private Integer groupPricePerPerson;
+    private BigDecimal groupPricePerPerson;
     
     @Min(value = 0, message = "Private price must be 0 or more")
-    private Integer privatePrice;
+    private BigDecimal privatePrice;
 
     @Min(value = 1, message = "Minimum group attendees must be at least 1")
     private Integer groupMinAttendees;
 
-//    @Min(value = 1, message = "Maximum group attendees must be at least 1")
-//    private Integer groupMaxAttendees;
-
     @NotNull(message = "Category is required")
     private Integer categoryId;
 
-    @NotEmpty(message = "At least one image URL is required")
-    private List<String> imageUrls;
+    @Valid
+    @NotEmpty(message = "At least one image is required")
+    private List<ImageDto> images;
     
     @Valid 
     @NotEmpty(message = "At least one available slot is required")
     private List<AvailabilityDTO> availableSlots;
+
+    private Set<String> tags;
 }
+

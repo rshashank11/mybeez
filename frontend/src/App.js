@@ -2,6 +2,9 @@ import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import HostDashboard from "../src/pages/HostDashboard.jsx";
 import CreateExperiencePage from "../src/pages/CreateExperiencePage.jsx";
+import HostLayout from "./components/HostLayout.jsx";
+import CalendarPage from "./pages/CalendarPage.jsx";
+import InboxPage from "./pages/InboxPage.jsx";
 
 // const ProtectedRoute = ({ children }) => {
 //     const token = localStorage.getItem("token");
@@ -25,29 +28,22 @@ const App = () => {
     return (
         <BrowserRouter>
             <Routes>
-                {/* Protected route: only HOSTs can create experiences */}
-                <Route
-                    path="/host/create-experience"
-                    element={
-                        // <ProtectedRoute>
-                            <CreateExperiencePage />
-                        // </ProtectedRoute>
-                    }
-                />
+        {/* All host pages will now use the HostLayout */}
+        <Route path="/host" element={<HostLayout />}>
+          <Route index element={<Navigate to="dashboard" />} />
+          
+          <Route path="dashboard" element={<HostDashboard />} />
+          <Route path="create-experience" element={<CreateExperiencePage />} />
+          
+          {/* Add your other sidebar page routes here */}
+          <Route path="calendar" element={<CalendarPage />} />
+          <Route path="inbox" element={<InboxPage />} />
+        </Route>
 
-                {/* Protected route: only HOSTs can view dashboard */}
-                <Route
-                    path="/host/dashboard"
-                    element={
-                        // <ProtectedRoute>
-                            <HostDashboard />
-                        // </ProtectedRoute>
-                    }
-                />
+        <Route path="/" element={<h1>Homepage</h1>} />
 
-                {/* Fallback route for any unknown path */}
-                <Route path="*" element={<Navigate to="/" />} />
-            </Routes>
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
         </BrowserRouter>
     );
 };

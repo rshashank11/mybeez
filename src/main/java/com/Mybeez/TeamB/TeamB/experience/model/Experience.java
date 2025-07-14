@@ -1,13 +1,34 @@
 package com.Mybeez.TeamB.TeamB.experience.model;
 
-import com.Mybeez.TeamB.TeamB.user.model.User;
-import jakarta.persistence.*;
-import lombok.*;
-
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+
+import com.Mybeez.TeamB.TeamB.user.model.User;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @AllArgsConstructor
@@ -27,8 +48,20 @@ public class Experience {
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(columnDefinition = "TEXT")
-    private String location;
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "city")
+    private String city;
+
+    @Column(name = "postcode")
+    private String postcode;
+
+    @Column(name = "latitude", nullable = false)
+    private Double latitude;
+
+    @Column(name = "longitude", nullable = false)
+    private Double longitude;
 
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Availability> availability;
@@ -43,16 +76,16 @@ public class Experience {
     private Set<SessionType> sessionTypes;
 
     @Column(name = "group_price_per_person")
-    private Integer groupPricePerPerson;
+    private BigDecimal groupPricePerPerson;
 
     @Column(name = "private_price_per_session")
-    private Integer privatePrice;
+    private BigDecimal privatePrice;
 
     @Column(name = "group_min_attendees")
     private Integer groupMinAttendees;
 
-//    @Column(name = "group_max_attendees")
-//    private Integer groupMaxAttendees;
+    // @Column(name = "group_max_attendees")
+    // private Integer groupMaxAttendees;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -68,8 +101,16 @@ public class Experience {
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
+    @ElementCollection
+    @CollectionTable(name = "experience_tags", joinColumns = @JoinColumn(name = "experience_id"))
+    @Column(name = "tag")
+    private Set<String> tags;
+
     @Enumerated(EnumType.STRING)
     private ExperienceStatus status;
+
+    @Column(name = "duration_in_minutes")
+    private Integer durationInMinutes;
 
     public void addAvailability(Availability availability) {
         if (this.availability == null) {

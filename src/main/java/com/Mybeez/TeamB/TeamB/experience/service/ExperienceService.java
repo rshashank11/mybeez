@@ -42,16 +42,23 @@ public class ExperienceService {
         Experience experience = Experience.builder()
                 .title(req.getTitle())
                 .description(req.getDescription())
-                .location(req.getLocation())
                 .sessionTypes(req.getSessionTypes())
-                .groupPricePerPerson(req.getGroupPricePerPerson())
-                .privatePrice(req.getPrivatePrice())
+                .groupPricePerPerson(req.getGroupPricePerPerson()) 
+                .privatePrice(req.getPrivatePrice())             
                 .groupMinAttendees(req.getGroupMinAttendees())
                 .host(host)
                 .category(category)
                 .status(ExperienceStatus.PENDING)
+                .address(req.getLocation().getAddress())
+                .city(req.getLocation().getCity())
+                .postcode(req.getLocation().getPostcode())
+                .latitude(req.getLocation().getLatitude())
+                .longitude(req.getLocation().getLongitude())
+                .durationInMinutes(req.getDurationInMinutes())
+                .tags(req.getTags())
                 .build();
 
+        // This availability logic remains correct
         req.getAvailableSlots().forEach(slotDto -> {
             Availability availability = Availability.builder()
                     .date(LocalDate.parse(slotDto.getDate()))
@@ -62,9 +69,11 @@ public class ExperienceService {
             experience.addAvailability(availability);
         });
 
-        req.getImageUrls().forEach(imageUrl -> {
+        // Updated to handle image objects (url + publicId)
+        req.getImages().forEach(imageDto -> {
             Image image = Image.builder()
-                    .url(imageUrl)
+                    .url(imageDto.getUrl())
+                    .publicId(imageDto.getPublicId())
                     .build();
             experience.addImage(image);
         });
