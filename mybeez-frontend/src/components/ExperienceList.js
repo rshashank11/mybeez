@@ -1,0 +1,144 @@
+import React, { useState, useEffect } from 'react';
+import ExperienceCard from './ExperienceCard';
+import FiltersModal from './FiltersModal';
+import SearchBar from './SearchBar';
+
+export default function ExperienceList() {
+    const [experiences, setExperiences] = useState([]);
+    const [position, setPosition] = useState(0);
+    const [filters, setFilters] = useState({
+        keyword: '',
+        categoryId: '',
+        sessionType: '',
+        minDuration: '',
+        maxDuration: '',
+        minPrice: '',
+        maxPrice: '',
+    });
+
+    const fetchExperiences = () => {
+        const queryParams = new URLSearchParams();
+
+        if (filters.keyword) queryParams.append('keyword', filters.keyword);
+        if (filters.categoryId) queryParams.append('categoryId', filters.categoryId);
+        if (filters.sessionType) queryParams.append('sessionType', filters.sessionType);
+        if (filters.minDuration) queryParams.append('minDuration', filters.minDuration);
+        if (filters.maxDuration) queryParams.append('maxDuration', filters.maxDuration);
+        if (filters.minPrice) queryParams.append('minPrice', filters.minPrice);
+        if (filters.maxPrice) queryParams.append('maxPrice', filters.maxPrice);
+
+        fetch(`http://localhost:8080/api/experiences/filter?${queryParams.toString()}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Filter API not available');
+                return res.json();
+            })
+            .then(data => {
+                setExperiences(data);
+                setPosition(0);
+            })
+            .catch(() => {
+                const ids = [1, 2, 3];
+                Promise.all(
+                    ids.map(id => fetch(`http://localhost:8080/api/experiences/${id}`).then(res => res.json()))
+                )
+                    .then(results => {
+                        let filtered = results;
+                        if (filters.keyword) {
+                            const keywordLower = filters.keyword.toLowerCase();
+                            filtered = filtered.filter(exp =>
+                                exp.title.toLowerCase().includes(keywordLower) ||
+                                exp.description.toLowerCase().includes(keywordLower)
+                            );
+                        }
+                        setExperiences(filtered);
+                        setPosition(0);
+                    })
+                    .catch(err => console.error('Error fetching experiences:', err));
+            });
+    };
+
+
+    useEffect(() => {
+        fetchExperiences();
+    }, [filters]);
+
+    const cardWidth = 288;
+    const visibleCards = 4;
+    const maxPosition = Math.max(0, (experiences.length - visibleCards) * cardWidth);
+
+    const slideLeft = () => setPosition(prev => Math.max(0, prev - cardWidth));
+    const slideRight = () => setPosition(prev => Math.min(maxPosition, prev + cardWidth));
+
+    if (!experiences.length) {
+        return <p className="text-center py-10 text-gray-600">Loading experiences...</p>;
+    }
+
+    return (
+        <div className="relative max-w-7xl mx-auto px-6 py-12">
+            <div className="flex items-center justify-between mb-8">
+                <h2 className="text-xl font-semibold text-gray-900 tracking-tight flex items-center">
+                    Available Experiences <span className="ml-2 text-gray-500 text-2xl font-bold">{'>'}</span>
+                </h2>
+
+                <div className="flex items-center gap-4">
+                    <SearchBar
+                        searchTerm={filters.keyword}
+                        setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
+                        handleSearch={fetchExperiences} // search triggered only on click or Enter
+                    />
+                    <FiltersModal
+                        onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                    />
+
+                    <button
+                        onClick={slideLeft}
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition"
+                        aria-label="Scroll left"
+                    >
+                        <svg
+                            className="w-4 h-4 text-gray-600"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <button
+                        onClick={slideRight}
+                        className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition"
+                        aria-label="Scroll right"
+                    >
+                        <svg
+                            className="w-4 h-4 text-gray-600"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            viewBox="0 0 24 24"
+                        >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div className="overflow-hidden">
+                <div
+                    className="flex transition-transform duration-500"
+                    style={{ transform: `translateX(-${position}px)` }}
+                >
+                    {experiences.map(exp => (
+                        <div
+                            key={exp.id}
+                            className="flex-shrink-0 w-72 mr-4 last:mr-0"
+                            style={{ minWidth: cardWidth }}
+                        >
+                            <ExperienceCard experience={exp} />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}

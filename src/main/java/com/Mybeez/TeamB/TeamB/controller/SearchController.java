@@ -1,7 +1,7 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
+import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.service.SearchService;
-import com.mybeez.teamb.model.Experience;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

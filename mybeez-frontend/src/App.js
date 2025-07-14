@@ -6,6 +6,9 @@ import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
 import AuthService from './services/auth.service';
+import ExperienceList from "./components/ExperienceList";
+import FiltersModal from "./components/FiltersModal";
+import SearchBar from "./components/SearchBar";
 
 // A simple Profile Page for demonstration
 const ProfilePage = () => {
@@ -67,7 +70,10 @@ function App() {
                         <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
                         <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                         <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/experience" element={<ExperienceList />} />
                         <Route path="/experience/:id" element={<ExperienceDetail />} />
+                        {/*<Route path="/experience" element={<FiltersModal />} />*/}
+                        {/*<Route path="/experience" element={<SearchBar />} />*/}
                     </Routes>
                 </div>
             </div>

@@ -13,7 +13,8 @@ export default function FiltersModal({ onApply }) {
     });
 
     const handleChange = (e) => {
-        setFilters({ ...filters, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFilters(prev => ({ ...prev, [name]: value }));
     };
 
     const clearFilters = () => {
@@ -28,9 +29,28 @@ export default function FiltersModal({ onApply }) {
         });
     };
 
-    const applyFilters = () => {
-        onApply(filters);
-        setShow(false);
+    const applyFilters = async () => {
+        // Prepare query params, only include non-empty values
+        const params = new URLSearchParams();
+
+        if (filters.keyword) params.append('keyword', filters.keyword);
+        if (filters.categoryId) params.append('categoryId', filters.categoryId);
+        if (filters.sessionType) params.append('sessionType', filters.sessionType);
+        if (filters.minDuration) params.append('minDuration', filters.minDuration);
+        if (filters.maxDuration) params.append('maxDuration', filters.maxDuration);
+        if (filters.minPrice) params.append('minGroupPrice', filters.minPrice);  // backend expects minGroupPrice
+        if (filters.maxPrice) params.append('maxGroupPrice', filters.maxPrice);  // backend expects maxGroupPrice
+
+        try {
+            const response = await fetch(`/api/experiences/filter?${params.toString()}`);
+            if (!response.ok) throw new Error('Failed to fetch filtered experiences');
+            const data = await response.json();
+            onApply(data);  // send filtered list back to parent component
+            setShow(false);
+        } catch (error) {
+            console.error('Error fetching filtered experiences:', error);
+            // Optionally show user feedback here
+        }
     };
 
     return (
@@ -55,33 +75,21 @@ export default function FiltersModal({ onApply }) {
                         <h2 className="text-xl font-semibold mb-4 text-center">Filters</h2>
 
                         <div className="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
-
                             <div>
                                 <h3 className="text-md font-semibold mb-3">Explore by Experience</h3>
                                 <div className="flex gap-3 flex-wrap">
+                                    {/* You can add handlers here to set categoryId */}
                                     <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
-                                        <span className="text-2xl opacity-50">🧗</span>
-                                        <span className="text-xs mt-1 text-gray-700">Adventure</span>
-                                    </button>
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
-                                        <span className="text-2xl opacity-50">🍳</span>
-                                        <span className="text-xs mt-1 text-gray-700">Cooking</span>
-                                    </button>
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
-                                        <span className="text-2xl opacity-50">🎨</span>
-                                        <span className="text-xs mt-1 text-gray-700">Arts</span>
+                                        <span className="text-2xl opacity-50">🧘‍♀️</span>
+                                        <span className="text-xs mt-1 text-gray-700">Wellness</span>
                                     </button>
                                     <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
                                         <span className="text-2xl opacity-50">📸</span>
                                         <span className="text-xs mt-1 text-gray-700">Photography</span>
                                     </button>
                                     <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
-                                        <span className="text-2xl opacity-50">🐘</span>
-                                        <span className="text-xs mt-1 text-gray-700">Wildlife</span>
-                                    </button>
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
-                                        <span className="text-2xl opacity-50">🥘</span>
-                                        <span className="text-xs mt-1 text-gray-700">Food Tours</span>
+                                        <span className="text-2xl opacity-50">🍲</span>
+                                        <span className="text-xs mt-1 text-gray-700">Cooking</span>
                                     </button>
                                 </div>
                             </div>
@@ -106,12 +114,9 @@ export default function FiltersModal({ onApply }) {
                                     className="w-full border rounded-lg p-3"
                                 >
                                     <option value="">Any category</option>
-                                    <option value="1">Adventure</option>
-                                    <option value="2">Cooking</option>
-                                    <option value="3">Arts</option>
-                                    <option value="4">Photography</option>
-                                    <option value="5">Wildlife</option>
-                                    <option value="6">Food Tours</option>
+                                    <option value="1">Wellness</option>
+                                    <option value="2">Photography</option>
+                                    <option value="3">Cooking</option>
                                 </select>
                             </div>
 
@@ -120,21 +125,21 @@ export default function FiltersModal({ onApply }) {
                                 <div className="flex gap-3">
                                     <button
                                         type="button"
-                                        onClick={() => setFilters({ ...filters, sessionType: '' })}
+                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: '' }))}
                                         className={`px-4 py-2 rounded-full border ${filters.sessionType === '' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
                                     >
                                         Any type
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setFilters({ ...filters, sessionType: 'Group' })}
+                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: 'Group' }))}
                                         className={`px-4 py-2 rounded-full border ${filters.sessionType === 'Group' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
                                     >
                                         Group
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setFilters({ ...filters, sessionType: 'Individual' })}
+                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: 'Individual' }))}
                                         className={`px-4 py-2 rounded-full border ${filters.sessionType === 'Individual' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
                                     >
                                         Individual

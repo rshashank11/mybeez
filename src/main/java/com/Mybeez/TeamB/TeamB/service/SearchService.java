@@ -1,7 +1,7 @@
 package com.Mybeez.TeamB.TeamB.service;
 
-import com.mybeez.teamb.repository.ExperienceRepository;
-import com.mybeez.teamb.model.Experience;
+import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

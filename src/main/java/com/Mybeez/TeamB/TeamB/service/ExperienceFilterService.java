@@ -1,8 +1,9 @@
 package com.Mybeez.TeamB.TeamB.service;
 
-import com.mybeez.teamb.model.Experience;
-import com.mybeez.teamb.repository.ExperienceRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.repository.ExperienceFilterRepository;
+import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -10,25 +11,27 @@ import java.util.List;
 @Service
 public class ExperienceFilterService {
 
-    @Autowired
-    private ExperienceRepository experienceRepository;
+    private final ExperienceRepository experienceRepository;
+
+    public ExperienceFilterService(ExperienceRepository experienceRepository) {
+        this.experienceRepository = experienceRepository;
+    }
 
     public List<Experience> filterExperiences(
-            String keyword,
-            Integer categoryId,
-            Experience.SessionType sessionType,
-            Integer minDuration,
+            Long categoryId,
+            String location,
+            String sessionType,
             Integer maxDuration,
-            Integer minPrice,
-            Integer maxPrice) {
+            Integer minGroupPrice
+    ) {
+        Specification<Experience> spec = Specification.where(null);
 
-        return experienceRepository.filterExperiences(
-                keyword,
-                categoryId,
-                sessionType,
-                minDuration,
-                maxDuration,
-                minPrice,
-                maxPrice);
+        spec = spec.and(ExperienceFilterRepository.hasCategory(categoryId));
+        spec = spec.and(ExperienceFilterRepository.hasLocation(location));
+        spec = spec.and(ExperienceFilterRepository.hasSessionType(sessionType));
+        spec = spec.and(ExperienceFilterRepository.hasMaxDuration(maxDuration));
+        spec = spec.and(ExperienceFilterRepository.hasMinGroupPrice(minGroupPrice));
+
+        return experienceRepository.findAll(spec);
     }
 }
