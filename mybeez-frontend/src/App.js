@@ -6,6 +6,7 @@ import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
 import AuthService from './services/auth.service';
+import ExperienceList from "./components/ExperienceList";
 
 // A simple Profile Page for demonstration
 const ProfilePage = () => {
@@ -67,6 +68,7 @@ function App() {
                         <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
                         <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                         <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/experience" element={<ExperienceList />} />
                         <Route path="/experience/:id" element={<ExperienceDetail />} />
                     </Routes>
                 </div>

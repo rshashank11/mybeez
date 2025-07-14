@@ -51,30 +51,30 @@ VALUES
 
 # DELETE from experience_images;
 INSERT INTO experience_images (experience_id, image_url) VALUES
-    (1, '/images/yoga1.jpg'),
-    (1, '/images/yoga2.jpg'),
-    (1, '/images/yoga3.jpg'),
-    (1, '/images/yoga4.jpg'),
-    (1, '/images/yoga5.jpg'),
-    (2, '/images/photography1.jpg'),
-    (2, '/images/photography2.jpg'),
-    (2, '/images/photography3.jpg'),
-    (2, '/images/photography4.jpg'),
-    (3, '/images/cooking1.jpg'),
-    (3, '/images/cooking2.jpg'),
-    (3, '/images/cooking3.jpg'),
-    (3, '/images/cooking4.jpg');
+                                                             (1, '/images/yoga1.jpg'),
+                                                             (1, '/images/yoga2.jpg'),
+                                                             (1, '/images/yoga3.jpg'),
+                                                             (1, '/images/yoga4.jpg'),
+                                                             (1, '/images/yoga5.jpg'),
+                                                             (2, '/images/photography1.jpg'),
+                                                             (2, '/images/photography2.jpg'),
+                                                             (2, '/images/photography3.jpg'),
+                                                             (2, '/images/photography4.jpg'),
+                                                             (3, '/images/cooking1.jpg'),
+                                                             (3, '/images/cooking2.jpg'),
+                                                             (3, '/images/cooking3.jpg'),
+                                                             (3, '/images/cooking4.jpg');
 
 # DELETE from reviews;
 INSERT INTO reviews (experience_id, reviewer_name, review_text, rating) VALUES
-    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
-    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
-    (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
-    (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
-    (1, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
-    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
-    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
-    (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
-    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4),
-    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
-    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4);
+                                                                            (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
+                                                                            (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (1, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
+                                                                            (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5),
+                                                                            (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4),
+                                                                            (1, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5),
+                                                                            (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4),
+                                                                            (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
+                                                                            (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4);
