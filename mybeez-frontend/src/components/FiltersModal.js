@@ -5,11 +5,12 @@ export default function FiltersModal({ onApply }) {
     const [filters, setFilters] = useState({
         keyword: '',
         categoryId: '',
+        location: '',
         sessionType: '',
         minDuration: '',
         maxDuration: '',
-        minPrice: '',
-        maxPrice: '',
+        minGroupPrice: '',
+        maxGroupPrice: '',
     });
 
     const handleChange = (e) => {
@@ -21,35 +22,37 @@ export default function FiltersModal({ onApply }) {
         setFilters({
             keyword: '',
             categoryId: '',
+            location: '',
             sessionType: '',
             minDuration: '',
             maxDuration: '',
-            minPrice: '',
-            maxPrice: '',
+            minGroupPrice: '',
+            maxGroupPrice: '',
         });
     };
 
     const applyFilters = async () => {
-        // Prepare query params, only include non-empty values
         const params = new URLSearchParams();
 
         if (filters.keyword) params.append('keyword', filters.keyword);
         if (filters.categoryId) params.append('categoryId', filters.categoryId);
         if (filters.sessionType) params.append('sessionType', filters.sessionType);
-        if (filters.minDuration) params.append('minDuration', filters.minDuration);
-        if (filters.maxDuration) params.append('maxDuration', filters.maxDuration);
-        if (filters.minPrice) params.append('minGroupPrice', filters.minPrice);  // backend expects minGroupPrice
-        if (filters.maxPrice) params.append('maxGroupPrice', filters.maxPrice);  // backend expects maxGroupPrice
+        if (filters.location) params.append('location', filters.location);
+        if (filters.minDuration && !isNaN(filters.minDuration)) params.append('minDuration', filters.minDuration);
+        if (filters.maxDuration && !isNaN(filters.maxDuration)) params.append('maxDuration', filters.maxDuration);
+        if (filters.minGroupPrice && !isNaN(filters.minGroupPrice)) params.append('minGroupPrice', filters.minGroupPrice);
+        if (filters.maxGroupPrice && !isNaN(filters.maxGroupPrice)) params.append('maxGroupPrice', filters.maxGroupPrice);
+
+        console.log('Applying filters:', Object.fromEntries(params.entries()));
 
         try {
-            const response = await fetch(`/api/experiences/filter?${params.toString()}`);
+            const response = await fetch(`/api/experiences/filter-experiences?${params.toString()}`);
             if (!response.ok) throw new Error('Failed to fetch filtered experiences');
-            const data = await response.json();
-            onApply(data);  // send filtered list back to parent component
+            // We don't need to get data here, parent will fetch based on new filters
+            onApply(filters); // Pass filters back to parent to update state and fetch
             setShow(false);
         } catch (error) {
             console.error('Error fetching filtered experiences:', error);
-            // Optionally show user feedback here
         }
     };
 
@@ -71,23 +74,31 @@ export default function FiltersModal({ onApply }) {
 
             {show && (
                 <div className="fixed inset-0 z-50 bg-black bg-opacity-50 flex justify-center items-center p-4">
-                    <div className="bg-white rounded-2xl w-[90%] max-w-lg md:max-w-xl p-6 relative">
+                    <div className="bg-white rounded-2xl w-[90%] max-w-lg md:max-w-xl p-6 relative max-h-[90vh] overflow-y-auto">
                         <h2 className="text-xl font-semibold mb-4 text-center">Filters</h2>
 
-                        <div className="space-y-6 max-h-[80vh] overflow-y-auto pr-2">
+                        <div className="space-y-6 pr-2">
                             <div>
                                 <h3 className="text-md font-semibold mb-3">Explore by Experience</h3>
                                 <div className="flex gap-3 flex-wrap">
-                                    {/* You can add handlers here to set categoryId */}
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
+                                    <button
+                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '1' }))}
+                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '1' ? 'ring-2 ring-blue-500' : ''}`}
+                                    >
                                         <span className="text-2xl opacity-50">🧘‍♀️</span>
                                         <span className="text-xs mt-1 text-gray-700">Wellness</span>
                                     </button>
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
+                                    <button
+                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '2' }))}
+                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '2' ? 'ring-2 ring-blue-500' : ''}`}
+                                    >
                                         <span className="text-2xl opacity-50">📸</span>
                                         <span className="text-xs mt-1 text-gray-700">Photography</span>
                                     </button>
-                                    <button className="flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition">
+                                    <button
+                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '3' }))}
+                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '3' ? 'ring-2 ring-blue-500' : ''}`}
+                                    >
                                         <span className="text-2xl opacity-50">🍲</span>
                                         <span className="text-xs mt-1 text-gray-700">Cooking</span>
                                     </button>
@@ -106,18 +117,14 @@ export default function FiltersModal({ onApply }) {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-2">Category</label>
-                                <select
-                                    name="categoryId"
-                                    value={filters.categoryId}
+                                <label className="block text-sm font-medium mb-1">Location</label>
+                                <input
+                                    name="location"
+                                    placeholder="Enter location..."
+                                    value={filters.location}
                                     onChange={handleChange}
-                                    className="w-full border rounded-lg p-3"
-                                >
-                                    <option value="">Any category</option>
-                                    <option value="1">Wellness</option>
-                                    <option value="2">Photography</option>
-                                    <option value="3">Cooking</option>
-                                </select>
+                                    className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                />
                             </div>
 
                             <div>
@@ -175,8 +182,8 @@ export default function FiltersModal({ onApply }) {
                                     <label className="block text-sm font-medium mb-1">Min Price</label>
                                     <input
                                         type="number"
-                                        name="minPrice"
-                                        value={filters.minPrice}
+                                        name="minGroupPrice"
+                                        value={filters.minGroupPrice}
                                         onChange={handleChange}
                                         className="w-full border rounded-lg p-3"
                                     />
@@ -185,8 +192,8 @@ export default function FiltersModal({ onApply }) {
                                     <label className="block text-sm font-medium mb-1">Max Price</label>
                                     <input
                                         type="number"
-                                        name="maxPrice"
-                                        value={filters.maxPrice}
+                                        name="maxGroupPrice"
+                                        value={filters.maxGroupPrice}
                                         onChange={handleChange}
                                         className="w-full border rounded-lg p-3"
                                     />

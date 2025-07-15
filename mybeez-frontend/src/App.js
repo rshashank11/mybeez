@@ -72,8 +72,6 @@ function App() {
                         <Route path="/profile" element={<ProfilePage />} />
                         <Route path="/experience" element={<ExperienceList />} />
                         <Route path="/experience/:id" element={<ExperienceDetail />} />
-                        {/*<Route path="/experience" element={<FiltersModal />} />*/}
-                        {/*<Route path="/experience" element={<SearchBar />} />*/}
                     </Routes>
                 </div>
             </div>

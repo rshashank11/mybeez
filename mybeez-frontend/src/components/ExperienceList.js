@@ -12,22 +12,30 @@ export default function ExperienceList() {
         sessionType: '',
         minDuration: '',
         maxDuration: '',
-        minPrice: '',
-        maxPrice: '',
+        minGroupPrice: '',
+        maxGroupPrice: '',
     });
 
     const fetchExperiences = () => {
         const queryParams = new URLSearchParams();
 
-        if (filters.keyword) queryParams.append('keyword', filters.keyword);
-        if (filters.categoryId) queryParams.append('categoryId', filters.categoryId);
-        if (filters.sessionType) queryParams.append('sessionType', filters.sessionType);
-        if (filters.minDuration) queryParams.append('minDuration', filters.minDuration);
-        if (filters.maxDuration) queryParams.append('maxDuration', filters.maxDuration);
-        if (filters.minPrice) queryParams.append('minPrice', filters.minPrice);
-        if (filters.maxPrice) queryParams.append('maxPrice', filters.maxPrice);
+        // Updated: Trim and lowercase keyword before appending
+        if (filters.keyword) {
+            const trimmedKeyword = filters.keyword.trim().toLowerCase();
+            if (trimmedKeyword) {
+                queryParams.append('keyword', trimmedKeyword);
+            }
+        }
 
-        fetch(`http://localhost:8080/api/experiences/filter?${queryParams.toString()}`)
+        if (filters.categoryId) queryParams.append('categoryId', filters.categoryId);
+        if (filters.location) queryParams.append('location', filters.location.trim());
+        if (filters.sessionType) queryParams.append('sessionType', filters.sessionType);
+        if (filters.minDuration && !isNaN(filters.minDuration)) queryParams.append('minDuration', filters.minDuration);
+        if (filters.maxDuration && !isNaN(filters.maxDuration)) queryParams.append('maxDuration', filters.maxDuration);
+        if (filters.minGroupPrice && !isNaN(filters.minGroupPrice)) queryParams.append('minGroupPrice', filters.minGroupPrice);
+        if (filters.maxGroupPrice && !isNaN(filters.maxGroupPrice)) queryParams.append('maxGroupPrice', filters.maxGroupPrice);
+
+        fetch(`http://localhost:8080/api/experiences/filter-experiences?${queryParams.toString()}`)
             .then(res => {
                 if (!res.ok) throw new Error('Filter API not available');
                 return res.json();
@@ -44,7 +52,7 @@ export default function ExperienceList() {
                     .then(results => {
                         let filtered = results;
                         if (filters.keyword) {
-                            const keywordLower = filters.keyword.toLowerCase();
+                            const keywordLower = filters.keyword.trim().toLowerCase();
                             filtered = filtered.filter(exp =>
                                 exp.title.toLowerCase().includes(keywordLower) ||
                                 exp.description.toLowerCase().includes(keywordLower)
@@ -56,7 +64,6 @@ export default function ExperienceList() {
                     .catch(err => console.error('Error fetching experiences:', err));
             });
     };
-
 
     useEffect(() => {
         fetchExperiences();
@@ -75,21 +82,26 @@ export default function ExperienceList() {
 
     return (
         <div className="relative max-w-7xl mx-auto px-6 py-12">
+            {/* Flex container for SearchBar and Filter button */}
+            <div className="flex items-center gap-4 mb-6">
+                <div className="flex-grow">
+                    <SearchBar
+                        searchTerm={filters.keyword}
+                        setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
+                        handleSearch={fetchExperiences}
+                    />
+                </div>
+                <FiltersModal
+                    onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+                />
+            </div>
+
             <div className="flex items-center justify-between mb-8">
                 <h2 className="text-xl font-semibold text-gray-900 tracking-tight flex items-center">
                     Available Experiences <span className="ml-2 text-gray-500 text-2xl font-bold">{'>'}</span>
                 </h2>
 
                 <div className="flex items-center gap-4">
-                    <SearchBar
-                        searchTerm={filters.keyword}
-                        setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
-                        handleSearch={fetchExperiences} // search triggered only on click or Enter
-                    />
-                    <FiltersModal
-                        onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
-                    />
-
                     <button
                         onClick={slideLeft}
                         className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition"

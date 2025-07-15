@@ -53,10 +53,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
-                                "/api/experiences",
                                 "/api/reviews/**",
                                 "/api/search",
-                                "/api/experiences/filter"
+                                "/api/test/**"
                         ).permitAll() // Permit all /api/auth routes
                         .anyRequest().authenticated() // All other requests must be authenticated
                 );

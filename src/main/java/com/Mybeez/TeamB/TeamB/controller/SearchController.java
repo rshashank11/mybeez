@@ -22,5 +22,6 @@ public class SearchController {
     public ResponseEntity<List<Experience>> search(@RequestParam String keyword) {
         List<Experience> results = searchService.searchExperiences(keyword);
         return ResponseEntity.ok(results);
+
     }
 }
