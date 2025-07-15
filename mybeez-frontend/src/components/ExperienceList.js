@@ -4,7 +4,7 @@ import FiltersModal from './FiltersModal';
 import SearchBar from './SearchBar';
 
 export default function ExperienceList() {
-    const [experiences, setExperiences] = useState([]);
+    const [experiences, setExperiences] = useState(null); // null means loading initially
     const [position, setPosition] = useState(0);
     const [filters, setFilters] = useState({
         keyword: '',
@@ -19,14 +19,12 @@ export default function ExperienceList() {
     const fetchExperiences = () => {
         const queryParams = new URLSearchParams();
 
-        // Updated: Trim and lowercase keyword before appending
         if (filters.keyword) {
             const trimmedKeyword = filters.keyword.trim().toLowerCase();
             if (trimmedKeyword) {
                 queryParams.append('keyword', trimmedKeyword);
             }
         }
-
         if (filters.categoryId) queryParams.append('categoryId', filters.categoryId);
         if (filters.location) queryParams.append('location', filters.location.trim());
         if (filters.sessionType) queryParams.append('sessionType', filters.sessionType);
@@ -35,6 +33,7 @@ export default function ExperienceList() {
         if (filters.minGroupPrice && !isNaN(filters.minGroupPrice)) queryParams.append('minGroupPrice', filters.minGroupPrice);
         if (filters.maxGroupPrice && !isNaN(filters.maxGroupPrice)) queryParams.append('maxGroupPrice', filters.maxGroupPrice);
 
+        setExperiences(null); // set loading state before fetch
         fetch(`http://localhost:8080/api/experiences/filter-experiences?${queryParams.toString()}`)
             .then(res => {
                 if (!res.ok) throw new Error('Filter API not available');
@@ -61,7 +60,10 @@ export default function ExperienceList() {
                         setExperiences(filtered);
                         setPosition(0);
                     })
-                    .catch(err => console.error('Error fetching experiences:', err));
+                    .catch(err => {
+                        console.error('Error fetching experiences:', err);
+                        setExperiences([]); // in case of error, show no results
+                    });
             });
     };
 
@@ -71,13 +73,17 @@ export default function ExperienceList() {
 
     const cardWidth = 288;
     const visibleCards = 4;
-    const maxPosition = Math.max(0, (experiences.length - visibleCards) * cardWidth);
+    const maxPosition = Math.max(0, (experiences?.length - visibleCards) * cardWidth);
 
     const slideLeft = () => setPosition(prev => Math.max(0, prev - cardWidth));
     const slideRight = () => setPosition(prev => Math.min(maxPosition, prev + cardWidth));
 
-    if (!experiences.length) {
+    if (experiences === null) {
         return <p className="text-center py-10 text-gray-600">Loading experiences...</p>;
+    }
+
+    if (experiences.length === 0) {
+        return <p className="text-center py-10 text-gray-600">No results found.</p>;
     }
 
     return (
