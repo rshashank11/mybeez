@@ -44,26 +44,8 @@ export default function ExperienceList() {
                 setPosition(0);
             })
             .catch(() => {
-                const ids = [1, 2, 3];
-                Promise.all(
-                    ids.map(id => fetch(`http://localhost:8080/api/experiences/${id}`).then(res => res.json()))
-                )
-                    .then(results => {
-                        let filtered = results;
-                        if (filters.keyword) {
-                            const keywordLower = filters.keyword.trim().toLowerCase();
-                            filtered = filtered.filter(exp =>
-                                exp.title.toLowerCase().includes(keywordLower) ||
-                                exp.description.toLowerCase().includes(keywordLower)
-                            );
-                        }
-                        setExperiences(filtered);
-                        setPosition(0);
-                    })
-                    .catch(err => {
-                        console.error('Error fetching experiences:', err);
-                        setExperiences([]); // in case of error, show no results
-                    });
+                setExperiences([]); // in case of error, show no results
+                setPosition(0);
             });
     };
 
@@ -77,14 +59,6 @@ export default function ExperienceList() {
 
     const slideLeft = () => setPosition(prev => Math.max(0, prev - cardWidth));
     const slideRight = () => setPosition(prev => Math.min(maxPosition, prev + cardWidth));
-
-    if (experiences === null) {
-        return <p className="text-center py-10 text-gray-600">Loading experiences...</p>;
-    }
-
-    if (experiences.length === 0) {
-        return <p className="text-center py-10 text-gray-600">No results found.</p>;
-    }
 
     return (
         <div className="relative max-w-7xl mx-auto px-6 py-12">
@@ -142,20 +116,26 @@ export default function ExperienceList() {
             </div>
 
             <div className="overflow-hidden">
-                <div
-                    className="flex transition-transform duration-500"
-                    style={{ transform: `translateX(-${position}px)` }}
-                >
-                    {experiences.map(exp => (
-                        <div
-                            key={exp.id}
-                            className="flex-shrink-0 w-72 mr-4 last:mr-0"
-                            style={{ minWidth: cardWidth }}
-                        >
-                            <ExperienceCard experience={exp} />
-                        </div>
-                    ))}
-                </div>
+                {experiences === null ? (
+                    <p className="text-center py-10 text-gray-600">Loading experiences...</p>
+                ) : experiences.length === 0 ? (
+                    <p className="text-center py-10 text-gray-600">No results found.</p>
+                ) : (
+                    <div
+                        className="flex transition-transform duration-500"
+                        style={{ transform: `translateX(-${position}px)` }}
+                    >
+                        {experiences.map(exp => (
+                            <div
+                                key={exp.id}
+                                className="flex-shrink-0 w-72 mr-4 last:mr-0"
+                                style={{ minWidth: cardWidth }}
+                            >
+                                <ExperienceCard experience={exp} />
+                            </div>
+                        ))}
+                    </div>
+                )}
             </div>
         </div>
     );
