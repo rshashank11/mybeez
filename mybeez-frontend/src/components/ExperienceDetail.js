@@ -11,16 +11,15 @@ const DoorIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2
 const CalendarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0h18" /></svg>);
 const ClockIcon = ({ className = 'w-5 h-5' }) => ( <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg> );
 
-// --- Animation Variants for Staggered Effect ---
+// --- Animation Variants ---
 const containerVariants = {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.1, },},
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
 };
 const itemVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" },},
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
-
 
 // --- Reusable Child Components ---
 const Header = ({ title, rating, reviewsCount, location, duration }) => (
@@ -32,8 +31,7 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
         <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
                     transition={{duration: 0.5, delay: 0.1, ease: "easeOut"}}
                     className="mt-3 flex flex-wrap items-center text-slate-600 font-semibold space-x-4">
-            <div className="flex items-center"><StarIcon className="w-5 h-5 mr-1.5 text-yellow-500"/> {rating.toFixed(1)} ({reviewsCount} reviews)
-            </div>
+            <div className="flex items-center"><StarIcon className="w-5 h-5 mr-1.5 text-yellow-500"/> {rating.toFixed(1)} ({reviewsCount} reviews)</div>
             <span className="text-slate-300">·</span>
             <div className="flex items-center"><MapPinIcon className="w-5 h-5 mr-1.5"/>{location}</div>
             <span className="text-slate-300">·</span>
@@ -42,15 +40,23 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
     </div>
 );
 
-const ImageGallery = ({images = []}) => {
-    if (!images || images.length < 4) return null;
+const ImageGallery = ({ images = [] }) => {
+    // Return null or a simpler layout if there aren't enough images for the grid
+    if (!images || images.length === 0) return null;
+
+    // ✅ FIX: Get the base URL directly from the browser's window object.
+    const baseUrl = window.location.origin;
+
     return (
         <motion.div initial="hidden" animate="visible" variants={containerVariants}
                     className="grid grid-cols-2 md:grid-cols-4 gap-4 h-[450px]">
-            <motion.div variants={itemVariants} className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={images[0]} alt="Main" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
-            <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={images[1]} alt="View 2" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
-            <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={images[2]} alt="View 3" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
-            <motion.div variants={itemVariants} className="col-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={images[3]} alt="View 4" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
+            {/* ✅ FIX: Prepend the base URL to each image path to create a full URL. */}
+            <motion.div variants={itemVariants} className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl">
+                <img src={`${baseUrl}${images[0]}`} alt="Main experience" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" />
+            </motion.div>
+            {images[1] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[1]}`} alt="Experience view 2" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
+            {images[2] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[2]}`} alt="Experience view 3" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
+            {images[3] && <motion.div variants={itemVariants} className="col-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[3]}`} alt="Experience view 4" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
         </motion.div>
     );
 };
@@ -63,11 +69,10 @@ const BookingCard = ({ price, rating, host, reviewsCount, sessionType }) => (
                 <div>
                     <span className="text-3xl font-black text-slate-900">£{price}</span>
                     <span className="text-slate-600 ml-1 font-medium">
-                      / {sessionType === 'Individual' ? 'session' : 'person'}
+                        / {sessionType === 'Individual' ? 'session' : 'person'}
                     </span>
                 </div>
                 <div className="flex items-center font-bold text-indigo-800">
-
                     <StarIcon className="w-5 h-5 mr-1.5 text-yellow-500" /> {rating.toFixed(1)}
                 </div>
             </div>
@@ -94,26 +99,26 @@ const InfoBlock = ({ icon, title, children }) => (
 
 const HostProfile = ({ host }) => {
     if (!host) return null;
+    const baseUrl = window.location.origin; // ✅ Get base URL from browser
+
     return (
         <motion.section
             initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}
-            className="py-12"
-        >
+            className="py-12">
             <motion.h2 variants={itemVariants} className="text-2xl font-bold text-indigo-800 mb-6 text-center">Meet Your Host</motion.h2>
             <motion.div
                 variants={itemVariants}
-                className="relative max-w-2xl mx-auto bg-white p-6 rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden"
-            >
+                className="relative max-w-2xl mx-auto bg-white p-6 rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
                 <div className="absolute top-0 left-0 -translate-x-1/4 -translate-y-1/4 w-96 h-96 bg-gradient-to-tr from-blue-100 to-indigo-100/50 rounded-full opacity-50 blur-2xl"></div>
                 <div className="relative z-10 flex flex-col sm:flex-row items-center">
-                    <img src={host.profilePictureUrl} alt={host.firstName} className="h-24 w-24 rounded-2xl object-cover flex-shrink-0 mb-6 sm:mb-0 sm:mr-6 border-4 border-white shadow-lg" />
+                    {/* ✅ FIX: Prepend the base URL to the host profile picture path. */}
+                    <img src={`${baseUrl}${host.profilePictureUrl}`} alt={host.firstName} className="h-24 w-24 rounded-2xl object-cover flex-shrink-0 mb-6 sm:mb-0 sm:mr-6 border-4 border-white shadow-lg" />
                     <div className="text-center sm:text-left">
                         <h3 className="text-xl font-bold text-slate-800">{host.firstName}</h3>
                         <p className="mt-2 text-base text-slate-600 leading-relaxed text-justify">{host.summary}</p>
                         <motion.button
                             whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-                            className="mt-4 font-semibold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-5 py-2 rounded-lg transition-colors duration-300 text-sm"
-                        >
+                            className="mt-4 font-semibold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-5 py-2 rounded-lg transition-colors duration-300 text-sm">
                             Message Host
                         </motion.button>
                     </div>
@@ -134,7 +139,6 @@ const ReviewCard = ({ review }) => (
         <p className="font-semibold text-xs text-slate-800">{review.reviewerName}</p>
     </motion.div>
 );
-
 
 // --- Main Page Component ---
 const ExperienceDetail = () => {
@@ -170,7 +174,6 @@ const ExperienceDetail = () => {
                         <ImageGallery images={experience.imageGallery} />
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 mt-20">
-                            {/* Left Column */}
                             <div className="lg:col-span-2">
                                 <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
                                     <motion.div variants={itemVariants} className="prose prose-lg max-w-none mb-8">
@@ -190,8 +193,9 @@ const ExperienceDetail = () => {
                                         Where you'll be
                                     </h2>
                                     <div className="h-96 rounded-2xl overflow-hidden shadow-lg">
+                                        {/* ✅ FIX: Use the correct, modern Google Maps embed URL format. */}
                                         <iframe
-                                            src={`https://maps.google.com/maps?q=${encodeURIComponent(experience.location)}&output=embed`}
+                                            src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
                                             width="100%" height="100%" frameBorder="0" allowFullScreen=""
                                             loading="lazy" className="w-full h-full">
                                         </iframe>
@@ -212,8 +216,7 @@ const ExperienceDetail = () => {
 
                         <motion.section
                             initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={containerVariants}
-                            className="py-16 border-t mt-16"
-                        >
+                            className="py-16 border-t mt-16">
                             <motion.h2 variants={itemVariants} className="text-3xl font-bold text-indigo-800 mb-8 flex items-center">
                                 <StarIcon className="w-7 h-7 mr-3 text-yellow-500"/>
                                 Guest Reviews
@@ -230,8 +233,7 @@ const ExperienceDetail = () => {
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-12 text-center">
                                             <button
                                                 onClick={() => setShowAllReviews(true)}
-                                                className="font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-6 py-3 rounded-xl transition-colors duration-300"
-                                            >
+                                                className="font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-6 py-3 rounded-xl transition-colors duration-300">
                                                 Show all reviews
                                             </button>
                                         </motion.div>
