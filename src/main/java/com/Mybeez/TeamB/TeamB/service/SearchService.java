@@ -1,6 +1,5 @@
 package com.Mybeez.TeamB.TeamB.service;
 
-import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
 import org.springframework.stereotype.Service;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
@@ -16,10 +15,6 @@ public class SearchService {
     public SearchService(ExperienceRepository experienceRepository) {
         this.experienceRepository = experienceRepository;
     }
-
-//    public List<Experience> searchExperiences(String keyword) {
-//        return experienceRepository.searchByKeyword(keyword.toLowerCase());
-//    }
 
     public List<ExperienceDTO> searchExperiences(String keyword) { // ✅ Change return type
         return experienceRepository.searchByKeyword(keyword.toLowerCase())

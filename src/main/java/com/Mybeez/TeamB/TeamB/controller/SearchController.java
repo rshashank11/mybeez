@@ -19,12 +19,6 @@ public class SearchController {
         this.searchService = searchService;
     }
 
-//    @GetMapping
-//    public ResponseEntity<List<Experience>> search(@RequestParam String keyword) {
-//        List<Experience> results = searchService.searchExperiences(keyword);
-//        return ResponseEntity.ok(results);
-//
-//    }
     @GetMapping
     public ResponseEntity<List<ExperienceDTO>> search(@RequestParam String keyword) { // ✅ Change return type
         List<ExperienceDTO> results = searchService.searchExperiences(keyword);
