@@ -65,3 +65,4 @@ CREATE TABLE IF NOT EXISTS reviews (
                                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                                        FOREIGN KEY (experience_id) REFERENCES experiences(id) ON DELETE CASCADE
 );
+

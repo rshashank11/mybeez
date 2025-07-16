@@ -78,3 +78,4 @@ INSERT INTO reviews (experience_id, reviewer_name, review_text, rating) VALUES
                                                                             (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4),
                                                                             (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5),
                                                                             (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4);
+

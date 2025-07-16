@@ -7,6 +7,8 @@ import Login from './components/Login';
 import SignUp from './components/SignUp';
 import AuthService from './services/auth.service';
 import ExperienceList from "./components/ExperienceList";
+import FiltersModal from "./components/FiltersModal";
+import SearchBar from "./components/SearchBar";
 
 // A simple Profile Page for demonstration
 const ProfilePage = () => {
