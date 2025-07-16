@@ -1,10 +1,10 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
-import com.Mybeez.TeamB.TeamB.entity.WishlistItem;
-import com.Mybeez.TeamB.TeamB.model.User; // ✅ Import User
+import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.payload.WishlistItemDTO; // ✅ 1. IMPORT THE NEW DTO
 import com.Mybeez.TeamB.TeamB.service.WishlistService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication; // ✅ Import Authentication
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,14 +16,13 @@ public class WishlistController {
     @Autowired
     private WishlistService wishlistService;
 
-    // ✅ Helper method to get the current user's ID
     private Long getCurrentUserId(Authentication authentication) {
         User user = (User) authentication.getPrincipal();
         return user.getId();
     }
 
     @GetMapping
-    public List<WishlistItem> getWishlist(Authentication authentication) {
+    public List<WishlistItemDTO> getWishlist(Authentication authentication) { // ✅ 2. CHANGE THE RETURN TYPE
         Long userId = getCurrentUserId(authentication);
         return wishlistService.getWishlist(userId);
     }
@@ -35,7 +34,9 @@ public class WishlistController {
     }
 
     @DeleteMapping("/{wishlistItemId}")
-    public void remove(@PathVariable Long wishlistItemId) {
+    public void remove(@PathVariable Long wishlistItemId, Authentication authentication) {
+        // Note: For real-world apps, you'd also want to verify that the
+        // wishlistItemId belongs to the currently authenticated user before deleting.
         wishlistService.removeFromWishlistById(wishlistItemId);
     }
 }

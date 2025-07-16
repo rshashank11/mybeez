@@ -18,14 +18,24 @@ public class ExperienceService {
     @Autowired
     private ExperienceRepository experienceRepository;
 
+
+
     public List<ExperienceDTO> getAllExperiences() {
         return experienceRepository.findAll().stream()
                 .map(ExperienceDTO::new)
                 .collect(Collectors.toList());
     }
 
+//    public ExperienceDTO getExperienceById(Long id) {
+//        Experience experience = experienceRepository.findById(id)
+//                .orElseThrow(() -> new ResourceNotFoundException("Experience not found with id " + id));
+//
+//        return new ExperienceDTO(experience);
+//    }
+
     public ExperienceDTO getExperienceById(Long id) {
-        Experience experience = experienceRepository.findById(id)
+        // ✅ CHANGE THIS LINE to use the new method
+        Experience experience = experienceRepository.findByIdWithHost(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Experience not found with id " + id));
 
         return new ExperienceDTO(experience);

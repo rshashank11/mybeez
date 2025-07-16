@@ -2,14 +2,17 @@ package com.Mybeez.TeamB.TeamB.service;
 
 import com.Mybeez.TeamB.TeamB.entity.WishlistItem;
 import com.Mybeez.TeamB.TeamB.model.Experience;
-import com.Mybeez.TeamB.TeamB.model.User; // ✅ Added import
+import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.payload.WishlistItemDTO; // ✅ 1. IMPORT THE NEW DTO
 import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
-import com.Mybeez.TeamB.TeamB.repository.UserRepository; // ✅ Added import
+import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import com.Mybeez.TeamB.TeamB.repository.WishlistRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors; // ✅ 2. IMPORT COLLECTORS
 
 @Service
 public class WishlistService {
@@ -23,13 +26,24 @@ public class WishlistService {
     @Autowired
     private UserRepository userRepository;
 
-    public List<WishlistItem> getWishlist(Long userId) {
-        return wishlistRepository.findByUserId(userId);
+    @Transactional(readOnly = true)
+    public List<WishlistItemDTO> getWishlist(Long userId) { // ✅ 3. CHANGE THE RETURN TYPE
+        return wishlistRepository.findByUserId(userId)
+                .stream()
+                .map(WishlistItemDTO::new) // ✅ 4. CONVERT EACH ITEM TO A DTO
+                .collect(Collectors.toList());
     }
 
+    @Transactional
     public void addToWishlist(Long userId, Long experienceId) {
-        User user = userRepository.findById(userId).orElseThrow();
-        Experience exp = experienceRepository.findById(experienceId).orElseThrow();
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        Experience exp = experienceRepository.findById(experienceId)
+                .orElseThrow(() -> new RuntimeException("Experience not found"));
+
+        if (wishlistRepository.existsByUserIdAndExperienceId(userId, experienceId)) {
+            return; // Already in wishlist, do nothing.
+        }
 
         WishlistItem item = WishlistItem.builder()
                 .user(user)
@@ -39,10 +53,7 @@ public class WishlistService {
         wishlistRepository.save(item);
     }
 
-    public void removeFromWishlist(Long userId, Long experienceId) {
-        wishlistRepository.deleteByUserIdAndExperienceId(userId, experienceId);
-    }
-
+    @Transactional
     public void removeFromWishlistById(Long wishlistItemId) {
         wishlistRepository.deleteById(wishlistItemId);
     }

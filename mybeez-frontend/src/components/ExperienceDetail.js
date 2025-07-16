@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
+import WishlistService from '../services/wishlist.service';
+import AuthService from '../services/auth.service';
 
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
@@ -23,7 +25,7 @@ const itemVariants = {
 
 // --- Reusable Child Components ---
 const Header = ({ title, rating, reviewsCount, location, duration }) => (
-    <div className="mb-8">
+    <div className="flex-grow mb-8">
         <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}
                    className="text-3xl md:text-4xl font-black tracking-tighter text-slate-800">
             {title}
@@ -41,19 +43,13 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
 );
 
 const ImageGallery = ({ images = [] }) => {
-    // Return null or a simpler layout if there aren't enough images for the grid
     if (!images || images.length === 0) return null;
-
-    // ✅ FIX: Get the base URL directly from the browser's window object.
     const baseUrl = window.location.origin;
 
     return (
         <motion.div initial="hidden" animate="visible" variants={containerVariants}
                     className="grid grid-cols-2 md:grid-cols-4 gap-4 h-[450px]">
-            {/* ✅ FIX: Prepend the base URL to each image path to create a full URL. */}
-            <motion.div variants={itemVariants} className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl">
-                <img src={`${baseUrl}${images[0]}`} alt="Main experience" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" />
-            </motion.div>
+            <motion.div variants={itemVariants} className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[0]}`} alt="Main experience" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
             {images[1] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[1]}`} alt="Experience view 2" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
             {images[2] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[2]}`} alt="Experience view 3" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
             {images[3] && <motion.div variants={itemVariants} className="col-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[3]}`} alt="Experience view 4" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
@@ -76,9 +72,9 @@ const BookingCard = ({ price, rating, host, reviewsCount, sessionType }) => (
                     <StarIcon className="w-5 h-5 mr-1.5 text-yellow-500" /> {rating.toFixed(1)}
                 </div>
             </div>
-            <div className="border-t pt-5 mt-5">
+            {host && <div className="border-t pt-5 mt-5">
                 <h3 className="font-semibold text-lg text-slate-800">Hosted by <span className="text-indigo-700">{host.firstName} {host.lastName}</span></h3>
-            </div>
+            </div>}
             <motion.button whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}
                            className="mt-6 w-full py-4 text-white font-bold text-lg rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg">
                 Check Availability
@@ -99,7 +95,7 @@ const InfoBlock = ({ icon, title, children }) => (
 
 const HostProfile = ({ host }) => {
     if (!host) return null;
-    const baseUrl = window.location.origin; // ✅ Get base URL from browser
+    const baseUrl = window.location.origin;
 
     return (
         <motion.section
@@ -111,7 +107,6 @@ const HostProfile = ({ host }) => {
                 className="relative max-w-2xl mx-auto bg-white p-6 rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden">
                 <div className="absolute top-0 left-0 -translate-x-1/4 -translate-y-1/4 w-96 h-96 bg-gradient-to-tr from-blue-100 to-indigo-100/50 rounded-full opacity-50 blur-2xl"></div>
                 <div className="relative z-10 flex flex-col sm:flex-row items-center">
-                    {/* ✅ FIX: Prepend the base URL to the host profile picture path. */}
                     <img src={`${baseUrl}${host.profilePictureUrl}`} alt={host.firstName} className="h-24 w-24 rounded-2xl object-cover flex-shrink-0 mb-6 sm:mb-0 sm:mr-6 border-4 border-white shadow-lg" />
                     <div className="text-center sm:text-left">
                         <h3 className="text-xl font-bold text-slate-800">{host.firstName}</h3>
@@ -140,6 +135,7 @@ const ReviewCard = ({ review }) => (
     </motion.div>
 );
 
+
 // --- Main Page Component ---
 const ExperienceDetail = () => {
     const { id } = useParams();
@@ -147,11 +143,64 @@ const ExperienceDetail = () => {
     const [error, setError] = useState(null);
     const [showAllReviews, setShowAllReviews] = useState(false);
 
+    const [wishlist, setWishlist] = useState([]);
+    const [isWishlisted, setIsWishlisted] = useState(false);
+    const currentUser = AuthService.getCurrentUser();
+
+    // Fetch main experience data
     useEffect(() => {
         axios.get(`/api/experiences/${id}`)
             .then((res) => setExperience(res.data))
             .catch(() => setError('Experience not found'));
     }, [id]);
+
+    // Fetch wishlist on load if user is logged in
+    useEffect(() => {
+        if (currentUser) {
+            WishlistService.getWishlist().then(response => {
+                if (Array.isArray(response.data)) {
+                    setWishlist(response.data);
+                }
+            }).catch(err => console.error("Could not fetch wishlist", err));
+        }
+    }, [currentUser]);
+
+    // Check if this experience is in the wishlist
+    useEffect(() => {
+        if (experience && Array.isArray(wishlist)) {
+            const wished = wishlist.some(item => item.experienceId === experience.id);
+            setIsWishlisted(wished);
+        }
+    }, [wishlist, experience]);
+
+    // Handler function for the wishlist button
+    const handleWishlistToggle = () => {
+        if (!currentUser) {
+            alert("Please log in to add items to your wishlist.");
+            return;
+        }
+
+        if (isWishlisted) {
+            const wishlistItem = wishlist.find(item => item.experienceId === experience.id);
+            if (wishlistItem) {
+                WishlistService.removeFromWishlist(wishlistItem.wishlistItemId).then(() => {
+                    setIsWishlisted(false);
+                    setWishlist(prev => prev.filter(item => item.wishlistItemId !== wishlistItem.wishlistItemId));
+                });
+            }
+        } else {
+            WishlistService.addToWishlist(experience.id).then(() => {
+                setIsWishlisted(true);
+                // Refetch the wishlist to get the new item with its ID for future removals
+                WishlistService.getWishlist().then(res => {
+                    if (Array.isArray(res.data)) {
+                        setWishlist(res.data);
+                    }
+                });
+            });
+        }
+    };
+
 
     if (error) return <div className="text-center py-20 text-red-600 font-semibold">{error}</div>;
 
@@ -164,13 +213,39 @@ const ExperienceDetail = () => {
             ) : (
                 <motion.main key="content" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-slate-50 font-sans">
                     <div className="max-w-7xl mx-auto px-6 py-16">
-                        <Header
-                            title={experience.title}
-                            rating={experience.rating}
-                            reviewsCount={experience.reviews.length}
-                            location={experience.location}
-                            duration={experience.durationMinutes}
-                        />
+
+                        <div className="flex justify-between items-start">
+                            <Header
+                                title={experience.title}
+                                rating={experience.rating}
+                                reviewsCount={experience.reviews.length}
+                                location={experience.location}
+                                duration={experience.durationMinutes}
+                            />
+                            {currentUser && (
+                                <motion.button
+                                    onClick={handleWishlistToggle}
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.9 }}
+                                    className="p-3 rounded-full bg-white/50 backdrop-blur-sm shadow-lg hover:bg-red-50 transition-colors duration-300 mt-4 border ml-4"
+                                    aria-label="Toggle Wishlist"
+                                >
+                                    {isWishlisted ? (
+                                        // ✅ FIX: This is the solid heart icon.
+                                        // It uses the same 'path' as the outline icon but changes 'fill' and removes 'stroke'.
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7 text-red-500">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                        </svg>
+                                    ) : (
+                                        // ✅ This is the matching outline heart icon.
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-7 h-7 text-slate-500">
+                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                        </svg>
+                                    )}
+                                </motion.button>
+                            )}
+                        </div>
+
                         <ImageGallery images={experience.imageGallery} />
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 mt-20">
@@ -187,20 +262,19 @@ const ExperienceDetail = () => {
                                     </div>
                                 </motion.div>
 
-                                <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
+                                {experience.location && <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
                                     <h2 className="text-2xl font-bold text-indigo-800 mb-4 flex items-center mt-12">
                                         <MapPinIcon className="w-6 h-6 mr-3 text-indigo-600"/>
                                         Where you'll be
                                     </h2>
                                     <div className="h-96 rounded-2xl overflow-hidden shadow-lg">
-                                        {/* ✅ FIX: Use the correct, modern Google Maps embed URL format. */}
                                         <iframe
                                             src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
                                             width="100%" height="100%" frameBorder="0" allowFullScreen=""
                                             loading="lazy" className="w-full h-full">
                                         </iframe>
                                     </div>
-                                </motion.div>
+                                </motion.div>}
                                 <HostProfile host={experience.host} />
                             </div>
                             <aside className="lg:col-span-1 mt-12 lg:mt-0">
