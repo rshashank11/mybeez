@@ -5,9 +5,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class TeamBApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(TeamBApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(TeamBApplication.class, args);
+    }
 
 }
+

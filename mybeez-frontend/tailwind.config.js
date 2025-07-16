@@ -1,10 +1,18 @@
-// tailwind.config.js
+/** @type {import('tailwindcss').Config} */
+
+const defaultTheme = require('tailwindcss/defaultTheme');
+
 module.exports = {
-    content: [
-        "./src/**/*.{js,jsx,ts,tsx}",
-    ],
+    content: ["./src/**/*.{js,jsx,ts,tsx}"],
     theme: {
-        extend: {},
+        extend: {
+            fontFamily: {
+                sans: ['Poppins', ...defaultTheme.fontFamily.sans],
+                jakarta: ['Lora', ...defaultTheme.fontFamily.sans],
+            },
+        },
     },
-    plugins: [],
-}
+    plugins: [
+        require('@tailwindcss/typography'),
+    ],
+};

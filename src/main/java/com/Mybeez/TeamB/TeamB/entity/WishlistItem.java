@@ -1,7 +1,7 @@
 package com.Mybeez.TeamB.TeamB.entity;
 
 import com.Mybeez.TeamB.TeamB.model.Experience;
-import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.User; // ✅ Added import
 import jakarta.persistence.*;
 import lombok.*;
 
