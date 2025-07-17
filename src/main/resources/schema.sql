@@ -1,4 +1,3 @@
-
 # drop table reviews;
 # drop table experience_images;
 # drop table experiences;
@@ -9,6 +8,7 @@
 CREATE DATABASE IF NOT EXISTS mybeezdb;
 USE mybeezdb;
 
+-- USERS TABLE (FROM INCOMING SCHEMA)
 CREATE TABLE IF NOT EXISTS users (
                                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                      first_name VARCHAR(100) NOT NULL,
@@ -21,13 +21,14 @@ CREATE TABLE IF NOT EXISTS users (
                                      registration_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- EXPERIENCE CATEGORIES TABLE (FROM INCOMING SCHEMA)
 CREATE TABLE IF NOT EXISTS experience_categories (
                                                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                                      name VARCHAR(100) NOT NULL,
                                                      description TEXT
 );
 
-
+-- EXPERIENCES TABLE (FROM INCOMING SCHEMA)
 CREATE TABLE IF NOT EXISTS experiences (
                                            id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                            host_id BIGINT,
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS experiences (
                                            FOREIGN KEY (category_id) REFERENCES experience_categories(id)
 );
 
+-- EXPERIENCE IMAGES TABLE (FROM INCOMING SCHEMA)
 CREATE TABLE IF NOT EXISTS experience_images (
                                                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                                  experience_id BIGINT NOT NULL,
@@ -56,6 +58,7 @@ CREATE TABLE IF NOT EXISTS experience_images (
                                                  FOREIGN KEY (experience_id) REFERENCES experiences(id)
 );
 
+-- REVIEWS TABLE (FROM INCOMING SCHEMA)
 CREATE TABLE IF NOT EXISTS reviews (
                                        id BIGINT AUTO_INCREMENT PRIMARY KEY,
                                        experience_id BIGINT NOT NULL,
@@ -66,3 +69,12 @@ CREATE TABLE IF NOT EXISTS reviews (
                                        FOREIGN KEY (experience_id) REFERENCES experiences(id) ON DELETE CASCADE
 );
 
+-- WISHLIST ITEMS TABLE (ADDED FROM YOUR SCHEMA AND ADAPTED)
+CREATE TABLE IF NOT EXISTS wishlist_items (
+                                              id BIGINT PRIMARY KEY AUTO_INCREMENT,
+                                              user_id BIGINT,
+                                              experience_id BIGINT,
+                                              created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                              FOREIGN KEY (user_id) REFERENCES users(id),
+                                              FOREIGN KEY (experience_id) REFERENCES experiences(id)
+);

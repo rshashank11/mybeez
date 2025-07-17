@@ -1,12 +1,11 @@
 package com.Mybeez.TeamB.TeamB.model;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
 import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +54,6 @@ public class Experience {
     @Column(name = "group_max_attendees")
     private Integer groupMaxAttendees;
 
-
     @Column(name = "image_url")
     private String imageUrl;
 
@@ -78,7 +76,4 @@ public class Experience {
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference("experience-reviews")
     private List<Review> reviews = new ArrayList<>();
-
-
-
 }

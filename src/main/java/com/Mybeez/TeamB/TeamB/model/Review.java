@@ -32,4 +32,9 @@ public class Review {
     private int rating;
 
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @PrePersist // ✅ Add this annotation
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now(); // Set time just before saving
+    }
 }

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/reviews")
-@CrossOrigin
+//@CrossOrigin
 public class ReviewController {
 
     @Autowired

@@ -5,7 +5,6 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
 import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
 import com.Mybeez.TeamB.TeamB.service.ExperienceService;
-import com.Mybeez.TeamB.TeamB.model.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

@@ -1,6 +1,6 @@
 package com.Mybeez.TeamB.TeamB.payload;
 
-import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.User; // ✅ Added import
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

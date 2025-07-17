@@ -1,8 +1,8 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
-import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.User; // ✅ Added import
 import com.Mybeez.TeamB.TeamB.payload.*;
-import com.Mybeez.TeamB.TeamB.repository.UserRepository;
+import com.Mybeez.TeamB.TeamB.repository.UserRepository; // ✅ Added import
 import com.Mybeez.TeamB.TeamB.security.JwtTokenProvider;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;

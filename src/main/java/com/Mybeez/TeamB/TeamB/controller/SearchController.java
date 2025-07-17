@@ -4,12 +4,13 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.service.SearchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/search")
-@CrossOrigin(origins = "http://localhost:3000")
+//@CrossOrigin(origins = "http://localhost:3000")
 public class SearchController {
 
     private final SearchService searchService;
@@ -19,9 +20,8 @@ public class SearchController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Experience>> search(@RequestParam String keyword) {
-        List<Experience> results = searchService.searchExperiences(keyword);
+    public ResponseEntity<List<ExperienceDTO>> search(@RequestParam String keyword) { // ✅ Change return type
+        List<ExperienceDTO> results = searchService.searchExperiences(keyword);
         return ResponseEntity.ok(results);
-
     }
 }

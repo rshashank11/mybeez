@@ -10,11 +10,17 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/experiences")
-@CrossOrigin(origins = "*")
+//@CrossOrigin(origins = "*")
 public class ExperienceController {
 
     @Autowired
     private ExperienceService experienceService;
+
+    @GetMapping
+    public ResponseEntity<List<ExperienceDTO>> getAllExperiences() {
+        // We need a new method in ExperienceService for this
+        return ResponseEntity.ok(experienceService.getAllExperiences());
+    }
 
     @GetMapping(value = "/{id}", produces = "application/json")
     public ResponseEntity<ExperienceDTO> getExperience(@PathVariable Long id) {

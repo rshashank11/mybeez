@@ -1,11 +1,9 @@
 package com.Mybeez.TeamB.TeamB.security;
 
-import com.Mybeez.TeamB.TeamB.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -20,7 +18,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
+import java.util.List;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -46,34 +44,40 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(withDefaults()) // Enable CORS and use the 'corsConfigurationSource' bean
-                .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless APIs
+                .cors(withDefaults())
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
+                        // Publicly accessible endpoints
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
                                 "/api/reviews/**",
-                                "/api/search",
-                                "/api/test/**"
-                        ).permitAll() // Permit all /api/auth routes
-                        .anyRequest().authenticated() // All other requests must be authenticated
+                                "/api/search/**",
+                                "/api/test/**",
+                                "/images/**" // ✅ This line allows images to be loaded by the browser
+                        ).permitAll()
+                        // Endpoints that require authentication (like managing a wishlist)
+                        .requestMatchers("/api/wishlist/**").authenticated()
+                        // All other requests must be authenticated by default
+                        .anyRequest().authenticated()
                 );
 
+        // Add the custom JWT filter before the standard Spring Security filter
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
-    // This bean defines the global CORS configuration
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
-        configuration.setAllowedMethods(Arrays.asList("GET","POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        configuration.setAllowedOriginPatterns(List.of("http://localhost:3000"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Apply this configuration to all routes
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 }
