@@ -37,15 +37,21 @@ VALUES
     (3, 3, 3, 'Moroccan Cooking Experience', 'Learn to make traditional Moroccan tagines and mint tea with a local chef.', 'Casablanca, Morocco', 150, 'Group', 30, NULL, 2, 8, '/images/cooking1.jpg');
 
 -- Seed Experience Images Table
-INSERT INTO experience_images (experience_id, image_url)
-VALUES
-    (1, '/images/yoga1.jpg'),
-    (1, '/images/yoga2.jpg'),
-    (1, '/images/yoga3.jpg'),
-    (2, '/images/photography1.jpg'),
-    (2, '/images/photography2.jpg'),
-    (3, '/images/cooking1.jpg'),
-    (3, '/images/cooking2.jpg');
+INSERT INTO experience_images (experience_id, image_url) VALUES
+                                                             (1, '/images/yoga1.jpg'),
+                                                             (1, '/images/yoga2.jpg'),
+                                                             (1, '/images/yoga3.jpg'),
+                                                             (1, '/images/yoga4.jpg'),
+                                                             (1, '/images/yoga5.jpg'),
+                                                             (2, '/images/photography1.jpg'),
+                                                             (2, '/images/photography2.jpg'),
+                                                             (2, '/images/photography3.jpg'),
+                                                             (2, '/images/photography4.jpg'),
+                                                             (3, '/images/cooking1.jpg'),
+                                                             (3, '/images/cooking2.jpg'),
+                                                             (3, '/images/cooking3.jpg'),
+                                                             (3, '/images/cooking4.jpg');
+
 
 -- Seed Reviews Table
 INSERT INTO reviews (experience_id, reviewer_name, review_text, rating)
