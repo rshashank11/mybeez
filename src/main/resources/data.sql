@@ -1,64 +1,89 @@
--- Step 1: Disable foreign key checks
+-- Step 1: Disable foreign key checks to allow truncating
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Step 2: Truncate child tables first
-TRUNCATE TABLE experience_session_types;
-TRUNCATE TABLE availability;
+-- Step 2: Truncate all tables to ensure a clean slate
+TRUNCATE TABLE wishlist_items;
+TRUNCATE TABLE reviews;
 TRUNCATE TABLE experience_images;
+TRUNCATE TABLE availability;
+TRUNCATE TABLE experience_session_types;
+TRUNCATE TABLE experience_tags;
 TRUNCATE TABLE experiences;
+TRUNCATE TABLE locations;
 TRUNCATE TABLE experience_categories;
 TRUNCATE TABLE users;
 
 -- Step 3: Re-enable foreign key checks
 SET FOREIGN_KEY_CHECKS = 1;
 
--- Step 4: Insert fresh data
+-- Step 4: Insert the specific data you requested
 
--- USERS
-INSERT INTO users (id, first_name, last_name, email, password_hash, user_role) VALUES
-(1, 'Test', 'Host', 'host@test.com', 'password', 'ROLE_HOST');
+-- USERS (Hosts 1-3 and User 4)
+INSERT INTO users (id, first_name, last_name, email, password_hash, role, summary, profile_picture_url, created_at, updated_at)
+VALUES
+    (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/host1.jpg', NOW(), NOW()),
+    (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/host2.jpg', NOW(), NOW()),
+    (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/host3.jpg', NOW(), NOW()),
+    (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW());
 
--- CATEGORIES
+-- CATEGORIES (Updated as requested)
 INSERT INTO experience_categories (id, name, description) VALUES
-(1, 'Food & Drink', 'Cooking classes, wine tastings, and food tours.'),
-(2, 'Arts & Culture', 'Museum tours, pottery, painting classes, and concerts.'),
-(3, 'Nature & Outdoors', 'Hiking, kayaking, stargazing, and wildlife tours.'),
-(4, 'Sports & Fitness', 'Rock climbing, running clubs, yoga, and gym classes.'),
-(5, 'Health & Wellness', 'Meditation retreats, spa days, and mindfulness workshops.'),
-(6, 'Entertainment', 'Comedy shows, live music, themed parties, and local gigs.'),
-(7, 'Workshops & Skills', 'Crafting, coding, public speaking, and other skills.');
+                                                              (1, 'Food & Drink', 'Cooking classes, wine tastings, and food tours.'),
+                                                              (2, 'Arts & Culture', 'Museum tours, pottery, painting classes, and concerts.'),
+                                                              (3, 'Nature & Outdoors', 'Hiking, kayaking, stargazing, and wildlife tours.'),
+                                                              (4, 'Fitness & Wellness', 'Yoga, gym classes, meditation retreats, and mindfulness workshops.'),
+                                                              (5, 'Entertainment', 'Comedy shows, live music, themed parties, and local gigs.'),
+                                                              (6, 'Workshops & Skills', 'Crafting, coding, public speaking, and other skills.');
 
--- EXPERIENCES (corrected for no "location" field)
-INSERT INTO experiences (
-  id, title, description,
-  address, city, postcode, latitude, longitude,
-  status, host_id, category_id,
-  group_price_per_person, private_price_per_session, group_min_attendees,
-  created_at, updated_at, duration_in_minutes
-) VALUES
-(1, 'Pottery Workshop', 'Learn pottery...', 'Creative Arts Studio', 'Cardiff', 'CF10 1AA', 51.4816, -3.1791, 'PENDING', 1, 2, 75, 300, 2, NOW(), NOW(), 120),
-(2, 'Live Music Night', 'Enjoy music...', 'The Acoustic Lounge', 'Cardiff', 'CF10 1AB', 51.4820, -3.1780, 'PENDING', 1, 6, 25, 150, 2, NOW(), NOW(), 90),
-(3, 'Rock Climbing Adventure', 'Challenge yourself...', 'Mountain High Center', 'Brecon', 'LD3 7NH', 51.9462, -3.3907, 'PENDING', 1, 4, 90, 400, 2, NOW(), NOW(), 180),
-(4, 'Italian Cooking Class', 'Master Italian cuisine...', 'The Culinary Corner', 'Cardiff', 'CF10 1AE', 51.4812, -3.1795, 'APPROVED', 1, 1, 120, 500, 4, NOW(), NOW(), 150);
+-- LOCATIONS (for the three experiences)
+INSERT INTO locations (id, address, city, postcode) VALUES
+                                                        (1, 'Cardiff Bay', 'Cardiff', 'CF10 4GA'),
+                                                        (2, 'Central London', 'London', 'WC2N 5DN'),
+                                                        (3, 'Souk Semmarine', 'Marrakesh', '40000');
 
--- IMAGES
-INSERT INTO experience_images (url, public_id, experience_id) VALUES
-('https://plus.unsplash.com/premium_photo-1706115464365-a82276f7e7b4', 'pottery_001', 1),
-('https://images.unsplash.com/photo-1514525253161-7a46d19cd819', 'music_002', 2),
-('https://images.unsplash.com/photo-1727059610166-3c47407d54f8', 'climb_003', 3),
-('https://images.unsplash.com/photo-1684823906761-30fd02a961cf', 'cook_004', 4);
+-- EXPERIENCES (Re-mapped to the new categories)
+INSERT INTO experiences (id, title, description, status, host_id, category_id, location_id, group_price_per_person, private_price_per_session, created_at, updated_at, duration_in_minutes, rating, image_url )
+VALUES
+    (1, 'Sunset Yoga by the Sea', 'Join us for a calming sunset yoga session overlooking the waves of Cardiff Bay.', 'APPROVED', 1, 3, 1, 25.00, 120.00, NOW(), NOW(), 90, 0.0, '/images/yoga1.jpg'),
+    (2, 'Street Photography Masterclass', 'Explore urban photography techniques in this hands-on city tour experience.', 'APPROVED', 2, 1, 2, 60.00, 80.00, NOW(), NOW(), 120, 0.0, '/images/photography1.jpg'),
+    (3, 'Moroccan Cooking Experience', 'Learn to make traditional Moroccan tagines and mint tea with a local chef.', 'APPROVED', 3, 2, 3, 30.00, 150.00, NOW(), NOW(), 150, 0.0, '/images/cooking1.jpg');
 
+-- IMAGES (for those 3 experiences)
+INSERT INTO experience_images (experience_id, url, public_id) VALUES
+                                                                  (1, '/images/yoga1.jpg', 'img_y1'),
+                                                                  (1, '/images/yoga2.jpg', 'img_y2'),
+                                                                  (1, '/images/yoga3.jpg', 'img_y3'),
+                                                                  (1, '/images/yoga4.jpg', 'img_y4'),
+                                                                  (1, '/images/yoga5.jpg', 'img_y5'),
+                                                                  (2, '/images/photography1.jpg', 'img_p1'),
+                                                                  (2, '/images/photography2.jpg', 'img_p2'),
+                                                                  (2, '/images/photography3.jpg', 'img_p3'),
+                                                                  (2, '/images/photography4.jpg', 'img_p4'),
+                                                                  (3, '/images/cooking1.jpg', 'img_c1'),
+                                                                  (3, '/images/cooking2.jpg', 'img_c2'),
+                                                                  (3, '/images/cooking3.jpg', 'img_c3'),
+                                                                  (3, '/images/cooking4.jpg', 'img_c4');
 
--- AVAILABILITY
-INSERT INTO availability (date, start_time, end_time, capacity, experience_id) VALUES
-('2025-09-10', '14:00:00', '17:00:00', 10, 1),
-('2025-09-12', '19:00:00', '22:00:00', 20, 2),
-('2025-09-15', '09:00:00', '13:00:00', 8, 3),
-('2025-09-20', '11:00:00', '15:00:00', 12, 4);
+-- REVIEWS (for those 3 experiences)
+INSERT INTO reviews (experience_id, reviewer_name, review_text, rating, created_at, updated_at)
+VALUES
+    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5, NOW(), NOW()),
+    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4, NOW(), NOW()),
+    (2, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5, NOW(), NOW()),
+    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4, NOW(), NOW()),
+    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5, NOW(), NOW());
 
--- SESSION TYPES
-INSERT INTO experience_session_types (experience_id, session_type) VALUES
-(1, 'GROUP'),
-(2, 'GROUP'),
-(3, 'GROUP'),
-(4, 'GROUP');
+-- WISHLIST (for those 3 experiences)
+INSERT INTO wishlist_items (user_id, experience_id)
+VALUES
+    (4, 1),
+    (4, 3);
+
+INSERT INTO experience_session_types (experience_id, session_type)
+VALUES
+    (1, 'GROUP'),
+    (1, 'PRIVATE'),
+    (2, 'GROUP'),
+    (2, 'PRIVATE'),
+    (3, 'GROUP'),
+    (3, 'PRIVATE');

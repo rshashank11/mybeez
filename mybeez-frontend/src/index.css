@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
 .react-time-picker {
   width: 100%;
   border-radius: 0.5rem;
