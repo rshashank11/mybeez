@@ -20,7 +20,6 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    // ✅ 3. ADD THIS LINE TO DEFINE THE LOGGER
     private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
     @Autowired private JwtTokenProvider tokenProvider;

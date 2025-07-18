@@ -7,7 +7,7 @@ const WishlistPage = () => {
     const [wishlist, setWishlist] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
-    const currentUser = AuthService.getCurrentUser();
+    const [currentUser] = useState(AuthService.getCurrentUser());
 
     useEffect(() => {
         if (currentUser) {
@@ -15,6 +15,7 @@ const WishlistPage = () => {
                 .then(response => {
                     if (Array.isArray(response.data)) {
                         setWishlist(response.data);
+                        console.log(response.data)
                     }
                 })
                 .catch(error => {
@@ -69,21 +70,24 @@ const WishlistPage = () => {
                             <div key={item.wishlistItemId} className="bg-white rounded-xl shadow-lg overflow-hidden flex flex-col transition-transform transform hover:-translate-y-1">
                                 <Link to={`/experience/${item.experienceId}`}>
                                     <img
-                                        // ✅ FIX: Use the direct property from the DTO
-                                        src={`${window.location.origin}${item.imageUrl}`}
+                                        src={`${window.location.origin}${item.images?.[0].url}`}
                                         alt={item.title}
                                         className="w-full h-48 object-cover"
                                     />
                                 </Link>
                                 <div className="p-6 flex flex-col flex-grow">
-                                    {/* ✅ FIX: Use direct properties from the DTO */}
                                     <h3 className="text-xl font-bold text-gray-900">{item.title}</h3>
-                                    <p className="text-base text-gray-600 my-3">{item.location}</p>
+                                    <p className="text-base text-gray-600 my-3">
+                                         {item.location
+                                     ? `${item.location.address}, ${item.location.city} ${item.location.postcode}`
+                                         : 'Unknown location'}
+                                         </p>
 
                                     <div className="flex-grow"></div>
 
-                                    <div className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center">
-                                        <button
+                                    <div
+                                        className="border-t border-gray-200 mt-4 pt-4 flex justify-between items-center">
+                                    <button
                                             className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-300"
                                             onClick={() => handleRemoveFromWishlist(item.wishlistItemId)}
                                         >

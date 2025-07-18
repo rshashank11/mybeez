@@ -13,16 +13,14 @@ import java.util.Optional;
 @Repository
 public interface ExperienceRepository extends JpaRepository<Experience, Long>, JpaSpecificationExecutor<Experience> {
 
-    /**
-     * Searches for experiences where the keyword matches parts of the title or description, case-insensitively.
-     * @param keyword The search term.
-     * @return A list of matching experiences.
-     */
+
     @Query("SELECT e FROM Experience e WHERE LOWER(e.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "OR LOWER(e.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Experience> searchByKeyword(@Param("keyword") String keyword);
 
     @Query("SELECT e FROM Experience e JOIN FETCH e.host h WHERE e.id = :id")
     Optional<Experience> findByIdWithHost(@Param("id") Long id);
+
+    List<Experience> findByHostId(Long hostId);
 
 }

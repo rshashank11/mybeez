@@ -22,7 +22,7 @@ public class WishlistController {
     }
 
     @GetMapping
-    public List<WishlistItemDTO> getWishlist(Authentication authentication) { // ✅ 2. CHANGE THE RETURN TYPE
+    public List<WishlistItemDTO> getWishlist(Authentication authentication) {
         Long userId = getCurrentUserId(authentication);
         return wishlistService.getWishlist(userId);
     }

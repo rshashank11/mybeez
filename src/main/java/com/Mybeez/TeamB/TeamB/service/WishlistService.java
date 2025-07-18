@@ -1,6 +1,6 @@
 package com.Mybeez.TeamB.TeamB.service;
 
-import com.Mybeez.TeamB.TeamB.entity.WishlistItem;
+import com.Mybeez.TeamB.TeamB.model.WishlistItem;
 import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.payload.WishlistItemDTO; // ✅ 1. IMPORT THE NEW DTO
@@ -27,10 +27,10 @@ public class WishlistService {
     private UserRepository userRepository;
 
     @Transactional(readOnly = true)
-    public List<WishlistItemDTO> getWishlist(Long userId) { // ✅ 3. CHANGE THE RETURN TYPE
+    public List<WishlistItemDTO> getWishlist(Long userId) {
         return wishlistRepository.findByUserId(userId)
                 .stream()
-                .map(WishlistItemDTO::new) // ✅ 4. CONVERT EACH ITEM TO A DTO
+                .map(WishlistItemDTO::new)
                 .collect(Collectors.toList());
     }
 

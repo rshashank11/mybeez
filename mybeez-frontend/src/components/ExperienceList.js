@@ -34,7 +34,7 @@ export default function ExperienceList() {
         if (filters.maxGroupPrice && !isNaN(filters.maxGroupPrice)) queryParams.append('maxGroupPrice', filters.maxGroupPrice);
 
         setExperiences(null); // set loading state before fetch
-        fetch(`http://localhost:8080/api/experiences/filter-experiences?${queryParams.toString()}`)
+        fetch(`http://localhost:8080/api/experiences?${queryParams.toString()}`)
             .then(res => {
                 if (!res.ok) throw new Error('Filter API not available');
                 return res.json();

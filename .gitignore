@@ -52,6 +52,7 @@ out/
 HELP.md
 
 # Environment variables
+.env
 .env.local
 .env.development.local
 .env.test.local

@@ -150,7 +150,7 @@ const ExperienceDetail = () => {
     // Fetch main experience data
     useEffect(() => {
         axios.get(`/api/experiences/${id}`)
-            .then((res) => setExperience(res.data))
+            .then((res) => {setExperience(res.data); console.log(res.data)})
             .catch(() => setError('Experience not found'));
     }, [id]);
 
@@ -220,7 +220,7 @@ const ExperienceDetail = () => {
                                 rating={experience.rating}
                                 reviewsCount={experience.reviews.length}
                                 location={experience.location}
-                                duration={experience.durationMinutes}
+                                duration={experience.durationInMinutes}
                             />
                             {currentUser && (
                                 <motion.button
@@ -231,13 +231,11 @@ const ExperienceDetail = () => {
                                     aria-label="Toggle Wishlist"
                                 >
                                     {isWishlisted ? (
-                                        // ✅ FIX: This is the solid heart icon.
                                         // It uses the same 'path' as the outline icon but changes 'fill' and removes 'stroke'.
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7 text-red-500">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                                         </svg>
                                     ) : (
-                                        // ✅ This is the matching outline heart icon.
                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-7 h-7 text-slate-500">
                                             <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                                         </svg>
@@ -246,7 +244,7 @@ const ExperienceDetail = () => {
                             )}
                         </div>
 
-                        <ImageGallery images={experience.imageGallery} />
+                        <ImageGallery images={experience.images} />
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 mt-20">
                             <div className="lg:col-span-2">

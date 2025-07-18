@@ -1,9 +1,11 @@
 package com.Mybeez.TeamB.TeamB.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -31,6 +33,10 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
+    // Injected from your application.properties file
+    @Value("${app.cors.allowed-origins}")
+    private String[] allowedOrigins;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -48,31 +54,39 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        // Publicly accessible endpoints
+                        // 1) Allow ALL OPTIONS requests (so CORS preflight can succeed)
+                        .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
+
+                        // 2) Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/test/**",
-                                "/images/**" // ✅ This line allows images to be loaded by the browser
+                                "/images/**"
                         ).permitAll()
-                        // Endpoints that require authentication (like managing a wishlist)
-                        .requestMatchers("/api/wishlist/**").authenticated()
-                        // All other requests must be authenticated by default
-                        .anyRequest().authenticated()
-                );
 
-        // Add the custom JWT filter before the standard Spring Security filter
-        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                        // 3) Wishlist calls require a valid JWT
+                        .requestMatchers("/api/wishlist/**").authenticated()
+
+                        // 4) Everything else also authenticated
+                        .anyRequest().authenticated()
+                )
+
+                // Add your JWT filter
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of("http://localhost:3000"));
+        // Use the flexible origins from properties
+        configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        // Keep headers specific for better security
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 
