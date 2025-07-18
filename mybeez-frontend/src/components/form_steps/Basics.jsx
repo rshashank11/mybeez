@@ -30,7 +30,7 @@ const Basics = ({ formData, handleChange, handleCategorySelect, onNext }) => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await axios.get("http://localhost:8080/experiences/categories");
+        const response = await axios.get("http://localhost:8080/api/experiences/categories");
         setCategories(response.data);
       } catch (err) {
         setFetchError("Could not load categories. Please try again later.");
