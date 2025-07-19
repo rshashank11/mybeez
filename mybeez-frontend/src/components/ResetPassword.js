@@ -4,7 +4,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 
 export default function ResetPassword() {
-    // This hook is now correctly placed inside a component that will be rendered by a Route.
     const [searchParams] = useSearchParams();
     const token = searchParams.get('token');
     const [password, setPassword] = useState("");
