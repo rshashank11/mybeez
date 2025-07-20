@@ -29,7 +29,7 @@ const Header = () => {
 
                 {/* Desktop Navigation */}
                 <div className="hidden md:flex items-center space-x-8">
-                    <NavLink to="/explore" className={navLinkClasses}>Explore</NavLink>
+                    <NavLink to="/experience" className={navLinkClasses}>Explore</NavLink>
                     <NavLink to="/become-a-host" className={navLinkClasses}>Host</NavLink>
                     <NavLink to="/about" className={navLinkClasses}>About</NavLink>
                 </div>

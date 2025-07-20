@@ -1,7 +1,7 @@
 package com.Mybeez.TeamB.TeamB.security;
 
-import com.Mybeez.TeamB.TeamB.security.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -20,7 +20,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
+import java.util.List;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -32,6 +32,10 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    // Injected from your application.properties file
+    @Value("${app.cors.allowed-origins}")
+    private String[] allowedOrigins;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -46,32 +50,48 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .cors(withDefaults()) // Enable CORS and use the 'corsConfigurationSource' bean
-                .csrf(csrf -> csrf.disable()) // Disable CSRF for stateless APIs
+                .cors(withDefaults())
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
+                        // 1) Allow ALL OPTIONS requests (so CORS preflight can succeed)
+                        .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
+
+                        // 2) Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
-                                "/api/reviews/**"
-                        ).permitAll() // Permit all /api/auth routes
-                        .anyRequest().authenticated() // All other requests must be authenticated
-                );
+                                "/api/reviews/**",
+                                "/api/search/**",
+                                "/api/test/**",
+                                "/images/**"
+                        ).permitAll()
 
-        http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                        // 3) Wishlist calls require a valid JWT
+                        .requestMatchers("/api/wishlist/**").authenticated()
+
+                        // 4) Everything else also authenticated
+                        .anyRequest().authenticated()
+                )
+
+                // Add your JWT filter
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 
-    // This bean defines the global CORS configuration
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:3000"));
-        configuration.setAllowedMethods(Arrays.asList("GET","POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
+        // Use the flexible origins from properties
+        configuration.setAllowedOrigins(List.of(allowedOrigins));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        // Keep headers specific for better security
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration); // Apply this configuration to all routes
+        source.registerCorsConfiguration("/**", configuration);
         return source;
     }
 }

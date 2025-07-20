@@ -1,6 +1,5 @@
 package com.Mybeez.TeamB.TeamB.security;
 
-import com.Mybeez.TeamB.TeamB.model.User;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import org.slf4j.Logger;
@@ -10,6 +9,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
+import com.Mybeez.TeamB.TeamB.model.User;
 
 @Component
 public class JwtTokenProvider {

@@ -8,7 +8,6 @@ module.exports = {
         extend: {
             fontFamily: {
                 sans: ['Poppins', ...defaultTheme.fontFamily.sans],
-
                 jakarta: ['Lora', ...defaultTheme.fontFamily.sans],
             },
         },

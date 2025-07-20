@@ -1,14 +1,26 @@
 package com.Mybeez.TeamB.TeamB.repository;
 
 import com.Mybeez.TeamB.TeamB.model.Experience;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface ExperienceRepository extends JpaRepository<Experience, Long> {
+public interface ExperienceRepository extends JpaRepository<Experience, Long>, JpaSpecificationExecutor<Experience> {
+
+
+    @Query("SELECT e FROM Experience e WHERE LOWER(e.title) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
+            "OR LOWER(e.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
+    List<Experience> searchByKeyword(@Param("keyword") String keyword);
+
+    @Query("SELECT e FROM Experience e JOIN FETCH e.host h WHERE e.id = :id")
+    Optional<Experience> findByIdWithHost(@Param("id") Long id);
+
+    List<Experience> findByHostId(Long hostId);
 
 }
