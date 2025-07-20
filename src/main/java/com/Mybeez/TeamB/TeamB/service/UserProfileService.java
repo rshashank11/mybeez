@@ -19,7 +19,7 @@ public class UserProfileService {
 
     @Transactional
     public UserProfile updateUserProfile(String userEmail, UserProfile profileUpdateRequest) {
-        // Find the parent User object.
+
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + userEmail));
 
@@ -31,7 +31,7 @@ public class UserProfileService {
             user.setUserProfile(userProfile);
         }
 
-        // Update all fields on the managed userProfile object from the incoming request.
+
         userProfile.setAboutMe(profileUpdateRequest.getAboutMe());
         userProfile.setLocation(profileUpdateRequest.getLocation());
         userProfile.setMobileNumber(profileUpdateRequest.getMobileNumber());
