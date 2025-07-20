@@ -14,6 +14,7 @@ import 'react-day-picker/dist/style.css';
 import { format } from 'date-fns';
 
 const PricingAndAvailability = ({
+    durationInHours,
     formData,
     handleChange,
     handleSessionTypeChange,
@@ -29,6 +30,15 @@ const PricingAndAvailability = ({
     const [editingSlotIndex, setEditingSlotIndex] = useState(null);
     const [error, setError] = useState(''); // State for validation errors
 
+    const calculateDurationInMinutes = (startTime, endTime) => {
+        if (!startTime || !endTime) return 0;
+        const start = new Date(`1970-01-01T${startTime}:00`);
+        const end = new Date(`1970-01-01T${endTime}:00`);
+        if (end <= start) return -1; // Handle overnight or invalid times
+        const diffMs = end.getTime() - start.getTime();
+        return diffMs / 60000; // Convert milliseconds to minutes
+    };
+
     const handleNewSlotChange = (e) => {
         setNewSlot(prev => ({ ...prev, [e.target.name]: e.target.value }));
     };
@@ -43,6 +53,19 @@ const PricingAndAvailability = ({
             return;
         }
 
+        const requiredDurationInHours = parseFloat(durationInHours); // Assuming field is named durationInHours
+        const requiredDurationInMinutes = requiredDurationInHours * 60;
+        const slotDurationInMinutes = calculateDurationInMinutes(newSlot.startTime, newSlot.endTime);
+
+        if (isNaN(requiredDurationInMinutes) || requiredDurationInMinutes <= 0) {
+            setSlotError('Please specify a valid experience duration before adding slots.');
+            return;
+        }
+
+        if (slotDurationInMinutes !== requiredDurationInMinutes) {
+            setSlotError(`Slot duration (${slotDurationInMinutes/60} hour(s)) must match the experience duration of ${requiredDurationInHours} hour(s).`);
+            return;
+        }
         setSlotError('');
         selectedDates.forEach(date => {
             addAvailabilitySlot({ ...newSlot, date: format(date, 'yyyy-MM-dd') });
@@ -154,30 +177,30 @@ const PricingAndAvailability = ({
                     <h4 className="text-md font-semibold mb-2">Added Slots</h4>
                     <div className="space-y-2">
                         {formData.availabilitySlots.map((slot, index) => (
-                          <div key={index} className="flex justify-between items-center bg-white p-3 border rounded-lg shadow-sm">
-                            {editingSlotIndex === index ? (
-                              <div className="flex items-center gap-2 flex-1">
-                                <input type="date" value={slot.date} onChange={(e) => handleUpdateSlot(index, 'date', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
-                                <input type="time" value={slot.startTime} onChange={(e) => handleUpdateSlot(index, 'startTime', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
-                                <input type="time" value={slot.endTime} onChange={(e) => handleUpdateSlot(index, 'endTime', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
-                                <input type="number" value={slot.capacity} onChange={(e) => handleUpdateSlot(index, 'capacity', e.target.value)} className="w-20 p-1 border rounded-md text-sm" />
-                              </div>
-                            ) : (
-                              <p className="text-sm text-gray-800">
-                                <span className="font-semibold">{new Date(slot.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                                <span className="text-gray-500 mx-2">|</span>{slot.startTime} - {slot.endTime}
-                                <span className="text-gray-500 mx-2">|</span>Capacity: {slot.capacity}
-                              </p>
-                            )}
-                            <div className="flex items-center gap-1 ml-4">
-                              {editingSlotIndex === index ? (
-                                <button onClick={() => setEditingSlotIndex(null)} className="text-green-500 hover:text-green-700 p-1"><FloppyDisk size={20} /></button>
-                              ) : (
-                                <button onClick={() => setEditingSlotIndex(index)} className="text-blue-500 hover:text-blue-700 p-1"><Pencil size={20} /></button>
-                              )}
-                              <button onClick={() => deleteAvailabilitySlot(index)} className="text-red-500 hover:text-red-700 p-1"><Trash size={20} /></button>
+                            <div key={index} className="flex justify-between items-center bg-white p-3 border rounded-lg shadow-sm">
+                                {editingSlotIndex === index ? (
+                                    <div className="flex items-center gap-2 flex-1">
+                                        <input type="date" value={slot.date} onChange={(e) => handleUpdateSlot(index, 'date', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
+                                        <input type="time" value={slot.startTime} onChange={(e) => handleUpdateSlot(index, 'startTime', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
+                                        <input type="time" value={slot.endTime} onChange={(e) => handleUpdateSlot(index, 'endTime', e.target.value)} className="w-full p-1 border rounded-md text-sm" />
+                                        <input type="number" value={slot.capacity} onChange={(e) => handleUpdateSlot(index, 'capacity', e.target.value)} className="w-20 p-1 border rounded-md text-sm" />
+                                    </div>
+                                ) : (
+                                    <p className="text-sm text-gray-800">
+                                        <span className="font-semibold">{new Date(slot.date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                                        <span className="text-gray-500 mx-2">|</span>{slot.startTime} - {slot.endTime}
+                                        <span className="text-gray-500 mx-2">|</span>Capacity: {slot.capacity}
+                                    </p>
+                                )}
+                                <div className="flex items-center gap-1 ml-4">
+                                    {editingSlotIndex === index ? (
+                                        <button onClick={() => setEditingSlotIndex(null)} className="text-green-500 hover:text-green-700 p-1"><FloppyDisk size={20} /></button>
+                                    ) : (
+                                        <button onClick={() => setEditingSlotIndex(index)} className="text-blue-500 hover:text-blue-700 p-1"><Pencil size={20} /></button>
+                                    )}
+                                    <button onClick={() => deleteAvailabilitySlot(index)} className="text-red-500 hover:text-red-700 p-1"><Trash size={20} /></button>
+                                </div>
                             </div>
-                          </div>
                         ))}
                     </div>
                 </div>

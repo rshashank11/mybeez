@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.cloudinary.Cloudinary;
 
 @RestController
-@RequestMapping("/cloudinary")
+@RequestMapping("/api/cloudinary")
 @CrossOrigin(origins = "http://localhost:3000")
 public class CloudinaryController {
 

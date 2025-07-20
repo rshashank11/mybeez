@@ -1,6 +1,8 @@
 package com.Mybeez.TeamB.TeamB.repository;
 
 import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.model.ExperienceStatus;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -22,5 +24,7 @@ public interface ExperienceRepository extends JpaRepository<Experience, Long>, J
     Optional<Experience> findByIdWithHost(@Param("id") Long id);
 
     List<Experience> findByHostId(Long hostId);
+
+    List<Experience> findByHostIdAndStatus(Long hostId, ExperienceStatus status);
 
 }

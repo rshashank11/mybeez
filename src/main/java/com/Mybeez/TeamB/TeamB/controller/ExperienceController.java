@@ -1,6 +1,8 @@
 package com.Mybeez.TeamB.TeamB.controller;
+
 import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.model.ExperienceCategory;
+import com.Mybeez.TeamB.TeamB.model.ExperienceStatus;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceRequest;
 
@@ -9,6 +11,7 @@ import com.Mybeez.TeamB.TeamB.service.ExperienceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -26,11 +29,10 @@ public class ExperienceController {
         this.experienceService = experienceService;
     }
 
-
-//    @GetMapping
-//    public ResponseEntity<List<ExperienceDTO>> getAllExperiences() {
-//        return ResponseEntity.ok(experienceService.getAllExperiences());
-//    }
+    // @GetMapping
+    // public ResponseEntity<List<ExperienceDTO>> getAllExperiences() {
+    // return ResponseEntity.ok(experienceService.getAllExperiences());
+    // }
 
     /**
      * This single endpoint handles both getting all experiences and filtering them.
@@ -46,8 +48,7 @@ public class ExperienceController {
             @RequestParam(required = false) Integer minDuration,
             @RequestParam(required = false) Integer maxDuration,
             @RequestParam(required = false) Integer minGroupPrice,
-            @RequestParam(required = false) Integer maxGroupPrice
-    ) {
+            @RequestParam(required = false) Integer maxGroupPrice) {
         List<ExperienceDTO> experiences = experienceService.filterExperiences(
                 keyword, categoryId, location, sessionType, minDuration, maxDuration, minGroupPrice, maxGroupPrice);
         return ResponseEntity.ok(experiences);
@@ -64,22 +65,23 @@ public class ExperienceController {
         return ResponseEntity.ok(categories);
     }
 
-//    @GetMapping("/filter")
-//    public ResponseEntity<List<ExperienceDTO>> filterExperiences(
-//            @RequestParam(required = false) String keyword,
-//            @RequestParam(required = false) Long categoryId,
-//            @RequestParam(required = false) String location,
-//            @RequestParam(required = false) String sessionType,
-//            @RequestParam(required = false) Integer minDuration,
-//            @RequestParam(required = false) Integer maxDuration,
-//            @RequestParam(required = false) Integer minGroupPrice,
-//            @RequestParam(required = false) Integer maxGroupPrice) {
-//
-//        List<ExperienceDTO> dtos = experienceService.filterExperiences(
-//                keyword, categoryId, location, sessionType, minDuration, maxDuration, minGroupPrice, maxGroupPrice);
-//
-//        return ResponseEntity.ok(dtos);
-//    }
+    // @GetMapping("/filter")
+    // public ResponseEntity<List<ExperienceDTO>> filterExperiences(
+    // @RequestParam(required = false) String keyword,
+    // @RequestParam(required = false) Long categoryId,
+    // @RequestParam(required = false) String location,
+    // @RequestParam(required = false) String sessionType,
+    // @RequestParam(required = false) Integer minDuration,
+    // @RequestParam(required = false) Integer maxDuration,
+    // @RequestParam(required = false) Integer minGroupPrice,
+    // @RequestParam(required = false) Integer maxGroupPrice) {
+    //
+    // List<ExperienceDTO> dtos = experienceService.filterExperiences(
+    // keyword, categoryId, location, sessionType, minDuration, maxDuration,
+    // minGroupPrice, maxGroupPrice);
+    //
+    // return ResponseEntity.ok(dtos);
+    // }
 
     // --- HOST-SPECIFIC, PROTECTED ENDPOINTS ---
 
@@ -97,6 +99,22 @@ public class ExperienceController {
     public ResponseEntity<List<Experience>> getMyExperiences(@AuthenticationPrincipal User user) {
         // Use the ID from the authenticated user
         List<Experience> experiences = experienceService.getExperiencesByHost(user.getId());
+        return ResponseEntity.ok(experiences);
+    }
+
+    @GetMapping("/host/experiences")
+    @PreAuthorize("hasRole('HOST')")
+    public ResponseEntity<List<Experience>> getMyHostExperiences(
+            @AuthenticationPrincipal User user,
+            @RequestParam(required = false) ExperienceStatus status) {
+        List<Experience> experiences;
+        if (status != null) {
+            // If status is provided, filter by it
+            experiences = experienceService.getExperiencesByHostAndStatus(user.getId(), status);
+        } else {
+            // Otherwise, get all experiences for the host
+            experiences = experienceService.getExperiencesByHost(user.getId());
+        }
         return ResponseEntity.ok(experiences);
     }
 }

@@ -20,9 +20,9 @@ const topNavLinks = [
 ];
 
 const experienceLinks = [
-  { text: 'Pending Approval', icon: Clock, to: '/host/pending' },
-  { text: 'Ongoing Experiences', icon: CheckCircle, to: '/host/ongoing' },
-  { text: 'Completed Experiences', icon: Archive, to: '/host/completed' },
+  { text: 'Pending Approval', icon: Clock, to: '/host/experiences/pending' },
+  { text: 'Ongoing Experiences', icon: CheckCircle, to: '/host/experiences/ongoing' },
+  { text: 'Completed Experiences', icon: Archive, to: '/host/experiences/completed' },
 ];
 
 const Sidebar = () => {

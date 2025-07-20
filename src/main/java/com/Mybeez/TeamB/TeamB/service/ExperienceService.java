@@ -1,7 +1,23 @@
 package com.Mybeez.TeamB.TeamB.service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.Mybeez.TeamB.TeamB.exception.ResourceNotFoundException;
-import com.Mybeez.TeamB.TeamB.model.*;
+import com.Mybeez.TeamB.TeamB.model.Availability;
+import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.model.ExperienceCategory;
+import com.Mybeez.TeamB.TeamB.model.ExperienceStatus;
+import com.Mybeez.TeamB.TeamB.model.Image;
+import com.Mybeez.TeamB.TeamB.model.Location;
+import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceRequest;
 import com.Mybeez.TeamB.TeamB.payload.LocationRequest;
@@ -10,17 +26,6 @@ import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
 import com.Mybeez.TeamB.TeamB.repository.ExperienceSpecifications;
 import com.Mybeez.TeamB.TeamB.repository.LocationRepository;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
-import com.Mybeez.TeamB.TeamB.model.User;
-import com.Mybeez.TeamB.TeamB.repository.UserRepository;
-import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class ExperienceService {
@@ -34,8 +39,7 @@ public class ExperienceService {
             ExperienceRepository experienceRepository,
             UserRepository userRepository,
             ExperienceCategoryRepository experienceCategoryRepository,
-            LocationRepository locationRepository
-    ) {
+            LocationRepository locationRepository) {
         this.experienceRepository = experienceRepository;
         this.userRepository = userRepository;
         this.experienceCategoryRepository = experienceCategoryRepository;
@@ -56,14 +60,13 @@ public class ExperienceService {
         Location location = locationRepository.findByAddressAndCityAndPostcode(
                 locReq.getAddress(),
                 locReq.getCity(),
-                locReq.getPostcode()
-        ).orElseGet(() -> {
-            Location newLoc = new Location();
-            newLoc.setAddress(locReq.getAddress());
-            newLoc.setCity(locReq.getCity());
-            newLoc.setPostcode(locReq.getPostcode());
-            return locationRepository.save(newLoc);
-        });
+                locReq.getPostcode()).orElseGet(() -> {
+                    Location newLoc = new Location();
+                    newLoc.setAddress(locReq.getAddress());
+                    newLoc.setCity(locReq.getCity());
+                    newLoc.setPostcode(locReq.getPostcode());
+                    return locationRepository.save(newLoc);
+                });
 
         Experience experience = Experience.builder()
                 .title(req.getTitle())
@@ -132,8 +135,7 @@ public class ExperienceService {
             Integer minDuration,
             Integer maxDuration,
             Integer minGroupPrice,
-            Integer maxGroupPrice
-    ) {
+            Integer maxGroupPrice) {
         // This is the modern replacement for the deprecated `where(null)`
         Specification<Experience> spec = (root, query, cb) -> cb.conjunction();
 
@@ -168,6 +170,10 @@ public class ExperienceService {
         return filteredExperiences.stream()
                 .map(ExperienceDTO::new)
                 .collect(Collectors.toList());
+    }
+
+    public List<Experience> getExperiencesByHostAndStatus(Long hostId, ExperienceStatus status) {
+        return experienceRepository.findByHostIdAndStatus(hostId, status);
     }
 
 }

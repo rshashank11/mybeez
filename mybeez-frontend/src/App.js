@@ -18,6 +18,8 @@ import InboxPage from "./pages/InboxPage.jsx";
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
+import HostExperiencesPage from './pages/HostExperiencesPage.jsx';
+import ProtectedRoute from './components/ProtectedRoute.js';
 
 // --- Reusable Component for Protecting Routes (Commented Out) ---
 /*
@@ -71,7 +73,7 @@ const ProfilePage = () => {
 // The main App component
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
-
+console.log(currentUser)
     const logOut = (e) => {
         e.preventDefault();
         AuthService.logout();
@@ -120,13 +122,15 @@ function App() {
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/cart" element={<PaymentCart />} />
 
-                        {/* --- Temporarily Unprotected Host Routes --- */}
-                        <Route path="/host" element={<HostLayout />}>
-                            <Route index element={<Navigate to="dashboard" replace />} />
-                            <Route path="dashboard" element={<HostDashboard />} />
-                            <Route path="create-experience" element={<CreateExperiencePage />} />
-                            <Route path="calendar" element={<CalendarPage />} />
-                            <Route path="inbox" element={<InboxPage />} />
+                        <Route path="host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
+                            <Route element={<HostLayout />}>
+                                <Route index element={<Navigate to="dashboard" replace />} />
+                                <Route path="dashboard" element={<HostDashboard />} />
+                                <Route path="create-experience" element={<CreateExperiencePage />} />
+                                <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
+                                <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
+                                <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
+                            </Route>
                         </Route>
 
                         {/* Catch-all route to redirect unknown paths */}
