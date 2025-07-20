@@ -9,7 +9,7 @@ import {
     useLocation,
 } from 'react-router-dom';
 
-import Header from './components/PublicNavbar';
+import Header from './components/Header';
 import Footer from './components/Footer';
 
 // --- Import Guest & Auth Components ---
@@ -53,20 +53,6 @@ const ProfilePage = () => {
     );
 };
 
-const PrivateNavbar = ({ currentUser, logOut }) => (
-    <nav className="p-4 bg-gray-800 text-white flex justify-between fixed top-0 left-0 right-0 z-20">
-        <Link to={"/"} className="font-bold text-xl">MyBeez</Link>
-        <div className="flex items-center gap-4">
-            <Link to={"/experience"}>Experiences</Link>
-            {currentUser?.role === 'ROLE_HOST' && <Link to={"/host"}>Host Dashboard</Link>}
-            <Link to={"/wishlist"}>Wishlist</Link>
-            <Link to={"/cart"}>Cart</Link>
-            <Link to={"/profile"}>Profile</Link>
-            <a href="/login" className="cursor-pointer" onClick={logOut}>LogOut</a>
-        </div>
-    </nav>
-);
-
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const location = useLocation();
@@ -81,7 +67,7 @@ function App() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            {!isHostRoute && (currentUser ? <PrivateNavbar currentUser={currentUser} logOut={logOut} /> : <Header />)}
+            {!isHostRoute && <Header currentUser={currentUser} onLogout={logOut} />}
 
             <main className="flex-grow">
                 <Routes>
