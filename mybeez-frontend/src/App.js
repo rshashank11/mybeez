@@ -10,6 +10,8 @@ import PaymentCart from "./components/PaymentCart";
 import WishlistPage from "./components/WishlistPage";
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
+import UserProfilePage from './components/UserProfilePage';
+import VerifyIdentityPage from './components/VerifyIdentityPage';
 
 
 // --- Import Host Components ---
@@ -22,34 +24,37 @@ import InboxPage from "./pages/InboxPage.jsx";
 // --- Import Services ---
 import AuthService from './services/auth.service';
 
-// A simple Profile Page for demonstration
-const ProfilePage = () => {
-    const navigate = useNavigate();
-    const currentUser = AuthService.getCurrentUser();
 
-    useEffect(() => {
-        if (!currentUser) {
-            navigate("/login");
-        }
-    }, [currentUser, navigate]);
 
-    if (!currentUser) return null; // Render nothing while redirecting
 
-    return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold">Profile</h1>
-            <p className="mt-4">
-                <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
-            </p>
-            <p className="mt-2">
-                <strong>Email:</strong> {currentUser.email}
-            </p>
-            <p className="mt-2">
-                <strong>Role:</strong> {currentUser.role}
-            </p>
-        </div>
-    );
-}
+// // A simple Profile Page for demonstration
+// const ProfilePage = () => {
+//     const navigate = useNavigate();
+//     const currentUser = AuthService.getCurrentUser();
+//
+//     useEffect(() => {
+//         if (!currentUser) {
+//             navigate("/login");
+//         }
+//     }, [currentUser, navigate]);
+//
+//     if (!currentUser) return null; // Render nothing while redirecting
+//
+//     return (
+//         <div className="p-8">
+//             <h1 className="text-2xl font-bold">Profile</h1>
+//             <p className="mt-4">
+//                 <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Email:</strong> {currentUser.email}
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Role:</strong> {currentUser.role}
+//             </p>
+//         </div>
+//     );
+// }
 
 // The main App component
 function App() {
@@ -98,9 +103,11 @@ function App() {
                         <Route path="/reset-password" element={<ResetPassword />} />
 
                         {/* --- Temporarily Unprotected Routes --- */}
-                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/profile" element={<UserProfilePage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/cart" element={<PaymentCart />} />
+                        <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
                         <Route path="/host" element={<HostLayout />}>
