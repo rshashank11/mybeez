@@ -13,15 +13,15 @@ import ResetPassword from './components/ResetPassword';
 
 
 // --- Import Host Components ---
-import HostDashboard from "../src/pages/HostDashboard.jsx";
-import CreateExperiencePage from "../src/pages/CreateExperiencePage.jsx";
-import HostLayout from "./components/HostLayout.jsx";
-import CalendarPage from "./pages/CalendarPage.jsx";
-import InboxPage from "./pages/InboxPage.jsx";
+import HostDashboard from "../src/pages/HostDashboard.js";
+import CreateExperiencePage from "../src/pages/CreateExperiencePage.js";
+import HostLayout from "./components/HostLayout.js";
+// import CalendarPage from "./pages/CalendarPage.js";
+// import InboxPage from "./pages/InboxPage.js";
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
-import HostExperiencesPage from './pages/HostExperiencesPage.jsx';
+import HostExperiencesPage from './pages/HostExperiencesPage.js';
 import ProtectedRoute from './components/ProtectedRoute.js';
 
 // A simple Profile Page for demonstration
