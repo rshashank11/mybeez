@@ -5,9 +5,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 // --- SVG ICONS ---
 const MenuIcon = ({ className = 'w-6 h-6' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>;
 const CloseIcon = ({ className = 'w-6 h-6' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>;
-const CartIcon = ({ className = 'w-6 h-6' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c.51 0 .962-.344 1.087-.849l1.85-6.994a1.125 1.125 0 00-1.087-1.402H5.25M7.5 14.25L5.106 5.165A1.125 1.125 0 004.02 4.125H2.25" /></svg>;
-const WishlistIcon = ({ className = 'w-6 h-6' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>;
-const ProfileIcon = ({ className = 'w-6 h-6' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
+const CartIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.658-.463 1.243-1.117 1.243H4.252c-.654 0-1.187-.585-1.117-1.243l1.263-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.117 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>;
+const WishlistIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>;
+const ProfileIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
 
 // The component receives currentUser and onLogout props from App.js
 const Header = ({ currentUser, onLogout }) => {
@@ -44,14 +44,18 @@ const Header = ({ currentUser, onLogout }) => {
                 <div className="hidden md:flex items-center space-x-6">
                     {currentUser ? (
                         <>
-                            <NavLink to="/wishlist" className="text-slate-700 group transition-transform duration-200 ease-in-out hover:scale-110">
-                                <WishlistIcon className="w-6 h-6 group-hover:fill-red-500 group-hover:stroke-red-500 transition-colors duration-300" />
+                            <NavLink to="/wishlist" className="text-slate-700 group flex items-center justify-center transition-transform duration-200 ease-in-out hover:scale-110">
+                                <WishlistIcon className="w-7 h-7 group-hover:fill-red-500 group-hover:stroke-red-500 transition-colors duration-300" />
                             </NavLink>
                             <motion.div whileHover={{ scale: 1.1 }}>
-                                <NavLink to="/cart" className="text-slate-700 hover:text-blue-600 transition-colors duration-300"><CartIcon /></NavLink>
+                                <NavLink to="/cart" className="text-slate-700 hover:text-blue-600 transition-colors duration-300 flex items-center justify-center">
+                                    <CartIcon />
+                                </NavLink>
                             </motion.div>
                             <div className="relative" onMouseEnter={() => setIsProfileOpen(true)} onMouseLeave={() => setIsProfileOpen(false)}>
-                                <motion.button className="text-slate-700 hover:text-indigo-600 transition-colors duration-300" whileHover={{ scale: 1.1 }}><ProfileIcon /></motion.button>
+                                <motion.button className="text-slate-700 hover:text-indigo-600 transition-colors duration-300 flex items-center justify-center" whileHover={{ scale: 1.1 }}>
+                                    <ProfileIcon />
+                                </motion.button>
                                 <AnimatePresence>
                                     {isProfileOpen && (
                                         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="absolute right-0 mt-3 w-48 bg-white rounded-lg shadow-xl py-2 z-50 border">
@@ -98,7 +102,7 @@ const Header = ({ currentUser, onLogout }) => {
                             </>
                         ) : (
                             <>
-                            <NavLink to="/login" className={mobileNavLinkClasses} onClick={closeAllMenus}>Login</NavLink>
+                                <NavLink to="/login" className={mobileNavLinkClasses} onClick={closeAllMenus}>Login</NavLink>
                                 <NavLink to="/signup" className="w-full mt-4 text-center px-5 py-2.5 text-white font-bold rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 shadow-md" onClick={closeAllMenus}>Register</NavLink>
                             </>
                         )}
