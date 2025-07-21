@@ -16,9 +16,11 @@ import Footer from './components/Footer';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
-import ExperienceList from './components/ExperienceList';
-import PaymentCart from './components/PaymentCart';
-import WishlistPage from './components/WishlistPage';
+import ExperienceList from "./components/ExperienceList";
+import PaymentCart from "./components/PaymentCart";
+import WishlistPage from "./components/WishlistPage";
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
 
 // --- Import Host Components ---
 import HostDashboard from './pages/HostDashboard.jsx';
@@ -80,39 +82,43 @@ function App() {
     };
 
     return (
+
         <div className="flex flex-col min-h-screen">
             {!isHostRoute && (currentUser ? <PrivateNavbar currentUser={currentUser} logOut={logOut} /> : <Header />)}
 
             <main className="flex-grow">
-                <Routes>
-                    {/* --- Guest, Public, and Auth Routes --- */}
-                    <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
-                    <Route path="/experience" element={<ExperienceList />} />
-                    <Route path="/experience/:id" element={<ExperienceDetail />} />
-                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                    <Routes>
+                        {/* --- Guest, Public, and Auth Routes --- */}
+                        <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
+                        <Route path="/experience" element={<ExperienceList />} />
+                        <Route path="/experience/:id" element={<ExperienceDetail />} />
+                        <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
+                        <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
+                        <Route path="/reset-password" element={<ResetPassword />} />
 
-                    {/* --- Temporarily Unprotected Routes --- */}
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/wishlist" element={<WishlistPage />} />
-                    <Route path="/cart" element={<PaymentCart />} />
+                        {/* --- Temporarily Unprotected Routes --- */}
+                        <Route path="/profile" element={<ProfilePage />} />
+                        <Route path="/wishlist" element={<WishlistPage />} />
+                        <Route path="/cart" element={<PaymentCart />} />
 
-                    {/* --- Host Routes --- */}
-                    <Route path="/host" element={<HostLayout />}>
-                        <Route index element={<Navigate to="dashboard" replace />} />
-                        <Route path="dashboard" element={<HostDashboard />} />
-                        <Route path="create-experience" element={<CreateExperiencePage />} />
-                        <Route path="calendar" element={<CalendarPage />} />
-                        <Route path="inbox" element={<InboxPage />} />
-                    </Route>
+                        {/* --- Host Routes --- */}
+                        <Route path="/host" element={<HostLayout />}>
+                            <Route index element={<Navigate to="dashboard" replace />} />
+                            <Route path="dashboard" element={<HostDashboard />} />
+                            <Route path="create-experience" element={<CreateExperiencePage />} />
+                            <Route path="calendar" element={<CalendarPage />} />
+                            <Route path="inbox" element={<InboxPage />} />
+                        </Route>
 
-                    {/* Catch-all route */}
-                    <Route path="*" element={<Navigate to="/" />} />
-                </Routes>
+                        {/* Catch-all route */}
+                        <Route path="*" element={<Navigate to="/" />} />
+                    </Routes>
             </main>
 
             {!isHostRoute && <Footer />}
         </div>
+
     );
 }
 
