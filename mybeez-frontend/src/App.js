@@ -21,6 +21,7 @@ import InboxPage from "./pages/InboxPage.jsx";
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
+import Dashboard from "./components/Dashboard";
 
 // A simple Profile Page for demonstration
 const ProfilePage = () => {
@@ -101,6 +102,9 @@ function App() {
                         <Route path="/profile" element={<ProfilePage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/cart" element={<PaymentCart />} />
+
+                        {/* --- Temporarily Unprotected Admin Routes --- */}
+                        <Route path="/dashboard" element={<Dashboard />} />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
                         <Route path="/host" element={<HostLayout />}>
