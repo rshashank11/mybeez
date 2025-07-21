@@ -1,8 +1,9 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
-// Your existing imports...
+
 import com.Mybeez.TeamB.TeamB.model.PasswordResetToken;
 import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.UserProfile;
 import com.Mybeez.TeamB.TeamB.model.UserRole;
 import com.Mybeez.TeamB.TeamB.payload.*;
 import com.Mybeez.TeamB.TeamB.repository.PasswordResetTokenRepository;
@@ -13,8 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper; // <-- NEW IMPORT
-import jakarta.mail.internet.MimeMessage; // <-- NEW IMPORT
+import org.springframework.mail.javamail.MimeMessageHelper;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -28,7 +29,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 
 @RestController
 @RequestMapping("/api/auth")
@@ -57,7 +57,7 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest signUpRequest) {
         if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-            return new ResponseEntity<>("Error: Email is already in use!", HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(Map.of("message", "Error: Email is already in use!"), HttpStatus.BAD_REQUEST);
         }
 
         User user = new User();
@@ -67,11 +67,14 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.USER);
 
+        UserProfile userProfile = new UserProfile();
+        user.setUserProfile(userProfile);
+        userProfile.setUser(user);
+
         userRepository.save(user);
 
-        return new ResponseEntity<>("User registered successfully!", HttpStatus.CREATED);
+        return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
-
 
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
@@ -85,7 +88,6 @@ public class AuthController {
             // Check if a token already exists for this user.
             PasswordResetToken passwordResetToken = tokenRepository.findByUserId(user.getId());
             if (passwordResetToken == null) {
-
                 passwordResetToken = new PasswordResetToken();
                 passwordResetToken.setUser(user);
             }
@@ -118,7 +120,7 @@ public class AuthController {
         Optional<PasswordResetToken> tokenOptional = tokenRepository.findByToken(token);
 
         if (tokenOptional.isEmpty() || tokenOptional.get().getExpiryDate().before(new Date())) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid or expired token.");
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Invalid or expired token."));
         }
 
         PasswordResetToken resetToken = tokenOptional.get();
@@ -130,7 +132,7 @@ public class AuthController {
 
         tokenRepository.delete(resetToken);
 
-        return ResponseEntity.ok("Your password has been reset successfully.");
+        return ResponseEntity.ok(Map.of("message", "Your password has been reset successfully."));
     }
 
     private String buildHtmlEmail(String firstName, String token) {
