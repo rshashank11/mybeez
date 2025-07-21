@@ -65,8 +65,7 @@ export default function FiltersModal({ onApply }) {
                      fill="none" viewBox="0 0 24 24"
                      strokeWidth={1.5} stroke="currentColor"
                      className="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round"
-                          d="M3 6h13M3 12h9m-9 6h5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h13M3 12h9m-9 6h5" />
                 </svg>
                 Filters
             </button>
