@@ -16,9 +16,13 @@ import Footer from './components/Footer';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
-import ExperienceList from './components/ExperienceList';
-import PaymentCart from './components/PaymentCart';
-import WishlistPage from './components/WishlistPage';
+import ExperienceList from "./components/ExperienceList";
+import PaymentCart from "./components/PaymentCart";
+import WishlistPage from "./components/WishlistPage";
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
+
+
 
 // --- Import Host Components ---
 import HostDashboard from './pages/HostDashboard.jsx';
@@ -77,6 +81,9 @@ function App() {
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
                     <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<ProfilePage />} />
