@@ -7,6 +7,7 @@ const UserProfilePage = () => {
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [formData, setFormData] = useState({});
     const firstNameInputRef = useRef(null);
 
     useEffect(() => {
@@ -20,10 +21,38 @@ const UserProfilePage = () => {
     }, []);
 
     useEffect(() => {
+        if (profile) {
+            setFormData({
+                firstName: profile.firstName,
+                lastName: profile.lastName,
+                ...(profile.userProfile || {})
+            });
+        }
+    }, [profile]);
+
+    useEffect(() => {
         if (isEditMode && firstNameInputRef.current) {
             firstNameInputRef.current.focus();
         }
     }, [isEditMode]);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSave = (e) => {
+        e.preventDefault();
+        const { firstName, lastName, ...profileData } = formData;
+        UserService.updateProfile(profileData)
+            .then(response => {
+                setProfile(prev => ({ ...prev, userProfile: response.data }));
+                setIsEditMode(false);
+            })
+            .catch(err => {
+                console.error("Failed to save profile", err);
+            });
+    };
 
     if (loading) return <div className="p-8 text-center">Loading profile...</div>;
     if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
@@ -32,7 +61,13 @@ const UserProfilePage = () => {
     return (
         <div className="bg-gray-50 p-4 sm:p-8">
             {isEditMode ? (
-                <EditProfileView profile={profile} setProfile={setProfile} setIsEditMode={setIsEditMode} firstInputRef={firstNameInputRef} />
+                <EditProfileView
+                    formData={formData}
+                    handleChange={handleChange}
+                    handleSave={handleSave}
+                    setIsEditMode={setIsEditMode}
+                    firstInputRef={firstNameInputRef}
+                />
             ) : (
                 <ViewProfileView profile={profile} setIsEditMode={setIsEditMode} />
             )}
@@ -42,7 +77,7 @@ const UserProfilePage = () => {
 
 const ViewProfileView = ({ profile, setIsEditMode }) => {
     const userProfile = profile.userProfile || {};
-    const bookings = []; // Fetch real bookings here
+    const bookings = [];
 
     return (
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -114,35 +149,17 @@ const ViewProfileView = ({ profile, setIsEditMode }) => {
     );
 };
 
-const EditProfileView = ({ profile, setProfile, setIsEditMode, firstInputRef }) => {
-    const [formData, setFormData] = useState({
-        firstName: profile.firstName,
-        lastName: profile.lastName,
-        ...profile.userProfile
-    });
+const EditProfileView = ({ formData, handleChange, handleSave, setIsEditMode, firstInputRef }) => {
     const [isSaving, setIsSaving] = useState(false);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-    };
-
-    const handleSave = (e) => {
-        e.preventDefault();
+    const onSave = (e) => {
         setIsSaving(true);
-        const { firstName, lastName, ...profileData } = formData;
-        UserService.updateProfile(profileData)
-            .then(response => {
-                setProfile(prev => ({ ...prev, userProfile: response.data }));
-                setIsEditMode(false);
-            })
-            .catch(err => console.error("Failed to save profile"))
-            .finally(() => setIsSaving(false));
+        handleSave(e);
     };
 
     return (
         <div className="max-w-3xl mx-auto">
-            <form onSubmit={handleSave} className="bg-white rounded-xl shadow-md p-8 space-y-6">
+            <form onSubmit={onSave} className="bg-white rounded-xl shadow-md p-8 space-y-6">
                 <h1 className="text-2xl font-bold text-gray-800">Edit Your Profile</h1>
                 <div className="text-center">
                     <img className="h-28 w-28 rounded-full object-cover mx-auto" src={formData.profilePictureUrl || 'https://placehold.co/128x128/EFEFEF/AAAAAA?text=User'} alt="Profile" />
