@@ -1,5 +1,6 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
+
 import com.Mybeez.TeamB.TeamB.model.PasswordResetToken;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.model.UserProfile;
@@ -12,8 +13,9 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import jakarta.mail.internet.MimeMessage;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -71,7 +73,6 @@ public class AuthController {
 
         userRepository.save(user);
 
-        // Return a success message. The frontend will handle the redirect.
         return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
 
@@ -83,21 +84,35 @@ public class AuthController {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             String token = UUID.randomUUID().toString();
-            PasswordResetToken passwordResetToken = new PasswordResetToken();
+
+            // Check if a token already exists for this user.
+            PasswordResetToken passwordResetToken = tokenRepository.findByUserId(user.getId());
+            if (passwordResetToken == null) {
+                passwordResetToken = new PasswordResetToken();
+                passwordResetToken.setUser(user);
+            }
+
             passwordResetToken.setToken(token);
-            passwordResetToken.setUser(user);
-            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000));
+            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000)); // 1 hour expiry
             tokenRepository.save(passwordResetToken);
 
-            SimpleMailMessage passwordResetEmail = new SimpleMailMessage();
-            passwordResetEmail.setTo(user.getEmail());
-            passwordResetEmail.setSubject("Password Reset Request for Mybeez");
-            passwordResetEmail.setText("To reset your password, click the link below:\n"
-                    + "http://localhost:3000/reset-password?token=" + token);
-            mailSender.send(passwordResetEmail);
+            try {
+                MimeMessage mimeMessage = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "utf-8");
+
+                String htmlContent = buildHtmlEmail(user.getFirstName(), token);
+
+                helper.setText(htmlContent, true);
+                helper.setTo(user.getEmail());
+                helper.setSubject("Password Reset Request for Mybeez");
+
+                mailSender.send(mimeMessage);
+            } catch (Exception e) {
+                System.err.println("Failed to send email: " + e.getMessage());
+            }
         }
 
-        return ResponseEntity.ok(Map.of("message", "If an account with this email exists, a password reset link has been sent."));
+        return ResponseEntity.ok("If an account with this email exists, a password reset link has been sent.");
     }
 
     @PostMapping("/reset-password")
@@ -114,9 +129,31 @@ public class AuthController {
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+
         tokenRepository.delete(resetToken);
 
-        // Return a success message. The frontend will handle the redirect.
         return ResponseEntity.ok(Map.of("message", "Your password has been reset successfully."));
+    }
+
+    private String buildHtmlEmail(String firstName, String token) {
+        String resetUrl = "http://localhost:3000/reset-password?token=" + token;
+
+        return "<!DOCTYPE html>" +
+                "<html>" +
+                "<body style=\"font-family: sans-serif; background-color: #f4f4f7; margin: 0; padding: 0;\">" +
+                "  <div style=\"max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 8px; overflow: hidden;\">" +
+                "    <div style=\"background-color: #4F46E5; color: #ffffff; padding: 24px; text-align: center;\"><h1>MyBeez</h1></div>" +
+                "    <div style=\"padding: 32px; line-height: 1.6;\">" +
+                "      <h2>Password Reset Request</h2>" +
+                "      <p>Hello " + firstName + ",</p>" +
+                "      <p>We received a request to reset the password for your Mybeez account. If you did not make this request, you can safely ignore this email.</p>" +
+                "      <p>To reset your password, please click the button below. This link will expire in one hour.</p>" +
+                "      <a href=\"" + resetUrl + "\" style=\"display: inline-block; background-color: #4F46E5; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;\">Reset Your Password</a>" +
+                "      <p style=\"margin-top: 24px; font-size: 12px; color: #999;\">If you're having trouble, copy and paste this link into your browser:<br><a href=\"" + resetUrl + "\" style=\"color: #777;\">" + resetUrl + "</a></p>" +
+                "    </div>" +
+                "    <div style=\"background-color: #f8f9fa; padding: 24px; text-align: center; font-size: 12px; color: #777;\"><p>&copy; 2025 Mybeez. All rights reserved.</p></div>" +
+                "  </div>" +
+                "</body>" +
+                "</html>";
     }
 }

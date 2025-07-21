@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
+import {
+    BrowserRouter as Router,
+    Routes,
+    Route,
+    Link,
+    Navigate,
+    useNavigate,
+    useLocation,
+} from 'react-router-dom';
+
+import Header from './components/Header';
+import Footer from './components/Footer';
 
 // --- Import Guest & Auth Components ---
 import ExperienceDetail from './components/ExperienceDetail';
@@ -15,16 +26,14 @@ import VerifyIdentityPage from './components/VerifyIdentityPage';
 
 
 // --- Import Host Components ---
-import HostDashboard from "../src/pages/HostDashboard.jsx";
-import CreateExperiencePage from "../src/pages/CreateExperiencePage.jsx";
-import HostLayout from "./components/HostLayout.jsx";
-import CalendarPage from "./pages/CalendarPage.jsx";
-import InboxPage from "./pages/InboxPage.jsx";
+import HostDashboard from './pages/HostDashboard.jsx';
+import CreateExperiencePage from './pages/CreateExperiencePage.jsx';
+import HostLayout from './components/HostLayout.jsx';
+import CalendarPage from './pages/CalendarPage.jsx';
+import InboxPage from './pages/InboxPage.jsx';
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
-
-
 
 
 // // A simple Profile Page for demonstration
@@ -56,9 +65,11 @@ import AuthService from './services/auth.service';
 //     );
 // }
 
-// The main App component
+
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
+    const location = useLocation();
+    const isHostRoute = location.pathname.startsWith("/host");
 
     const logOut = (e) => {
         e.preventDefault();
@@ -68,39 +79,20 @@ function App() {
     };
 
     return (
-        <Router>
-            <div className="min-h-screen bg-gray-50">
-                <nav className="p-4 bg-gray-800 text-white flex justify-between fixed top-0 left-0 right-0 z-20">
-                    <Link to={"/"} className="font-bold text-xl">MyBeez</Link>
-                    <div className="flex items-center gap-4">
-                        <Link to={"/experience"}>Experiences</Link>
-                        {currentUser ? (
-                            <>
-                                {currentUser.role === 'ROLE_HOST' && <Link to={"/host"}>Host Dashboard</Link>}
-                                <Link to={"/wishlist"}>Wishlist</Link>
-                                <Link to={"/cart"}>Cart</Link>
-                                <Link to={"/profile"}>Profile</Link>
-                                <a href="/login" className="cursor-pointer" onClick={logOut}>LogOut</a>
-                            </>
-                        ) : (
-                            <>
-                                <Link to={"/login"}>Login</Link>
-                                <Link to={"/signup"}>Sign Up</Link>
-                            </>
-                        )}
-                    </div>
-                </nav>
+        <div className="flex flex-col min-h-screen">
+            {!isHostRoute && <Header currentUser={currentUser} onLogout={logOut} />}
 
-                <div className="pt-16">
-                    <Routes>
-                        {/* --- Guest, Public, and Auth Routes --- */}
-                        <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
-                        <Route path="/experience" element={<ExperienceList />} />
-                        <Route path="/experience/:id" element={<ExperienceDetail />} />
-                        <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                        <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
-                        <Route path="/forgot-password" element={<ForgotPassword />} />
-                        <Route path="/reset-password" element={<ResetPassword />} />
+            <main className="flex-grow">
+                <Routes>
+                    {/* --- Guest, Public, and Auth Routes --- */}
+                    <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
+                    <Route path="/experience" element={<ExperienceList />} />
+                    <Route path="/experience/:id" element={<ExperienceDetail />} />
+                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
+                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+
 
                         {/* --- Temporarily Unprotected Routes --- */}
                         <Route path="/profile" element={<UserProfilePage />} />
@@ -109,21 +101,29 @@ function App() {
                         <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
 
-                        {/* --- Temporarily Unprotected Host Routes --- */}
-                        <Route path="/host" element={<HostLayout />}>
-                            <Route index element={<Navigate to="dashboard" replace />} />
-                            <Route path="dashboard" element={<HostDashboard />} />
-                            <Route path="create-experience" element={<CreateExperiencePage />} />
-                            <Route path="calendar" element={<CalendarPage />} />
-                            <Route path="inbox" element={<InboxPage />} />
-                        </Route>
+                    {/* --- Host Routes --- */}
+                    <Route path="/host" element={<HostLayout />}>
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<HostDashboard />} />
+                        <Route path="create-experience" element={<CreateExperiencePage />} />
+                        <Route path="calendar" element={<CalendarPage />} />
+                        <Route path="inbox" element={<InboxPage />} />
+                    </Route>
 
-                        <Route path="*" element={<Navigate to="/" />} />
-                    </Routes>
-                </div>
-            </div>
-        </Router>
+                    {/* Catch-all route */}
+                    <Route path="*" element={<Navigate to="/" />} />
+                </Routes>
+            </main>
+
+            {!isHostRoute && <Footer />}
+        </div>
     );
 }
 
-export default App;
+const AppWrapper = () => (
+    <Router>
+        <App />
+    </Router>
+);
+
+export default AppWrapper;
