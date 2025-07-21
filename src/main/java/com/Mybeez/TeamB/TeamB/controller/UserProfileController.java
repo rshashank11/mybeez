@@ -2,8 +2,10 @@ package com.Mybeez.TeamB.TeamB.controller;
 
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.model.UserProfile;
+import com.Mybeez.TeamB.TeamB.payload.UserProfileUpdateRequest;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import com.Mybeez.TeamB.TeamB.service.UserProfileService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -25,7 +27,9 @@ public class UserProfileController {
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UserProfile> updateCurrentUserProfile(@AuthenticationPrincipal UserDetails userDetails, @RequestBody UserProfile profileUpdateRequest) {
+    public ResponseEntity<UserProfile> updateCurrentUserProfile(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @Valid @RequestBody UserProfileUpdateRequest profileUpdateRequest) {
 
         UserProfile updatedProfile = userProfileService.updateUserProfile(userDetails.getUsername(), profileUpdateRequest);
         return ResponseEntity.ok(updatedProfile);

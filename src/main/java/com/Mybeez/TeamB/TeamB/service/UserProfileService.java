@@ -2,28 +2,25 @@ package com.Mybeez.TeamB.TeamB.service;
 
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.model.UserProfile;
-import com.Mybeez.TeamB.TeamB.repository.UserProfileRepository;
+import com.Mybeez.TeamB.TeamB.payload.UserProfileUpdateRequest;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
+import com.Mybeez.TeamB.TeamB.repository.UserProfileRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDate; // Import LocalDate
 
 @Service
 public class UserProfileService {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private UserProfileRepository userProfileRepository;
+    @Autowired private UserRepository userRepository;
+    @Autowired private UserProfileRepository userProfileRepository;
 
     @Transactional
-    public UserProfile updateUserProfile(String userEmail, UserProfile profileUpdateRequest) {
-
+    public UserProfile updateUserProfile(String userEmail, UserProfileUpdateRequest updateRequest) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + userEmail));
 
-        // Get the associated UserProfile. If it doesn't exist (for older users), create it.
         UserProfile userProfile = user.getUserProfile();
         if (userProfile == null) {
             userProfile = new UserProfile();
@@ -31,15 +28,22 @@ public class UserProfileService {
             user.setUserProfile(userProfile);
         }
 
+        userProfile.setAboutMe(updateRequest.getAboutMe());
+        userProfile.setLocation(updateRequest.getLocation());
+        userProfile.setMobileNumber(updateRequest.getMobileNumber());
+        userProfile.setAddress(updateRequest.getAddress());
 
-        userProfile.setAboutMe(profileUpdateRequest.getAboutMe());
-        userProfile.setLocation(profileUpdateRequest.getLocation());
-        userProfile.setMobileNumber(profileUpdateRequest.getMobileNumber());
-        userProfile.setAddress(profileUpdateRequest.getAddress());
-        userProfile.setDateOfBirth(profileUpdateRequest.getDateOfBirth());
-        userProfile.setLinkedinProfileUrl(profileUpdateRequest.getLinkedinProfileUrl());
-        userProfile.setInstagramProfileUrl(profileUpdateRequest.getInstagramProfileUrl());
 
+        // Convert the String from the request into a LocalDate object for the database.
+        if (updateRequest.getDateOfBirth() != null && !updateRequest.getDateOfBirth().isEmpty()) {
+            userProfile.setDateOfBirth(LocalDate.parse(updateRequest.getDateOfBirth()));
+        } else {
+            userProfile.setDateOfBirth(null);
+        }
+
+
+        userProfile.setLinkedinProfileUrl(updateRequest.getLinkedinProfileUrl());
+        userProfile.setInstagramProfileUrl(updateRequest.getInstagramProfileUrl());
 
         return userProfileRepository.save(userProfile);
     }
