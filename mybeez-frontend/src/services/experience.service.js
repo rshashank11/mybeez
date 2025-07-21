@@ -15,16 +15,17 @@ const createExperience = async (masterFormData) => {
   // 1. Upload images to Cloudinary
   const uploadPromises = masterFormData.photos.map(async (file) => {
     // Get a signature from the backend to authorize the upload
-    const { data: signData } = await api.post('/api/cloudinary/sign');
+    const { data: signData } = await api.post('/cloudinary/sign');
 
     const formData = new FormData();
     formData.append('file', file);
     formData.append('api_key', apiKey);
     formData.append('timestamp', signData.timestamp);
     formData.append('signature', signData.signature);
-
+    formData.append('transformation', 'w_1920,q_auto,f_auto');
     // Use a standard axios instance for the external call to Cloudinary's API
     const response = await axios.post(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, formData);
+    console.log(response.data)
     return { url: response.data.secure_url, publicId: response.data.public_id };
   });
 
@@ -44,7 +45,6 @@ const createExperience = async (masterFormData) => {
     sessionTypes: masterFormData.pricing.sessionTypes,
     groupPricePerPerson: masterFormData.pricing.groupPricePerPerson || null,
     privatePrice: masterFormData.pricing.privatePrice || null,
-    groupMinAttendees: masterFormData.pricing.groupMinAttendees || null,
     images: uploadedImages,
     availableSlots: masterFormData.pricing.availabilitySlots,
     tags: masterFormData.basics.tags || [],
@@ -60,7 +60,7 @@ const createExperience = async (masterFormData) => {
  * @returns {Promise} An Axios promise for the request.
  */
 const getHostExperiencesByStatus = (status) => {
-  return api.get('/host/experiences', {
+  return api.get('/experiences/host-experiences', {
     params: { status }
   });
 };

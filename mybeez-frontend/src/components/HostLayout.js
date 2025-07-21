@@ -6,7 +6,7 @@ const HostLayout = () => {
   return (
     <div className="flex">
       <Sidebar />
-      <main className="flex-1 p-8 bg-gray-100 h-screen">
+      <main className="flex-1 bg-gray-100 h-[90vh]">
         <Outlet />
       </main>
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import FormStepper from '../components/FormStepper';
 import Basics from '../components/form_steps/Basics';
@@ -12,6 +12,7 @@ const CreateExperiencePage = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const mainContentRef = useRef(null);
 
   const [masterFormData, setMasterFormData] = useState({
     basics: {
@@ -29,10 +30,15 @@ const CreateExperiencePage = () => {
       sessionTypes: [],
       groupPricePerPerson: '',
       privatePrice: '',
-      groupMinAttendees: 2,
       availabilitySlots: [],
     },
   });
+
+  useEffect(() => {
+    if (mainContentRef.current) {
+        mainContentRef.current.scrollTo(0, 0);
+    }
+}, [currentStep]);
 
   const handleNext = () => currentStep < 5 && setCurrentStep(prev => prev + 1);
   const handleBack = () => currentStep > 1 && setCurrentStep(prev => prev - 1);
@@ -136,9 +142,9 @@ const CreateExperiencePage = () => {
   const totalSteps = 5;
 
   return (
-    <div className="flex h-screen bg-white">
+    <div className="flex h-[90vh] bg-white">
       <FormStepper currentStep={currentStep} totalSteps={totalSteps} />
-      <main className="flex-1 p-8 sm:p-12 overflow-y-auto">
+      <main ref={mainContentRef} className="flex-1 sm:p-12 overflow-y-auto">
         {renderCurrentStep()}
       </main>
     </div>

@@ -119,7 +119,7 @@ public class ExperienceService {
         return new ExperienceDTO(experience);
     }
 
-    public List<Experience> getExperiencesByHost(Long hostId) {
+    public List<ExperienceDTO> getExperiencesByHost(Long hostId) {
         return experienceRepository.findByHostId(hostId);
     }
 
@@ -172,7 +172,7 @@ public class ExperienceService {
                 .collect(Collectors.toList());
     }
 
-    public List<Experience> getExperiencesByHostAndStatus(Long hostId, ExperienceStatus status) {
+    public List<ExperienceDTO> getExperiencesByHostAndStatus(Long hostId, ExperienceStatus status) {
         return experienceRepository.findByHostIdAndStatus(hostId, status);
     }
 

@@ -96,18 +96,18 @@ public class ExperienceController {
     }
 
     @GetMapping("/my-experiences") // Using a more descriptive path
-    public ResponseEntity<List<Experience>> getMyExperiences(@AuthenticationPrincipal User user) {
+    public ResponseEntity<List<ExperienceDTO>> getMyExperiences(@AuthenticationPrincipal User user) {
         // Use the ID from the authenticated user
-        List<Experience> experiences = experienceService.getExperiencesByHost(user.getId());
+        List<ExperienceDTO> experiences = experienceService.getExperiencesByHost(user.getId());
         return ResponseEntity.ok(experiences);
     }
 
-    @GetMapping("/host/experiences")
+    @GetMapping("/host-experiences")
     @PreAuthorize("hasRole('HOST')")
-    public ResponseEntity<List<Experience>> getMyHostExperiences(
+    public ResponseEntity<List<ExperienceDTO>> getMyHostExperiences(
             @AuthenticationPrincipal User user,
             @RequestParam(required = false) ExperienceStatus status) {
-        List<Experience> experiences;
+        List<ExperienceDTO> experiences;
         if (status != null) {
             // If status is provided, filter by it
             experiences = experienceService.getExperiencesByHostAndStatus(user.getId(), status);

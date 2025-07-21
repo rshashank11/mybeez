@@ -87,9 +87,6 @@ const PricingAndAvailability = ({
             if (!formData.groupPricePerPerson || parseFloat(formData.groupPricePerPerson) < 1) {
                 errorMessage = 'Group price must be at least £1.';
                 isValid = false;
-            } else if (!formData.groupMinAttendees || parseInt(formData.groupMinAttendees, 10) < 2) {
-                errorMessage = 'Minimum group attendees must be at least 2.';
-                isValid = false;
             }
         }
 
@@ -137,13 +134,7 @@ const PricingAndAvailability = ({
                             <input type="number" id="groupPricePerPerson" name="groupPricePerPerson" value={formData.groupPricePerPerson} onChange={(e) => handleChange('pricing', e)} className="w-full p-3 pl-10 border rounded-lg" />
                         </div>
                     </div>
-                    <div>
-                        <label htmlFor="groupMinAttendees" className="text-lg font-semibold text-gray-700">Min. Group Attendees</label>
-                        <div className="relative mt-2">
-                            <Users size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input type="number" id="groupMinAttendees" name="groupMinAttendees" value={formData.groupMinAttendees} onChange={(e) => handleChange('pricing', e)} className="w-full p-3 pl-10 border rounded-lg" />
-                        </div>
-                    </div>
+
                 </div>
             )}
 

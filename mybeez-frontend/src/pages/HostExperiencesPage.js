@@ -10,6 +10,7 @@ const HostExperiencesPage = ({ status }) => {
         setLoading(true);
         ExperienceService.getHostExperiencesByStatus(status)
             .then(response => {
+                console.log(response.data)
                 setExperiences(response.data);
             })
             .catch(err => {
