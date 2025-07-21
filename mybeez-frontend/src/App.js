@@ -104,7 +104,7 @@ function App() {
                         <Route path="/cart" element={<PaymentCart />} />
 
                         {/* --- Temporarily Unprotected Admin Routes --- */}
-                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/admin-dashboard" element={<Dashboard />} />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
                         <Route path="/host" element={<HostLayout />}>
