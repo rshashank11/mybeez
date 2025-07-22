@@ -117,5 +117,12 @@ public class User implements UserDetails {
     @Column(name = "active", nullable = false)
     private boolean active;
 
+    @Column(name = "banned", nullable = false)
+    private boolean banned;
+
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted;
+
+
 }
 

@@ -40,25 +40,24 @@ public class UserController {
 
     @PostMapping("/{id}/ban")
     public ResponseEntity<String> banUser(@PathVariable Long id) {
-        userService.deactivateUser(id);
+        userService.banUser(id);
         return ResponseEntity.ok("User has been banned");
     }
 
     @PostMapping("/{id}/unban")
     public ResponseEntity<String> unbanUser(@PathVariable Long id) {
-        userService.activateUser(id);
+        userService.unbanUser(id);
         return ResponseEntity.ok("User has been unbanned");
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
+        userService.softDeleteUser(id);
+        return ResponseEntity.ok("User has been marked as deleted");
     }
 
     @GetMapping("/stats")
     public UserStatsDTO getUserStats() {
         return userService.getUserStats();
     }
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return ResponseEntity.ok("User has been deleted");
-    }
-
-
 }

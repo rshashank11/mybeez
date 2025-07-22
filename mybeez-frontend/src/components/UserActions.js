@@ -57,11 +57,10 @@ export default function UserActions() {
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
-        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/approvals' },
-        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' },
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'User Actions', icon: <Trash size={24} />, route: '/admin/user-actions' }
+        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
+        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' }
     ];
 
     return (
