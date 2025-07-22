@@ -37,8 +37,7 @@ import InboxPage from './pages/InboxPage.jsx';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
-// import UserActions from "./components/UserActions";
-// import UserStatsChart from "./components/UserStatsChart";
+
 
 
  // A simple Profile Page for demonstration
