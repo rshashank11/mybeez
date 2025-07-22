@@ -27,7 +27,7 @@ public class UserDTO {
             this.firstName = user.getFirstName();
             this.lastName = user.getLastName();
             this.email = user.getEmail();
-            this.role = user.getRole().name();
+            this.role = user.getRole() != null ? user.getRole().name() : null;
             this.summary = user.getSummary();
             this.profilePictureUrl = user.getProfilePictureUrl();
             this.registrationDate = user.getRegistrationDate();

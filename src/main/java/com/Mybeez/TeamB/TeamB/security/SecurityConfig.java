@@ -64,7 +64,8 @@ public class SecurityConfig {
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/test/**",
-                                "/images/**"
+                                "/images/**",
+                                "/api/check/**"
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT

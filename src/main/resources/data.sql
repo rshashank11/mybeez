@@ -19,12 +19,13 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Step 4: Insert the specific data you requested
 
 -- USERS (Hosts 1-3 and User 4)
-INSERT INTO users (id, first_name, last_name, email, password_hash, role, summary, profile_picture_url, created_at, updated_at)
-VALUES
-    (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/host1.jpg', NOW(), NOW()),
-    (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/host2.jpg', NOW(), NOW()),
-    (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/host3.jpg', NOW(), NOW()),
-    (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW());
+INSERT INTO users (id, first_name, last_name, email, password_hash, role, summary, profile_picture_url, created_at, updated_at, registration_date, active) VALUES
+                                                                                                                                                               (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/host1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1'),
+                                                                                                                                                               (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/host2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1'),
+                                                                                                                                                               (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/host3.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1'),
+                                                                                                                                                               (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1'),
+                                                                                                                                                               (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1');
+
 
 -- CATEGORIES (Updated as requested)
 INSERT INTO experience_categories (id, name, description) VALUES

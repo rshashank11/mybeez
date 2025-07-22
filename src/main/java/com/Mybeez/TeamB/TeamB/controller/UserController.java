@@ -2,15 +2,13 @@ package com.Mybeez.TeamB.TeamB.controller;
 
 import com.Mybeez.TeamB.TeamB.payload.UserDTO;
 import com.Mybeez.TeamB.TeamB.payload.UserStatsDTO;
-import com.Mybeez.TeamB.TeamB.model.User;
-import com.Mybeez.TeamB.TeamB.model.User.Role;
+import com.Mybeez.TeamB.TeamB.model.UserRole;
 import com.Mybeez.TeamB.TeamB.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/check")
@@ -22,12 +20,12 @@ public class UserController {
     @GetMapping
     public Page<UserDTO> getUsers(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) UserRole role,
             @RequestParam(required = false) Boolean active,
             Pageable pageable
     ) {
         return userService.getUsers(search, role, active, pageable)
-                .map(UserDTO::new);  // convert each User -> UserDTO
+                .map(UserDTO::new);
     }
 
     @PostMapping("/{id}/activate")
@@ -40,20 +38,20 @@ public class UserController {
         userService.deactivateUser(id);
     }
 
-    @GetMapping("/stats")
-    public UserStatsDTO getUserStats() {
-        return userService.getUserStats();
-    }
     @PostMapping("/{id}/ban")
-    public ResponseEntity<?> banUser(@PathVariable Long id) {
+    public ResponseEntity<String> banUser(@PathVariable Long id) {
         userService.deactivateUser(id);
         return ResponseEntity.ok("User has been banned");
     }
 
     @PostMapping("/{id}/unban")
-    public ResponseEntity<?> unbanUser(@PathVariable Long id) {
+    public ResponseEntity<String> unbanUser(@PathVariable Long id) {
         userService.activateUser(id);
         return ResponseEntity.ok("User has been unbanned");
     }
 
+    @GetMapping("/stats")
+    public UserStatsDTO getUserStats() {
+        return userService.getUserStats();
+    }
 }
