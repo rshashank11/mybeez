@@ -106,4 +106,10 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
+
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private UserProfile userProfile;
+
 }
+

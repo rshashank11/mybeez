@@ -36,7 +36,7 @@ const Sidebar = () => {
 
   return (
       <div
-          className={`bg-white h-[90vh] p-4 flex flex-col justify-between border-r border-gray-200 transition-all duration-300 ease-in-out ${isExpanded ? 'w-64' : 'w-20'}`}
+          className={`bg-white h-[90vh] p-4 flex flex-col justify-between border-r border-gray-200 transition-all duration-300 ease-in-out ${isExpanded ? 'w-[17rem]' : 'w-20'}`}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
       >

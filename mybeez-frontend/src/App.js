@@ -1,7 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate } from 'react-router-dom';
+import React, { useState} from 'react';
+import {
+    BrowserRouter as Router,
+    Routes,
+    Route,
+    Navigate,
+    useNavigate,
+} from 'react-router-dom';
 
-// --- Import Guest & Auth Components ---
+import Header from './components/Header';
+import Footer from './components/Footer';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -10,117 +17,80 @@ import PaymentCart from "./components/PaymentCart";
 import WishlistPage from "./components/WishlistPage";
 import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
-
-
-// --- Import Host Components ---
-import HostDashboard from "../src/pages/HostDashboard.js";
-import CreateExperiencePage from "../src/pages/CreateExperiencePage.js";
-import HostLayout from "./components/HostLayout.js";
-// import CalendarPage from "./pages/CalendarPage.js";
-// import InboxPage from "./pages/InboxPage.js";
-
-// --- Import Services ---
+import UserProfilePage from './components/UserProfilePage';
+import VerifyIdentityPage from './components/VerifyIdentityPage';
+import HostDashboard from "./pages/HostDashboard";
+import CreateExperiencePage from "./pages/CreateExperiencePage";
+import HostLayout from "./components/HostLayout";
+import CalendarPage from "./pages/CalendarPage";
+import InboxPage from "./pages/InboxPage";
+import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
-import HostExperiencesPage from './pages/HostExperiencesPage.js';
-import ProtectedRoute from './components/ProtectedRoute.js';
+import Dashboard from "./components/Dashboard";
 
-// A simple Profile Page for demonstration
-const ProfilePage = () => {
-    const navigate = useNavigate();
-    const currentUser = AuthService.getCurrentUser();
 
-    useEffect(() => {
-        if (!currentUser) {
-            navigate("/login");
-        }
-    }, [currentUser, navigate]);
-
-    if (!currentUser) return null; // Render nothing while redirecting
-
-    return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold">Profile</h1>
-            <p className="mt-4">
-                <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
-            </p>
-            <p className="mt-2">
-                <strong>Email:</strong> {currentUser.email}
-            </p>
-            <p className="mt-2">
-                <strong>Role:</strong> {currentUser.role}
-            </p>
-        </div>
-    );
-}
-
-// The main App component
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
-console.log(currentUser)
+    const navigate = useNavigate();
+
     const logOut = (e) => {
         e.preventDefault();
         AuthService.logout();
         setCurrentUser(undefined);
-        window.location.href = "/login";
+        navigate("/login");
     };
 
     return (
-        <Router>
-            <div className="min-h-screen bg-gray-50">
-                <nav className="p-4 bg-gray-800 text-white flex justify-between fixed top-0 left-0 right-0 z-20">
-                    <Link to={"/"} className="font-bold text-xl">MyBeez</Link>
-                    <div className="flex items-center gap-4">
-                        <Link to={"/experience"}>Experiences</Link>
-                        {currentUser ? (
-                            <>
-                                {currentUser.role === 'ROLE_HOST' && <Link to={"/host"}>Host Dashboard</Link>}
-                                <Link to={"/wishlist"}>Wishlist</Link>
-                                <Link to={"/cart"}>Cart</Link>
-                                <Link to={"/profile"}>Profile</Link>
-                                <a href="/login" className="cursor-pointer" onClick={logOut}>LogOut</a>
-                            </>
-                        ) : (
-                            <>
-                                <Link to={"/login"}>Login</Link>
-                                <Link to={"/signup"}>Sign Up</Link>
-                            </>
-                        )}
-                    </div>
-                </nav>
+        <div className="flex flex-col min-h-screen">
+            <Header currentUser={currentUser} onLogout={logOut} />
 
-                <div className="pt-16">
-                    <Routes>
-                        {/* --- Guest, Public, and Auth Routes --- */}
-                        <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
-                        <Route path="/experience" element={<ExperienceList />} />
-                        <Route path="/experience/:id" element={<ExperienceDetail />} />
-                        <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                        <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
-                        <Route path="/forgot-password" element={<ForgotPassword />} />
-                        <Route path="/reset-password" element={<ResetPassword />} />
+            <main className="flex-grow">
+                <Routes>
+                    {/* --- Guest, Public, and Auth Routes --- */}
+                    <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
+                    <Route path="/experience" element={<ExperienceList />} />
+                    <Route path="/experience/:id" element={<ExperienceDetail />} />
+                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
+                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
 
-                        {/* --- Temporarily Unprotected Routes --- */}
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/wishlist" element={<WishlistPage />} />
-                        <Route path="/cart" element={<PaymentCart />} />
+                    {/* --- Temporarily Unprotected Routes --- */}
+                    <Route path="/profile" element={<UserProfilePage />} />
+                    <Route path="/wishlist" element={<WishlistPage />} />
+                    <Route path="/cart" element={<PaymentCart />} />
+                    <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
-                        <Route path="host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
-                            <Route element={<HostLayout />}>
-                                <Route index element={<Navigate to="dashboard" replace />} />
-                                <Route path="dashboard" element={<HostDashboard />} />
-                                <Route path="create-experience" element={<CreateExperiencePage />} />
-                                <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
-                                <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
-                                <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
-                            </Route>
-                        </Route>
+                    {/* --- Temporarily Unprotected Admin Routes --- */}
+                    <Route path="/admin-dashboard" element={<Dashboard />} />
 
-                        <Route path="*" element={<Navigate to="/" />} />
-                    </Routes>
-                </div>
-            </div>
-        </Router>
+                    {/* --- Host Routes --- */}
+                    <Route path="/host" element={<HostLayout />}>
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<HostDashboard />} />
+                        <Route path="create-experience" element={<CreateExperiencePage />} />
+                        <Route path="calendar" element={<CalendarPage />} />
+                        <Route path="inbox" element={<InboxPage />} />
+                        <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
+                        <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
+                        <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
+                    </Route>
+
+                    {/* Catch-all route to redirect unknown paths */}
+                    <Route path="*" element={<Navigate to="/" />} />
+                </Routes>
+            </main>
+
+            <Footer />
+        </div>
     );
 }
 
-export default App;
+// App needs to be wrapped in Router to use hooks like useNavigate
+const AppWrapper = () => (
+    <Router>
+        <App />
+    </Router>
+);
+
+export default AppWrapper;

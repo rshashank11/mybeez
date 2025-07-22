@@ -65,23 +65,23 @@ public class ExperienceController {
         return ResponseEntity.ok(categories);
     }
 
-    // @GetMapping("/filter")
-    // public ResponseEntity<List<ExperienceDTO>> filterExperiences(
-    // @RequestParam(required = false) String keyword,
-    // @RequestParam(required = false) Long categoryId,
-    // @RequestParam(required = false) String location,
-    // @RequestParam(required = false) String sessionType,
-    // @RequestParam(required = false) Integer minDuration,
-    // @RequestParam(required = false) Integer maxDuration,
-    // @RequestParam(required = false) Integer minGroupPrice,
-    // @RequestParam(required = false) Integer maxGroupPrice) {
-    //
-    // List<ExperienceDTO> dtos = experienceService.filterExperiences(
-    // keyword, categoryId, location, sessionType, minDuration, maxDuration,
-    // minGroupPrice, maxGroupPrice);
-    //
-    // return ResponseEntity.ok(dtos);
-    // }
+
+    @GetMapping("/filter-experiences")
+    public ResponseEntity<List<ExperienceDTO>> filterExperiences(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String sessionType,
+            @RequestParam(required = false) Integer minDuration,
+            @RequestParam(required = false) Integer maxDuration,
+            @RequestParam(required = false) Integer minGroupPrice,
+            @RequestParam(required = false) Integer maxGroupPrice) {
+
+        List<ExperienceDTO> dtos = experienceService.filterExperiences(
+                keyword, categoryId, location, sessionType, minDuration, maxDuration, minGroupPrice, maxGroupPrice);
+
+        return ResponseEntity.ok(dtos);
+    }
 
     // --- HOST-SPECIFIC, PROTECTED ENDPOINTS ---
 

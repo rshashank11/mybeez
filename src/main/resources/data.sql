@@ -46,7 +46,6 @@ INSERT INTO locations (id, address, city, postcode) VALUES
 
 
 -- EXPERIENCES
--- NOTE: Removed 'image_url' column as images are in a separate table now.
 INSERT INTO experiences (id, title, description, status, host_id, category_id, location_id, group_price_per_person, private_price_per_session, created_at, updated_at, duration_in_minutes, rating)
 VALUES
     (1, 'Sunset Yoga by the Sea', 'Join us for a calming sunset yoga session overlooking the waves of Cardiff Bay.', 'APPROVED', 1, 4, 1, 25.00, 120.00, NOW(), NOW(), 90, 4.5),
@@ -59,9 +58,19 @@ VALUES
 
 -- IMAGES
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
-                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_y1'),
-                                                                  (2, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_p1'),
-                                                                  (3, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_c1'),
+                                                                  (1, '/images/yoga1.jpg', 'img_y1'),
+                                                                  (1, '/images/yoga2.jpg', 'img_y2'),
+                                                                  (1, '/images/yoga3.jpg', 'img_y3'),
+                                                                  (1, '/images/yoga4.jpg', 'img_y4'),
+                                                                  (1, '/images/yoga5.jpg', 'img_y5'),
+                                                                  (2, '/images/photography1.jpg', 'img_p1'),
+                                                                  (2, '/images/photography2.jpg', 'img_p2'),
+                                                                  (2, '/images/photography3.jpg', 'img_p3'),
+                                                                  (2, '/images/photography4.jpg', 'img_p4'),
+                                                                  (3, '/images/cooking1.jpg', 'img_c1'),
+                                                                  (3, '/images/cooking2.jpg', 'img_c2'),
+                                                                  (3, '/images/cooking3.jpg', 'img_c3'),
+                                                                  (3, '/images/cooking4.jpg', 'img_c4'),
                                                                   (4, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h1'),
                                                                   (5, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h2'),
                                                                   (6, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h3');
@@ -80,8 +89,8 @@ INSERT INTO availability (date, start_time, end_time, capacity, experience_id) V
 -- SESSION TYPES
 INSERT INTO experience_session_types (experience_id, session_type) VALUES
                                                                        (1, 'GROUP'), (1, 'PRIVATE'),
-                                                                       (2, 'GROUP'),
-                                                                       (3, 'GROUP'),
+                                                                       (2, 'GROUP'), (2, 'PRIVATE'),
+                                                                       (3, 'GROUP'), (3, 'PRIVATE'),
                                                                        (4, 'GROUP'),
                                                                        (5, 'PRIVATE'),
                                                                        (6, 'GROUP'), (6, 'PRIVATE');
