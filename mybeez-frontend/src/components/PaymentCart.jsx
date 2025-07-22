@@ -1,18 +1,52 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import axios from 'axios';
+import authHeader from '../services/auth-header'; // You'll need this to get the token
 
 const PaymentCart = () => {
-    const [selected, setSelected] = useState("");
+    const [selected, setSelected] = useState("Debit card"); // Default selection
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+    // Hardcoded item details as per the current design
+    const cartItem = {
+        name: "Creative Workshop (Pottery)",
+        price: 150.00, // in pounds
+        quantity: 1
+    };
 
     const handleSelect = (method) => {
         setSelected(method);
     };
 
-    const handleProceed = () => {
-        const token = localStorage.getItem("token");
+    const handleProceed = async () => {
+        setLoading(true);
+        setError("");
+        const token = localStorage.getItem("user"); // Check for user token
         if (!token) {
             window.location.href = "/login";
-        } else {
-            window.location.href = "/stripe-checkout";
+            return;
+        }
+
+        try {
+            // Make a POST request to your backend's checkout endpoint
+            const response = await axios.post(
+                "http://localhost:8080/api/checkout",
+                cartItem,
+                { headers: authHeader() } // Send JWT for authentication
+            );
+
+            // Redirect the user to the Stripe URL from the response
+            if (response.data.url) {
+                window.location.href = response.data.url;
+            } else {
+                setError("Could not retrieve payment URL. Please try again.");
+            }
+
+        } catch (err) {
+            console.error("Checkout failed:", err);
+            setError("An error occurred during checkout. Please try again later.");
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -30,14 +64,14 @@ const PaymentCart = () => {
 
                 {/* Item summary */}
                 <div className="bg-gray-50 border rounded-lg p-5 flex flex-col sm:flex-row sm:justify-between sm:items-center text-sm">
-                    <div className="text-gray-700">Creative Workshop (Pottery)</div>
-                    <div className="font-semibold text-gray-900 mt-2 sm:mt-0">$150.00</div>
+                    <div className="text-gray-700">{cartItem.name}</div>
+                    <div className="font-semibold text-gray-900 mt-2 sm:mt-0">£{cartItem.price.toFixed(2)}</div>
                 </div>
 
                 {/* Total */}
                 <div className="flex justify-between text-base font-medium text-gray-800 border-t pt-4">
                     <span>Total</span>
-                    <span>$150.00</span>
+                    <span>£{cartItem.price.toFixed(2)}</span>
                 </div>
 
                 {/* Payment Options */}
@@ -64,12 +98,14 @@ const PaymentCart = () => {
                 <div>
                     <button
                         onClick={handleProceed}
-                        className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-md transition"
+                        disabled={loading || !selected}
+                        className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-md transition disabled:bg-indigo-400"
                     >
-                        Proceed to Checkout
+                        {loading ? 'Redirecting...' : `Proceed with ${selected}`}
                     </button>
+                    {error && <p className="text-xs text-center text-red-500 mt-3">{error}</p>}
                     <p className="text-xs text-center text-gray-400 mt-3">
-                        You’ll be redirected to a secure payment page.
+                        You’ll be redirected to Stripe, our secure payment partner.
                     </p>
                 </div>
             </div>
@@ -78,6 +114,3 @@ const PaymentCart = () => {
 };
 
 export default PaymentCart;
-
-
-
