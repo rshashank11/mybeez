@@ -12,6 +12,7 @@ import {
 import Header from './components/Header';
 import Footer from './components/Footer';
 
+
 // --- Import Guest & Auth Components ---
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
@@ -38,8 +39,11 @@ import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 
+// --- Import Admin Routes ---
+import AdminRoute from "./routes/AdminRoutes";
 
-// // A simple Profile Page for demonstration
+
+ // A simple Profile Page for demonstration
 // const ProfilePage = () => {
 //     const navigate = useNavigate();
 //     const currentUser = AuthService.getCurrentUser();
@@ -103,10 +107,31 @@ function App() {
                         <Route path="/cart" element={<PaymentCart />} />
                         <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
-                        {/* --- Temporarily Unprotected Admin Routes --- */}
-                        <Route path="/admin-dashboard" element={<Dashboard />} />
-                        <Route path="/admin/users" element={<UserManagement />} />
-                        <Route path="/admin/users-actions" element={<UserActions />} />
+                        {/* --- Protected Admin Routes --- */}
+                    <Route
+                        path="/admin-dashboard"
+                        element={
+                            <AdminRoute>
+                                <Dashboard />
+                            </AdminRoute>
+                        }
+                    />
+                    <Route
+                        path="/admin/users"
+                        element={
+                            <AdminRoute>
+                                <UserManagement />
+                            </AdminRoute>
+                        }
+                    />
+                    <Route
+                        path="/admin/users-actions"
+                        element={
+                            <AdminRoute>
+                                <UserActions />
+                            </AdminRoute>
+                        }
+                    />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
 
@@ -118,8 +143,7 @@ function App() {
                             <Route path="calendar" element={<CalendarPage />} />
                             <Route path="inbox" element={<InboxPage />} />
                         </Route>
-=======
->>>>>>> 4c7fd2dda5f391034a116b9ce59954bfcbf5f970
+
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
