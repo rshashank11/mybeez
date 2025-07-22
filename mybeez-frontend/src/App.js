@@ -37,6 +37,8 @@ import InboxPage from './pages/InboxPage.jsx';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
+import UserStatsChartPage from "./components/UserStatsChart";
 
 
 
@@ -108,6 +110,9 @@ function App() {
                         {/* --- Temporarily Unprotected Admin Routes --- */}
                         <Route path="/admin-dashboard" element={<Dashboard />} />
                         <Route path="/admin/users" element={<UserManagement />} />
+                        <Route path="/admin/users-actions" element={<UserActions />} />
+                        <Route path="/admin/stats" element={<UserStatsChartPage/>} />
+
 
 
 
