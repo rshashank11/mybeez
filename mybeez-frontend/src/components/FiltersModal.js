@@ -48,8 +48,7 @@ export default function FiltersModal({ onApply }) {
         try {
             const response = await fetch(`/api/experiences/filter-experiences?${params.toString()}`);
             if (!response.ok) throw new Error('Failed to fetch filtered experiences');
-            // We don't need to get data here, parent will fetch based on new filters
-            onApply(filters); // Pass filters back to parent to update state and fetch
+            onApply(filters);
             setShow(false);
         } catch (error) {
             console.error('Error fetching filtered experiences:', error);
@@ -66,8 +65,7 @@ export default function FiltersModal({ onApply }) {
                      fill="none" viewBox="0 0 24 24"
                      strokeWidth={1.5} stroke="currentColor"
                      className="w-5 h-5">
-                    <path strokeLinecap="round" strokeLinejoin="round"
-                          d="M3 6h13M3 12h9m-9 6h5" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6h13M3 12h9m-9 6h5" />
                 </svg>
                 Filters
             </button>
@@ -81,27 +79,23 @@ export default function FiltersModal({ onApply }) {
                             <div>
                                 <h3 className="text-md font-semibold mb-3">Explore by Experience</h3>
                                 <div className="flex gap-3 flex-wrap">
-                                    <button
-                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '1' }))}
-                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '1' ? 'ring-2 ring-blue-500' : ''}`}
-                                    >
-                                        <span className="text-2xl opacity-50">🧘‍♀️</span>
-                                        <span className="text-xs mt-1 text-gray-700">Wellness</span>
-                                    </button>
-                                    <button
-                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '2' }))}
-                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '2' ? 'ring-2 ring-blue-500' : ''}`}
-                                    >
-                                        <span className="text-2xl opacity-50">📸</span>
-                                        <span className="text-xs mt-1 text-gray-700">Photography</span>
-                                    </button>
-                                    <button
-                                        onClick={() => setFilters(prev => ({ ...prev, categoryId: '3' }))}
-                                        className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === '3' ? 'ring-2 ring-blue-500' : ''}`}
-                                    >
-                                        <span className="text-2xl opacity-50">🍲</span>
-                                        <span className="text-xs mt-1 text-gray-700">Cooking</span>
-                                    </button>
+                                    {[
+                                        { id: '1', emoji: '🍲', label: 'Food & Drink' },
+                                        { id: '2', emoji: '🎨', label: 'Arts & Culture' },
+                                        { id: '3', emoji: '🌲', label: 'Nature & Outdoors' },
+                                        { id: '4', emoji: '🧘‍♀️', label: 'Fitness & Wellness' },
+                                        { id: '5', emoji: '🎭', label: 'Entertainment' },
+                                        { id: '6', emoji: '🛠️', label: 'Workshops & Skills' },
+                                    ].map(({ id, emoji, label }) => (
+                                        <button
+                                            key={id}
+                                            onClick={() => setFilters(prev => ({ ...prev, categoryId: id }))}
+                                            className={`flex flex-col items-center justify-center border rounded-xl px-4 py-3 bg-white hover:bg-gray-50 shadow-sm transition ${filters.categoryId === id ? 'ring-2 ring-blue-500' : ''}`}
+                                        >
+                                            <span className="text-2xl opacity-50">{emoji}</span>
+                                            <span className="text-xs mt-1 text-gray-700">{label}</span>
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 
@@ -130,27 +124,16 @@ export default function FiltersModal({ onApply }) {
                             <div>
                                 <label className="block text-sm font-medium mb-2">Session Type</label>
                                 <div className="flex gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: '' }))}
-                                        className={`px-4 py-2 rounded-full border ${filters.sessionType === '' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Any type
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: 'Group' }))}
-                                        className={`px-4 py-2 rounded-full border ${filters.sessionType === 'Group' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Group
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setFilters(prev => ({ ...prev, sessionType: 'Individual' }))}
-                                        className={`px-4 py-2 rounded-full border ${filters.sessionType === 'Individual' ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
-                                    >
-                                        Individual
-                                    </button>
+                                    {['', 'Group', 'Individual'].map(type => (
+                                        <button
+                                            key={type}
+                                            type="button"
+                                            onClick={() => setFilters(prev => ({ ...prev, sessionType: type }))}
+                                            className={`px-4 py-2 rounded-full border ${filters.sessionType === type ? 'bg-gray-200 font-semibold' : 'hover:bg-gray-100'}`}
+                                        >
+                                            {type || 'Any type'}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 
