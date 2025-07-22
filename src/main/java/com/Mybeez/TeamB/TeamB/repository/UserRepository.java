@@ -15,6 +15,10 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     Boolean existsByEmail(String email);
     long countByActive(boolean active);
 
+    long countByBanned(boolean banned);
+    long countByDeleted(boolean deleted);
+
+
 
 
 }

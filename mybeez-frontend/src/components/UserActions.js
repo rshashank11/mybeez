@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Trash, DotsThreeVertical, Eye, X, Check
+    House, Users, Star, CheckCircle, ChartBar, Trash,
+    DotsThreeVertical, Eye, X, Check
 } from '@phosphor-icons/react';
 
 export default function UserActions() {
@@ -21,31 +22,31 @@ export default function UserActions() {
             const data = await res.json();
             setUsers(data.content || []);
         } catch (err) {
-            console.error(err);
+            console.error('Failed to fetch users:', err);
             setUsers([]);
         }
         setLoading(false);
     };
 
-    const handleBanUnban = async (id, isActive) => {
-        const action = isActive ? 'ban' : 'unban';
+    const handleBanUnban = async (id, isBanned) => {
+        const action = isBanned ? 'unban' : 'ban';
         try {
             await fetch(`http://localhost:8080/api/check/${id}/${action}`, { method: 'POST' });
             fetchUsers();
             setActionMenuId(null);
         } catch (err) {
-            console.error(err);
+            console.error(`Failed to ${action} user:`, err);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this user?")) return;
+        if (!window.confirm('Are you sure you want to delete this user?')) return;
         try {
             await fetch(`http://localhost:8080/api/check/${id}`, { method: 'DELETE' });
             fetchUsers();
             setActionMenuId(null);
         } catch (err) {
-            console.error(err);
+            console.error('Failed to delete user:', err);
         }
     };
 
@@ -57,11 +58,10 @@ export default function UserActions() {
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
-        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/approvals' },
-        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' },
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'User Actions', icon: <Trash size={24} />, route: '/admin/user-actions' }
+        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
+        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' }
     ];
 
     return (
@@ -96,7 +96,7 @@ export default function UserActions() {
                             <th className="py-2 px-4 border">Name</th>
                             <th className="py-2 px-4 border">Email</th>
                             <th className="py-2 px-4 border">Role</th>
-                            <th className="py-2 px-4 border">Active</th>
+                            <th className="py-2 px-4 border">Status</th>
                             <th className="py-2 px-4 border">Actions</th>
                         </tr>
                         </thead>
@@ -107,7 +107,9 @@ export default function UserActions() {
                                 <td className="py-2 px-4 border">{user.firstName} {user.lastName}</td>
                                 <td className="py-2 px-4 border">{user.email}</td>
                                 <td className="py-2 px-4 border">{user.role}</td>
-                                <td className="py-2 px-4 border">{user.active ? 'Active' : 'Inactive'}</td>
+                                <td className="py-2 px-4 border">
+                                    {user.deleted ? 'Deleted' : user.banned ? 'Banned' : user.active ? 'Active' : 'Inactive'}
+                                </td>
                                 <td className="py-2 px-4 border relative">
                                     <button onClick={() => setActionMenuId(actionMenuId === user.id ? null : user.id)}>
                                         <DotsThreeVertical size={18} weight="bold" />
@@ -124,25 +126,31 @@ export default function UserActions() {
                                                 </div>
                                                 <p className="text-xs text-gray-600 ml-6">See user's public details</p>
                                             </button>
-                                            <button
-                                                onClick={() => handleBanUnban(user.id, user.active)}
-                                                className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
-                                            >
-                                                <div className="font-medium flex items-center gap-2">
-                                                    {user.active ? <X size={16} /> : <Check size={16} />}
-                                                    {user.active ? 'Ban User' : 'Unban User'}
-                                                </div>
-                                                <p className="text-xs text-gray-600 ml-6">{user.active ? 'Deactivate this account' : 'Reactivate account'}</p>
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(user.id)}
-                                                className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
-                                            >
-                                                <div className="font-medium flex items-center gap-2">
-                                                    <Trash size={16} /> Delete User
-                                                </div>
-                                                <p className="text-xs text-gray-600 ml-6">Permanently remove this user</p>
-                                            </button>
+                                            {!user.deleted && (
+                                                <>
+                                                    <button
+                                                        onClick={() => handleBanUnban(user.id, user.banned)}
+                                                        className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
+                                                    >
+                                                        <div className="font-medium flex items-center gap-2">
+                                                            {user.banned ? <Check size={16} /> : <X size={16} />}
+                                                            {user.banned ? 'Unban User' : 'Ban User'}
+                                                        </div>
+                                                        <p className="text-xs text-gray-600 ml-6">
+                                                            {user.banned ? 'Reactivate account' : 'Restrict user access'}
+                                                        </p>
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(user.id)}
+                                                        className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
+                                                    >
+                                                        <div className="font-medium flex items-center gap-2">
+                                                            <Trash size={16} /> Delete User
+                                                        </div>
+                                                        <p className="text-xs text-gray-600 ml-6">Mark user as deleted</p>
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>
                                     )}
                                 </td>

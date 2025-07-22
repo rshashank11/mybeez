@@ -38,9 +38,7 @@ import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
-
-// --- Import Admin Routes ---
-import AdminRoute from "./routes/AdminRoutes";
+import UserStatsChart from "./components/UserStatsChart";
 
 
  // A simple Profile Page for demonstration
@@ -100,38 +98,20 @@ function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
 
-
                         {/* --- Temporarily Unprotected Routes --- */}
                         <Route path="/profile" element={<UserProfilePage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
                         <Route path="/cart" element={<PaymentCart />} />
                         <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
-                        {/* --- Protected Admin Routes --- */}
-                    <Route
-                        path="/admin-dashboard"
-                        element={
-                            <AdminRoute>
-                                <Dashboard />
-                            </AdminRoute>
-                        }
-                    />
-                    <Route
-                        path="/admin/users"
-                        element={
-                            <AdminRoute>
-                                <UserManagement />
-                            </AdminRoute>
-                        }
-                    />
-                    <Route
-                        path="/admin/users-actions"
-                        element={
-                            <AdminRoute>
-                                <UserActions />
-                            </AdminRoute>
-                        }
-                    />
+
+
+                        {/* --- Temporarily Unprotected Admin Routes --- */}
+                        <Route path="/admin-dashboard" element={<Dashboard />} />
+                        <Route path="/admin/users" element={<UserManagement />} />
+                        <Route path="/admin/users-actions" element={<UserActions />} />
+                        <Route path="/admin/stats" element={<UserStatsChart />} />
+
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
 

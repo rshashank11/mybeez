@@ -64,13 +64,14 @@ public class SecurityConfig {
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/test/**",
-                                "/images/**"
+                                "/images/**",
+                                "/api/check/**",
+                                "api/check/stats"
 
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT
                         .requestMatchers("/api/wishlist/**").authenticated()
-                        .requestMatchers("/api/check/**").hasRole("ADMIN")
 
                         // 4) Everything else also authenticated
                         .anyRequest().authenticated()

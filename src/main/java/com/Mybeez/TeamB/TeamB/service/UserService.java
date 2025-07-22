@@ -10,8 +10,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-
-
 @Service
 public class UserService {
 
@@ -26,6 +24,8 @@ public class UserService {
     public void activateUser(Long id) {
         userRepository.findById(id).ifPresent(user -> {
             user.setActive(true);
+            user.setBanned(false);
+            user.setDeleted(false);
             userRepository.save(user);
         });
     }
@@ -37,17 +37,41 @@ public class UserService {
         });
     }
 
-    public UserStatsDTO getUserStats() {
-        long totalUsers = userRepository.count();
-        long activeUsers = userRepository.countByActive(true);
-        long inactiveUsers = totalUsers - activeUsers;
-        return new UserStatsDTO(totalUsers, activeUsers, inactiveUsers);
+    public void banUser(Long id) {
+        userRepository.findById(id).ifPresent(user -> {
+            user.setBanned(true);
+            user.setActive(false);
+            userRepository.save(user);
+        });
+    }
+
+    public void unbanUser(Long id) {
+        userRepository.findById(id).ifPresent(user -> {
+            user.setBanned(false);
+            user.setActive(true);
+            userRepository.save(user);
+        });
+    }
+
+    public void softDeleteUser(Long id) {
+        userRepository.findById(id).ifPresent(user -> {
+            user.setDeleted(true);
+            user.setActive(false);
+            userRepository.save(user);
+        });
     }
 
     public long countActiveUsers() {
         return userRepository.countByActive(true);
     }
-    public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+
+    public UserStatsDTO getUserStats() {
+        long totalUsers = userRepository.count();
+        long activeUsers = userRepository.countByActive(true);
+        long bannedUsers = userRepository.countByBanned(true);
+        long deletedUsers = userRepository.countByDeleted(true);
+        long inactiveUsers = totalUsers - activeUsers;
+
+        return new UserStatsDTO(totalUsers, activeUsers, inactiveUsers, bannedUsers, deletedUsers);
     }
 }
