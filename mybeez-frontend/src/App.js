@@ -34,6 +34,7 @@ import InboxPage from './pages/InboxPage.jsx';
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
+import Dashboard from "./components/Dashboard";
 
 
 // // A simple Profile Page for demonstration
@@ -100,6 +101,21 @@ function App() {
                         <Route path="/cart" element={<PaymentCart />} />
                         <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
+                        {/* --- Temporarily Unprotected Admin Routes --- */}
+                        <Route path="/admin-dashboard" element={<Dashboard />} />
+
+                        {/* --- Temporarily Unprotected Host Routes --- */}
+
+                        {/* --- Host Routes --- */}
+                        <Route path="/host" element={<HostLayout />}>
+                            <Route index element={<Navigate to="dashboard" replace />} />
+                            <Route path="dashboard" element={<HostDashboard />} />
+                            <Route path="create-experience" element={<CreateExperiencePage />} />
+                            <Route path="calendar" element={<CalendarPage />} />
+                            <Route path="inbox" element={<InboxPage />} />
+                        </Route>
+=======
+>>>>>>> 4c7fd2dda5f391034a116b9ce59954bfcbf5f970
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
