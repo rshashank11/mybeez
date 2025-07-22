@@ -8,12 +8,12 @@ export default function AdminDashboard() {
     const navigate = useNavigate();
 
     const menuItems = [
-        { label: 'Dashboard', icon: <House size={24} />, route: '/admin' },
+        { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
+        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
         { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/approvals' },
-        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' },
-        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' }
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
+        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' }
     ];
 
     return (

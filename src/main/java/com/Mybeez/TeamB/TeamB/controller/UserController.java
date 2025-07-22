@@ -54,4 +54,11 @@ public class UserController {
     public UserStatsDTO getUserStats() {
         return userService.getUserStats();
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.ok("User has been deleted");
+    }
+
+
 }

@@ -47,4 +47,7 @@ public class UserService {
     public long countActiveUsers() {
         return userRepository.countByActive(true);
     }
+    public void deleteUser(Long id) {
+        userRepository.deleteById(id);
+    }
 }

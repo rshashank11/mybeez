@@ -35,6 +35,8 @@ import InboxPage from './pages/InboxPage.jsx';
 // --- Import Services ---
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
 
 
 // // A simple Profile Page for demonstration
@@ -103,6 +105,8 @@ function App() {
 
                         {/* --- Temporarily Unprotected Admin Routes --- */}
                         <Route path="/admin-dashboard" element={<Dashboard />} />
+                        <Route path="/admin/users" element={<UserManagement />} />
+                        <Route path="/admin/users-actions" element={<UserActions />} />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
 
