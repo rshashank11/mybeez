@@ -118,8 +118,7 @@ function App() {
                             <Route path="calendar" element={<CalendarPage />} />
                             <Route path="inbox" element={<InboxPage />} />
                         </Route>
-=======
->>>>>>> 4c7fd2dda5f391034a116b9ce59954bfcbf5f970
+
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>

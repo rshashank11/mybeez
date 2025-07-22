@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Trash, Eye, X, Check } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
+import {
+    House, Users, Star, CheckCircle, ChartBar, Trash, DotsThreeVertical, Eye, X, Check
+} from '@phosphor-icons/react';
 
 export default function UserActions() {
     const [users, setUsers] = useState([]);
+    const [actionMenuId, setActionMenuId] = useState(null);
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
@@ -27,10 +30,9 @@ export default function UserActions() {
     const handleBanUnban = async (id, isActive) => {
         const action = isActive ? 'ban' : 'unban';
         try {
-            await fetch(`http://localhost:8080/api/check/${id}/${action}`, {
-                method: 'POST'
-            });
+            await fetch(`http://localhost:8080/api/check/${id}/${action}`, { method: 'POST' });
             fetchUsers();
+            setActionMenuId(null);
         } catch (err) {
             console.error(err);
         }
@@ -39,10 +41,9 @@ export default function UserActions() {
     const handleDelete = async (id) => {
         if (!window.confirm("Are you sure you want to delete this user?")) return;
         try {
-            await fetch(`http://localhost:8080/api/check/${id}`, {
-                method: 'DELETE'
-            });
+            await fetch(`http://localhost:8080/api/check/${id}`, { method: 'DELETE' });
             fetchUsers();
+            setActionMenuId(null);
         } catch (err) {
             console.error(err);
         }
@@ -50,52 +51,107 @@ export default function UserActions() {
 
     const handleViewProfile = (id) => {
         navigate(`/profile/${id}`);
+        setActionMenuId(null);
     };
 
-    return (
-        <div className="p-8 bg-white shadow-md rounded">
-            <h1 className="text-2xl font-semibold mb-4">Manage Users</h1>
+    const menuItems = [
+        { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
+        { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
+        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' },
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/approvals' },
+        { label: 'Deleted', icon: <Trash size={24} />, route: '/admin/deleted' },
+        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
+        { label: 'User Actions', icon: <Trash size={24} />, route: '/admin/user-actions' }
+    ];
 
-            {loading ? (
-                <p>Loading users...</p>
-            ) : (
-                <table className="min-w-full text-sm border border-gray-300">
-                    <thead className="bg-gray-100">
-                    <tr>
-                        <th className="py-2 px-4 border">ID</th>
-                        <th className="py-2 px-4 border">Name</th>
-                        <th className="py-2 px-4 border">Email</th>
-                        <th className="py-2 px-4 border">Role</th>
-                        <th className="py-2 px-4 border">Active</th>
-                        <th className="py-2 px-4 border">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {users.map(user => (
-                        <tr key={user.id} className="hover:bg-gray-50">
-                            <td className="py-2 px-4 border">{user.id}</td>
-                            <td className="py-2 px-4 border">{user.firstName} {user.lastName}</td>
-                            <td className="py-2 px-4 border">{user.email}</td>
-                            <td className="py-2 px-4 border">{user.role}</td>
-                            <td className="py-2 px-4 border">
-                                {user.active ? <Check className="text-green-600" size={16} /> : <X className="text-red-500" size={16} />}
-                            </td>
-                            <td className="py-2 px-4 border flex gap-2">
-                                <button onClick={() => handleViewProfile(user.id)} title="View Profile">
-                                    <Eye className="text-blue-600" size={18} />
-                                </button>
-                                <button onClick={() => handleBanUnban(user.id, user.active)} title={user.active ? "Ban" : "Unban"}>
-                                    {user.active ? <X className="text-yellow-500" size={18} /> : <Check className="text-green-500" size={18} />}
-                                </button>
-                                <button onClick={() => handleDelete(user.id)} title="Delete User">
-                                    <Trash className="text-red-600" size={18} />
-                                </button>
-                            </td>
-                        </tr>
+    return (
+        <div className="flex h-screen bg-gray-100">
+            {/* Sidebar */}
+            <aside className="group relative bg-white shadow-md hover:w-48 w-16 flex flex-col justify-between py-4 transition-all duration-300 ease-in-out">
+                <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
+                    {menuItems.map((item, index) => (
+                        <button
+                            key={index}
+                            onClick={() => navigate(item.route)}
+                            className="flex items-center w-full gap-2 text-gray-800 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
+                        >
+                            {item.icon}
+                            <span className="hidden group-hover:inline text-sm">{item.label}</span>
+                        </button>
                     ))}
-                    </tbody>
-                </table>
-            )}
+                </div>
+            </aside>
+
+            {/* Main content */}
+            <main className="flex-grow p-8 overflow-auto">
+                <h1 className="text-2xl font-semibold mb-6">Manage Users</h1>
+
+                {loading ? (
+                    <p>Loading users...</p>
+                ) : (
+                    <table className="min-w-full text-sm border border-gray-300">
+                        <thead className="bg-gray-50">
+                        <tr>
+                            <th className="py-2 px-4 border">ID</th>
+                            <th className="py-2 px-4 border">Name</th>
+                            <th className="py-2 px-4 border">Email</th>
+                            <th className="py-2 px-4 border">Role</th>
+                            <th className="py-2 px-4 border">Active</th>
+                            <th className="py-2 px-4 border">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {users.map(user => (
+                            <tr key={user.id} className="hover:bg-gray-50">
+                                <td className="py-2 px-4 border">{user.id}</td>
+                                <td className="py-2 px-4 border">{user.firstName} {user.lastName}</td>
+                                <td className="py-2 px-4 border">{user.email}</td>
+                                <td className="py-2 px-4 border">{user.role}</td>
+                                <td className="py-2 px-4 border">{user.active ? 'Active' : 'Inactive'}</td>
+                                <td className="py-2 px-4 border relative">
+                                    <button onClick={() => setActionMenuId(actionMenuId === user.id ? null : user.id)}>
+                                        <DotsThreeVertical size={18} weight="bold" />
+                                    </button>
+
+                                    {actionMenuId === user.id && (
+                                        <div className="absolute z-10 bg-white border border-gray-300 rounded shadow-md mt-2 w-48 p-2 right-0">
+                                            <button
+                                                onClick={() => handleViewProfile(user.id)}
+                                                className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
+                                            >
+                                                <div className="font-medium flex items-center gap-2">
+                                                    <Eye size={16} /> View Profile
+                                                </div>
+                                                <p className="text-xs text-gray-600 ml-6">See user's public details</p>
+                                            </button>
+                                            <button
+                                                onClick={() => handleBanUnban(user.id, user.active)}
+                                                className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
+                                            >
+                                                <div className="font-medium flex items-center gap-2">
+                                                    {user.active ? <X size={16} /> : <Check size={16} />}
+                                                    {user.active ? 'Ban User' : 'Unban User'}
+                                                </div>
+                                                <p className="text-xs text-gray-600 ml-6">{user.active ? 'Deactivate this account' : 'Reactivate account'}</p>
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(user.id)}
+                                                className="w-full text-left text-sm p-2 hover:bg-gray-100 rounded"
+                                            >
+                                                <div className="font-medium flex items-center gap-2">
+                                                    <Trash size={16} /> Delete User
+                                                </div>
+                                                <p className="text-xs text-gray-600 ml-6">Permanently remove this user</p>
+                                            </button>
+                                        </div>
+                                    )}
+                                </td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                )}
+            </main>
         </div>
     );
 }
