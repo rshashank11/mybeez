@@ -5,6 +5,7 @@ import com.Mybeez.TeamB.TeamB.payload.GroupAvailabilityResponse;
 import com.Mybeez.TeamB.TeamB.payload.SlotDTO;
 import com.Mybeez.TeamB.TeamB.model.Availability;
 import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.repository.AvailabilityRepository;
 import com.Mybeez.TeamB.TeamB.repository.BookingRepository;
 import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -22,63 +24,67 @@ public class AvailabilityService {
 
     @Autowired
     private ExperienceRepository experienceRepository;
-
     @Autowired
     private BookingRepository bookingRepository;
+    @Autowired
+    private AvailabilityRepository availabilityRepository;
 
     @Transactional(readOnly = true)
     public GroupAvailabilityResponse getGroupAvailability(Long experienceId) {
         Experience experience = experienceRepository.findById(experienceId)
-                .orElseThrow(() -> new EntityNotFoundException("Experience not found with id: " + experienceId));
-
-        List<Availability> futureSlots = experience.getAvailability().stream()
+                .orElseThrow(() -> new EntityNotFoundException("Experience not found: " + experienceId));
+        List<Availability> futureSlots = availabilityRepository.findByExperienceIdAndCapacityGreaterThan(experienceId, 1)
+                .stream()
                 .filter(slot -> !slot.getDate().isBefore(LocalDate.now()))
                 .toList();
+        return createAvailabilityResponse(experience.getGroupPricePerPerson(), futureSlots);
+    }
 
-        // If there are no future slots, return an empty response early
-        if (futureSlots.isEmpty()) {
-            return new GroupAvailabilityResponse(experience.getGroupPricePerPerson(), List.of());
+    @Transactional(readOnly = true)
+    public GroupAvailabilityResponse getPrivateAvailability(Long experienceId) {
+        Experience experience = experienceRepository.findById(experienceId)
+                .orElseThrow(() -> new EntityNotFoundException("Experience not found: " + experienceId));
+        List<Availability> privateSlots = availabilityRepository.findByExperienceIdAndCapacity(experienceId, 1)
+                .stream()
+                .filter(slot -> !slot.getDate().isBefore(LocalDate.now()))
+                .toList();
+        return createAvailabilityResponse(experience.getPrivatePrice(), privateSlots);
+    }
+
+    private GroupAvailabilityResponse createAvailabilityResponse(BigDecimal price, List<Availability> slots) {
+        if (slots.isEmpty()) {
+            return new GroupAvailabilityResponse(price, List.of());
         }
 
-        // Get a list of IDs to query for booked guests
-        List<Integer> availabilityIds = futureSlots.stream().map(Availability::getId).toList();
-
-        // Fetch the total booked guests for all relevant slots in a single query
+        List<Integer> availabilityIds = slots.stream().map(Availability::getId).toList();
         Map<Integer, Long> bookedGuestsMap = bookingRepository.findTotalBookedGuestsForAvailabilityIds(availabilityIds)
                 .stream()
-                .collect(Collectors.toMap(
-                        obj -> (Integer) obj[0], // availability.id
-                        obj -> (Long) obj[1]      // SUM(numberOfGuests)
-                ));
+                .collect(Collectors.toMap(obj -> (Integer) obj[0], obj -> (Long) obj[1]));
 
-        // Map Availability to SlotDTO, calculating the real spotsLeft
-        List<SlotDTO> slotDTOs = futureSlots.stream()
+
+        List<SlotDTO> slotDTOs = slots.stream()
                 .map(slot -> {
-                    int capacity = slot.getCapacity();
-                    // Get booked guests for this slot, defaulting to 0 if no bookings exist
                     int bookedGuests = bookedGuestsMap.getOrDefault(slot.getId(), 0L).intValue();
-                    int spotsLeft = capacity - bookedGuests;
-
-                    // Only return a DTO if there are spots left
-                    return spotsLeft > 0 ? new SlotDTO(slot.getId(), slot.getStartTime(), slot.getEndTime(), spotsLeft) : null;
+                    int spotsLeft = slot.getCapacity() - bookedGuests;
+                    return new SlotDTO(slot.getId(), slot.getStartTime(), slot.getEndTime(), spotsLeft);
                 })
-                .filter(java.util.Objects::nonNull) // Filter out the nulls
-                .toList();
+                .collect(Collectors.toList());
 
-        // Group the valid slots by date
         Map<LocalDate, List<SlotDTO>> slotsByDate = slotDTOs.stream()
                 .collect(Collectors.groupingBy(
-                        slot -> futureSlots.stream()
-                                .filter(av -> av.getId().equals(slot.availabilityId()))
-                                .findFirst().get().getDate()
+                        slotDTO -> slots.stream()
+                                .filter(av -> av.getId().equals(slotDTO.availabilityId()))
+                                .findFirst()
+                                .map(Availability::getDate)
+                                .orElse(null)
                 ));
 
-        // Convert the map to the final sorted list
-        List<DailyAvailabilityDTO> dailyAvailabilityList = slotsByDate.entrySet().stream()
+        List<DailyAvailabilityDTO> dailyList = slotsByDate.entrySet().stream()
+                .filter(entry -> entry.getKey() != null)
                 .map(entry -> new DailyAvailabilityDTO(entry.getKey(), entry.getValue()))
                 .sorted((d1, d2) -> d1.date().compareTo(d2.date()))
                 .collect(Collectors.toList());
 
-        return new GroupAvailabilityResponse(experience.getGroupPricePerPerson(), dailyAvailabilityList);
+        return new GroupAvailabilityResponse(price, dailyList);
     }
 }

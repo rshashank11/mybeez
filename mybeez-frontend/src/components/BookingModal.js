@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
-import DatePicker from 'react-datepicker';
 import { format } from 'date-fns';
+import DatePicker from 'react-datepicker';
+import AuthService from '../services/auth.service';
+
 
 import "react-datepicker/dist/react-datepicker.css";
 
@@ -19,40 +21,45 @@ const modalVariants = { hidden: { y: "100vh", opacity: 0 }, visible: { y: 0, opa
 // --- Main Component ---
 const BookingModal = ({ isOpen, onClose, experience }) => {
     const [activeTab, setActiveTab] = useState('GROUP');
-    const [availability, setAvailability] = useState(null);
+    const [groupAvailability, setGroupAvailability] = useState(null);
+    const [privateAvailability, setPrivateAvailability] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
-    // State for user selections
     const [guestCount, setGuestCount] = useState(1);
     const [selectedSlotId, setSelectedSlotId] = useState(null);
 
     const dateRefs = useRef({});
 
+    // Fetch data based on the active tab
     useEffect(() => {
         if (isOpen && experience?.id) {
             setIsLoading(true);
             setError(null);
-            axios.get(`/api/availability/${experience.id}/group`)
+            setSelectedSlotId(null); // Reset selection on tab change
+
+            const endpoint = activeTab === 'GROUP' ? 'group' : 'private';
+
+            axios.get(`/api/availability/${experience.id}/${endpoint}`)
                 .then(response => {
-                    setAvailability(response.data);
+                    if (activeTab === 'GROUP') {
+                        setGroupAvailability(response.data);
+                    } else {
+                        setPrivateAvailability(response.data);
+                    }
                 })
                 .catch(err => {
-                    console.error("Failed to fetch availability:", err);
+                    console.error(`Failed to fetch ${activeTab} availability:`, err);
                     setError("Could not load available times. Please try again later.");
                 })
                 .finally(() => {
                     setIsLoading(false);
                 });
         }
-    }, [isOpen, experience]);
+    }, [isOpen, experience, activeTab]);
 
     // --- Handlers ---
-    const handleGuestChange = (amount) => {
-        setGuestCount(prev => prev + amount);
-    };
-
     const handleSelectSlot = (slot) => {
         setSelectedSlotId(prevId => prevId === slot.availabilityId ? null : slot.availabilityId);
         setGuestCount(1);
@@ -60,37 +67,56 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
 
     const handleJumpToDate = (date) => {
         const formattedDate = format(date, 'yyyy-MM-dd');
-        dateRefs.current[formattedDate]?.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-        });
+        dateRefs.current[formattedDate]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setIsCalendarOpen(false);
     };
-
     const handleBooking = () => {
-        if (!selectedSlotId || !guestCount) {
-            alert("Please select a time slot and number of guests.");
+        if (!selectedSlotId) {
+            alert("Please select a time slot.");
             return;
         }
-        const bookingRequest = { availabilityId: selectedSlotId, numberOfGuests: guestCount };
-        axios.post('/api/bookings', bookingRequest)
+
+        const currentUser = AuthService.getCurrentUser();
+
+        // Check if the user is logged in
+        if (!currentUser || !currentUser.accessToken) {
+            alert("You must be logged in to make a booking.");
+            // Later will redirect to a login page
+            return;
+        }
+
+        // Prepare the request data
+        const finalGuestCount = activeTab === 'PRIVATE' ? 1 : guestCount;
+        const bookingRequest = {
+            availabilityId: selectedSlotId,
+            numberOfGuests: finalGuestCount
+        };
+        const headers = {
+            'Authorization': `Bearer ${currentUser.accessToken}`
+        };
+
+        // Make the authenticated API call
+        axios.post('/api/bookings', bookingRequest, { headers: headers })
             .then(response => {
                 alert('Booking successful!');
                 onClose();
             })
             .catch(err => {
                 console.error("Booking failed:", err);
+                // Error message from the backend
                 alert(`Booking failed: ${err.response?.data?.message || 'Please try again.'}`);
             });
     };
 
-    const allSlots = availability?.availableDates.flatMap(d => d.slots.map(s => ({ ...s, date: d.date }))) || [];
+    const currentAvailability = activeTab === 'GROUP' ? groupAvailability : privateAvailability;
+    const allSlots = currentAvailability?.availableDates.flatMap(d => d.slots.map(s => ({ ...s, date: d.date }))) || [];
     const selectedSlot = allSlots.find(s => s.availabilityId === selectedSlotId);
     const maxGuests = selectedSlot ? selectedSlot.spotsLeft : 1;
-    const availableDatesForPicker = availability?.availableDates.map(d => new Date(d.date)) || [];
-    const firstAvailableMonth = availability?.availableDates.length > 0
-        ? format(new Date(availability.availableDates[0].date), 'MMMM yyyy')
+    const availableDatesForPicker = currentAvailability?.availableDates.map(d => new Date(d.date)) || [];
+    const firstAvailableMonth = currentAvailability?.availableDates.length > 0
+        ? format(new Date(currentAvailability.availableDates[0].date), 'MMMM yyyy')
         : '';
+    const price = activeTab === 'GROUP' ? experience.groupPricePerPerson : experience.privatePrice;
 
     return (
         <AnimatePresence>
@@ -107,43 +133,34 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
                         </div>
 
                         <div className="px-6 pb-6 flex-grow overflow-y-auto relative">
-                            {isLoading && <div className="text-center p-8">Loading availability...</div>}
+                            {isLoading && <div className="text-center p-8">Loading...</div>}
                             {error && <div className="text-center p-8 text-red-500">{error}</div>}
 
                             {!isLoading && !error && (
-                                <>
-                                    {activeTab === 'GROUP' && (
-                                        <div className="space-y-6">
-                                            <div className="flex justify-between items-center border-b pb-3 mb-3">
-                                                <h3 className="font-bold text-lg text-slate-800">{firstAvailableMonth}</h3>
-                                                <button onClick={() => setIsCalendarOpen(true)} className="p-2 rounded-full hover:bg-slate-100 text-slate-600" aria-label="Jump to date">
-                                                    <CalendarIcon />
-                                                </button>
+                                <div className="space-y-6">
+                                    <div className="flex justify-between items-center border-b pb-3 mb-3">
+                                        <h3 className="font-bold text-lg text-slate-800">{firstAvailableMonth}</h3>
+                                        <button onClick={() => setIsCalendarOpen(true)} className="p-2 rounded-full hover:bg-slate-100 text-slate-600" aria-label="Jump to date"><CalendarIcon /></button>
+                                    </div>
+                                    {currentAvailability?.availableDates.length > 0 ? (
+                                        currentAvailability.availableDates.map(day => (
+                                            <div key={day.date} ref={el => dateRefs.current[day.date] = el}>
+                                                <h3 className="font-bold text-slate-700 mb-3 pt-4">{format(new Date(day.date), 'EEEE, d MMMM')}</h3>
+                                                <div className="space-y-3">
+                                                    {day.slots.map(slot => (
+                                                        <Slot key={slot.availabilityId} slot={slot} price={price} sessionType={activeTab} isSelected={selectedSlotId === slot.availabilityId} onClick={() => handleSelectSlot(slot)} />
+                                                    ))}
+                                                </div>
                                             </div>
-                                            {availability?.availableDates.length > 0 ? (
-                                                availability.availableDates.map(day => (
-                                                    <div key={day.date} ref={el => dateRefs.current[day.date] = el}>
-                                                        <h3 className="font-bold text-slate-700 mb-3 pt-4">{format(new Date(day.date), 'EEEE, d MMMM')}</h3>
-                                                        <div className="space-y-3">
-                                                            {day.slots.map(slot => (
-                                                                <Slot key={slot.availabilityId} slot={slot} price={experience.groupPricePerPerson} isSelected={selectedSlotId === slot.availabilityId} onClick={() => handleSelectSlot(slot)} />
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                ))
-                                            ) : (
-                                                <p className="text-slate-500 text-center pt-8">No upcoming dates available for this experience.</p>
-                                            )}
-                                        </div>
-                                    )}
-                                    {activeTab === 'PRIVATE' && <div className="text-center p-8 text-slate-500">Private session booking is not yet available.</div>}
-                                </>
+                                        ))
+                                    ) : ( <p className="text-slate-500 text-center pt-8">No upcoming {activeTab.toLowerCase()} sessions available.</p> )}
+                                </div>
                             )}
                         </div>
 
-                        {selectedSlotId && (
+                        {selectedSlotId && activeTab === 'GROUP' && (
                             <div className="p-6 border-t flex-shrink-0">
-                                <GuestSelector count={guestCount} onChange={handleGuestChange} maxGuests={maxGuests} />
+                                <GuestSelector count={guestCount} onChange={(amount) => setGuestCount(prev => prev + amount)} maxGuests={maxGuests} />
                             </div>
                         )}
 
@@ -152,18 +169,10 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
                         </footer>
                     </motion.div>
 
-                    {/* Calendar Pop-up */}
                     {isCalendarOpen && (
                         <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex justify-center items-center z-10" onClick={() => setIsCalendarOpen(false)}>
                             <div onClick={(e) => e.stopPropagation()}>
-                                <DatePicker
-                                    selected={null}
-                                    onChange={handleJumpToDate}
-                                    includeDates={availableDatesForPicker}
-                                    minDate={new Date()}
-                                    inline
-                                    calendarClassName="!border-slate-300 !shadow-2xl !rounded-2xl"
-                                />
+                                <DatePicker selected={null} onChange={handleJumpToDate} includeDates={availableDatesForPicker} minDate={new Date()} inline calendarClassName="!border-slate-300 !shadow-2xl !rounded-2xl" />
                             </div>
                         </div>
                     )}
@@ -176,24 +185,15 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
 // --- Child Components ---
 const TabButton = ({ icon, children, isActive, onClick }) => ( <button onClick={onClick} className={`flex items-center justify-center w-1/2 pb-3 font-semibold transition-colors ${ isActive ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-500 hover:text-slate-700' }`}>{icon} {children}</button> );
 const GuestSelector = ({ count, onChange, maxGuests }) => ( <div> <label className="font-semibold text-slate-800">Guests</label> <div className="flex items-center justify-between mt-2"> <span className="text-slate-600">Adults</span> <div className="flex items-center"> <button onClick={() => onChange(-1)} className="w-8 h-8 rounded-full border hover:bg-slate-100 disabled:opacity-50" disabled={count <= 1}>-</button> <span className="w-10 text-center font-bold">{count}</span> <button onClick={() => onChange(1)} className="w-8 h-8 rounded-full border hover:bg-slate-100 disabled:opacity-50" disabled={count >= maxGuests}>+</button> </div> </div> {count >= maxGuests && <p className="text-xs text-red-500 mt-1">Maximum number of guests reached.</p>} </div> );
-
-const Slot = ({ slot, price, isSelected, onClick }) => (
-    <button
-        onClick={onClick}
-        disabled={slot.spotsLeft <= 0}
-        className={`w-full text-left p-4 rounded-lg border-2 transition-all flex justify-between items-center ${
-            isSelected
-                ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-200'
-                : 'border-slate-300 hover:border-slate-400'
-        } disabled:bg-slate-50 disabled:cursor-not-allowed disabled:hover:border-slate-300`}
-    >
+const Slot = ({ slot, price, sessionType, isSelected, onClick }) => (
+    <button onClick={onClick} disabled={slot.spotsLeft <= 0} className={`w-full text-left p-4 rounded-lg border-2 transition-all flex justify-between items-center ${ isSelected ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-200' : 'border-slate-300 hover:border-slate-400' } disabled:bg-slate-50 disabled:cursor-not-allowed disabled:hover:border-slate-300`}>
         <div>
             <p className="font-bold text-slate-800">{format(new Date(`1970-01-01T${slot.startTime}`), 'p')} - {format(new Date(`1970-01-01T${slot.endTime}`), 'p')}</p>
-            <p className="text-sm text-slate-600">£{price}/guest</p>
+            <p className="text-sm text-slate-600">£{price?.toFixed(2)}{sessionType === 'GROUP' ? '/guest' : ''}</p>
         </div>
         <div>
             {slot.spotsLeft > 0 ? (
-                <span className="text-sm font-semibold text-blue-600">{slot.spotsLeft} spots left</span>
+                sessionType === 'GROUP' && <span className="text-sm font-semibold text-blue-600">{slot.spotsLeft} spots left</span>
             ) : (
                 <span className="text-sm font-semibold text-red-600">Sold out</span>
             )}

@@ -15,7 +15,11 @@ public class AvailabilityController {
 
     @GetMapping("/{experienceId}/group")
     public ResponseEntity<GroupAvailabilityResponse> getGroupAvailability(@PathVariable Long experienceId) {
-        GroupAvailabilityResponse response = availabilityService.getGroupAvailability(experienceId);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(availabilityService.getGroupAvailability(experienceId));
+    }
+
+    @GetMapping("/{experienceId}/private")
+    public ResponseEntity<GroupAvailabilityResponse> getPrivateAvailability(@PathVariable Long experienceId) {
+        return ResponseEntity.ok(availabilityService.getPrivateAvailability(experienceId));
     }
 }

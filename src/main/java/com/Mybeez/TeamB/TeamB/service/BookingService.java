@@ -43,8 +43,13 @@ public class BookingService {
         }
 
         // Calculate total price
-        BigDecimal pricePerPerson = availability.getExperience().getGroupPricePerPerson();
-        BigDecimal totalPrice = pricePerPerson.multiply(new BigDecimal(requestedGuests));
+        BigDecimal totalPrice;
+        if (availability.getCapacity() == 1) {
+            totalPrice = availability.getExperience().getPrivatePrice();
+        } else { //group session
+            BigDecimal pricePerPerson = availability.getExperience().getGroupPricePerPerson();
+            totalPrice = pricePerPerson.multiply(new BigDecimal(requestedGuests));
+        }
 
         // Create and save the booking
         Booking newBooking = Booking.builder()
