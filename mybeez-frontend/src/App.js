@@ -35,6 +35,9 @@ import InboxPage from './pages/InboxPage.jsx';
 // --- Import Services ---
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
+import UserStatsChartPage from "./components/UserStatsChart";
 
 
 // // A simple Profile Page for demonstration
@@ -103,6 +106,9 @@ function App() {
 
                         {/* --- Temporarily Unprotected Admin Routes --- */}
                         <Route path="/admin-dashboard" element={<Dashboard />} />
+                        <Route path="/admin/users" element={<UserManagement />} />
+                        <Route path="/admin/users-actions" element={<UserActions />} />
+                        <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
 
@@ -114,8 +120,7 @@ function App() {
                             <Route path="calendar" element={<CalendarPage />} />
                             <Route path="inbox" element={<InboxPage />} />
                         </Route>
-=======
->>>>>>> 4c7fd2dda5f391034a116b9ce59954bfcbf5f970
+
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
