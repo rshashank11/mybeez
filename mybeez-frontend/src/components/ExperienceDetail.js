@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import WishlistService from '../services/wishlist.service';
 import AuthService from '../services/auth.service';
 
+
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
 const MapPinIcon = ({ className = 'w-5 h-5' }) => ( <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" /></svg> );
@@ -169,6 +170,8 @@ const ExperienceDetail = () => {
     const [isWishlisted, setIsWishlisted] = useState(false);
     const currentUser = AuthService.getCurrentUser();
 
+
+
     // Fetch main experience data
     useEffect(() => {
         axios.get(`/api/experiences/${id}`)
@@ -222,7 +225,6 @@ const ExperienceDetail = () => {
             });
         }
     };
-
 
     if (error) return <div className="text-center py-20 text-red-600 font-semibold">{error}</div>;
 
@@ -290,7 +292,8 @@ const ExperienceDetail = () => {
                                     </h2>
                                     <div className="h-96 rounded-2xl overflow-hidden shadow-lg">
                                         <iframe
-                                            src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
+                                            //src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
+                                            src={`https://maps.google.com/maps?q=${encodeURIComponent(experience.location)}&output=embed`}
                                             width="100%" height="100%" frameBorder="0" allowFullScreen=""
                                             loading="lazy" className="w-full h-full">
                                         </iframe>
@@ -304,7 +307,7 @@ const ExperienceDetail = () => {
                                     privatePrice={experience.privatePrice}
                                     host={experience.host}
                                     rating={experience.rating}
-                                    onCheckAvailabilityClick={() => alert('Booking functionality coming soon!')} // Temporarily disabled
+                                    
                                 />
                             </aside>
                         </div>
