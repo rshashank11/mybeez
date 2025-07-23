@@ -4,7 +4,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import WishlistService from '../services/wishlist.service';
 import AuthService from '../services/auth.service';
-
+import BookingModal from './BookingModal';
 
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
@@ -170,7 +170,7 @@ const ExperienceDetail = () => {
     const [isWishlisted, setIsWishlisted] = useState(false);
     const currentUser = AuthService.getCurrentUser();
 
-
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Fetch main experience data
     useEffect(() => {
@@ -307,7 +307,7 @@ const ExperienceDetail = () => {
                                     privatePrice={experience.privatePrice}
                                     host={experience.host}
                                     rating={experience.rating}
-                                    
+                                    onCheckAvailabilityClick={() => setIsModalOpen(true)}
                                 />
                             </aside>
                         </div>
@@ -346,7 +346,14 @@ const ExperienceDetail = () => {
             )}
         </AnimatePresence>
 
-
+        {/* --- Render the Modal --- */}
+        {experience && (
+            <BookingModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                experience={experience}
+            />
+        )}
         </>
     );
 };
