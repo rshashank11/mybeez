@@ -16,9 +16,14 @@ import Footer from './components/Footer';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
-import ExperienceList from './components/ExperienceList';
-import PaymentCart from './components/PaymentCart';
-import WishlistPage from './components/WishlistPage';
+import ExperienceList from "./components/ExperienceList";
+import PaymentCart from "./components/PaymentCart";
+import WishlistPage from "./components/WishlistPage";
+import ForgotPassword from './components/ForgotPassword';
+import ResetPassword from './components/ResetPassword';
+import UserProfilePage from './components/UserProfilePage';
+import VerifyIdentityPage from './components/VerifyIdentityPage';
+
 
 
 // --- Import Host Components ---
@@ -30,29 +35,38 @@ import InboxPage from './pages/InboxPage.jsx';
 
 // --- Import Services ---
 import AuthService from './services/auth.service';
+import Dashboard from "./components/Dashboard";
 
-// A simple Profile Page for demonstration
-const ProfilePage = () => {
-    const navigate = useNavigate();
-    const currentUser = AuthService.getCurrentUser();
 
-    useEffect(() => {
-        if (!currentUser) {
-            navigate("/login");
-        }
-    }, [currentUser, navigate]);
+// // A simple Profile Page for demonstration
+// const ProfilePage = () => {
+//     const navigate = useNavigate();
+//     const currentUser = AuthService.getCurrentUser();
+//
+//     useEffect(() => {
+//         if (!currentUser) {
+//             navigate("/login");
+//         }
+//     }, [currentUser, navigate]);
+//
+//     if (!currentUser) return null; // Render nothing while redirecting
+//
+//     return (
+//         <div className="p-8">
+//             <h1 className="text-2xl font-bold">Profile</h1>
+//             <p className="mt-4">
+//                 <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Email:</strong> {currentUser.email}
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Role:</strong> {currentUser.role}
+//             </p>
+//         </div>
+//     );
+// }
 
-    if (!currentUser) return null;
-
-    return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold">Profile</h1>
-            <p className="mt-4"><strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...</p>
-            <p className="mt-2"><strong>Email:</strong> {currentUser.email}</p>
-            <p className="mt-2"><strong>Role:</strong> {currentUser.role}</p>
-        </div>
-    );
-};
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
@@ -78,11 +92,31 @@ function App() {
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
                     <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
 
-                    {/* --- Temporarily Unprotected Routes --- */}
-                    <Route path="/profile" element={<ProfilePage />} />
-                    <Route path="/wishlist" element={<WishlistPage />} />
-                    <Route path="/cart" element={<PaymentCart />} />
+
+                        {/* --- Temporarily Unprotected Routes --- */}
+                        <Route path="/profile" element={<UserProfilePage />} />
+                        <Route path="/wishlist" element={<WishlistPage />} />
+                        <Route path="/cart" element={<PaymentCart />} />
+                        <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+
+                        {/* --- Temporarily Unprotected Admin Routes --- */}
+                        <Route path="/admin-dashboard" element={<Dashboard />} />
+
+                        {/* --- Temporarily Unprotected Host Routes --- */}
+
+                        {/* --- Host Routes --- */}
+                        <Route path="/host" element={<HostLayout />}>
+                            <Route index element={<Navigate to="dashboard" replace />} />
+                            <Route path="dashboard" element={<HostDashboard />} />
+                            <Route path="create-experience" element={<CreateExperiencePage />} />
+                            <Route path="calendar" element={<CalendarPage />} />
+                            <Route path="inbox" element={<InboxPage />} />
+                        </Route>
+=======
+>>>>>>> 4c7fd2dda5f391034a116b9ce59954bfcbf5f970
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>

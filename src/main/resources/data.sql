@@ -44,9 +44,9 @@ INSERT INTO locations (id, address, city, postcode) VALUES
 -- EXPERIENCES (Re-mapped to the new categories)
 INSERT INTO experiences (id, title, description, status, host_id, category_id, location_id, group_price_per_person, private_price_per_session, created_at, updated_at, duration_in_minutes, rating, image_url )
 VALUES
-    (1, 'Sunset Yoga by the Sea', 'Join us for a calming sunset yoga session overlooking the waves of Cardiff Bay.', 'APPROVED', 1, 3, 1, 25.00, 120.00, NOW(), NOW(), 90, 0.0, '/images/yoga1.jpg'),
-    (2, 'Street Photography Masterclass', 'Explore urban photography techniques in this hands-on city tour experience.', 'APPROVED', 2, 1, 2, 60.00, 80.00, NOW(), NOW(), 120, 0.0, '/images/photography1.jpg'),
-    (3, 'Moroccan Cooking Experience', 'Learn to make traditional Moroccan tagines and mint tea with a local chef.', 'APPROVED', 3, 2, 3, 30.00, 150.00, NOW(), NOW(), 150, 0.0, '/images/cooking1.jpg');
+    (1, 'Sunset Yoga by the Sea', 'Join us for a calming sunset yoga session overlooking the waves of Cardiff Bay.', 'APPROVED', 1, 4, 1, 25.00, 120.00, NOW(), NOW(), 90, 0.0, '/images/yoga1.jpg'),
+    (2, 'Street Photography Masterclass', 'Explore urban photography techniques in this hands-on city tour experience.', 'APPROVED', 2, 2, 2, 60.00, 80.00, NOW(), NOW(), 120, 0.0, '/images/photography1.jpg'),
+    (3, 'Moroccan Cooking Experience', 'Learn to make traditional Moroccan tagines and mint tea with a local chef.', 'APPROVED', 3, 1, 3, 30.00, 150.00, NOW(), NOW(), 150, 0.0, '/images/cooking1.jpg');
 
 -- IMAGES (for those 3 experiences)
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
