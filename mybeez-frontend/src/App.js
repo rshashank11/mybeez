@@ -114,10 +114,6 @@ function App() {
                         <Route path="/admin/users-actions" element={<UserActions />} />
                         <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
-
-
-
-
                         {/* --- Temporarily Unprotected Host Routes --- */}
 
                         {/* --- Host Routes --- */}

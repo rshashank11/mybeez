@@ -19,10 +19,6 @@ export default function UserManagement() {
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
         { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
         { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
-
-
-
-
     ];
 
     useEffect(() => {
