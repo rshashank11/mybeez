@@ -64,7 +64,8 @@ public class SecurityConfig {
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/test/**",
-                                "/images/**"
+                                "/images/**",
+                                "/api/host-onboarding/**"
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT
@@ -83,10 +84,10 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Use the flexible origins from properties
+
         configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        // Keep headers specific for better security
+
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 

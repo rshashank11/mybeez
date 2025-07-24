@@ -25,6 +25,13 @@ const Header = ({ currentUser, onLogout }) => {
         setIsProfileOpen(false);
     };
 
+    const renderHostLink = (isMobile = false) => {
+        if (currentUser && currentUser.role === 'ROLE_HOST') {
+            return <NavLink to="/host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Host Dashboard</NavLink>;
+        } else {
+            return <NavLink to="/become-a-host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Become a Host</NavLink>;
+        }
+    };
     return (
         <header className="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
             <nav className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -35,10 +42,12 @@ const Header = ({ currentUser, onLogout }) => {
                 {/* --- Main Desktop Navigation --- */}
                 <div className="hidden md:flex items-center space-x-8">
                     <NavLink to="/experience" className={navLinkClasses}>Explore</NavLink>
-                    <NavLink to="/host" className={navLinkClasses}>Host</NavLink>
+                    {/* --- THIS IS THE FIX --- */}
+                    {renderHostLink()}
                     {currentUser && <NavLink to="/my-experiences" className={navLinkClasses}>My Experiences</NavLink>}
                     <NavLink to="/about" className={navLinkClasses}>About</NavLink>
                 </div>
+
 
                 {/* --- Right-Side Navigation (Conditional) --- */}
                 <div className="hidden md:flex items-center space-x-6">
@@ -87,6 +96,7 @@ const Header = ({ currentUser, onLogout }) => {
                 {isMenuOpen && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="md:hidden flex flex-col items-center space-y-2 p-6 bg-white border-t">
                         <NavLink to="/experience" className={mobileNavLinkClasses} onClick={closeAllMenus}>Explore</NavLink>
+                        {renderHostLink(true)}
                         <NavLink to="/become-a-host" className={mobileNavLinkClasses} onClick={closeAllMenus}>Host</NavLink>
                         <NavLink to="/about" className={mobileNavLinkClasses} onClick={closeAllMenus}>About</NavLink>
                         <hr className="w-full my-2" />

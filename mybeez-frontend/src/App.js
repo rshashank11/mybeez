@@ -27,6 +27,8 @@ import InboxPage from "./pages/InboxPage";
 import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+import BecomeHostPage from './components/BecomeHostPage';
+import HostApplicationForm from './components/HostApplicationForm';
 
 
 function App() {
@@ -64,6 +66,11 @@ function App() {
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
 
+
+                    {/* --- THIS IS THE FIX: "Become a Host" routes are now top-level --- */}
+                    <Route path="/become-a-host" element={<BecomeHostPage />} />
+                    <Route path="/become-a-host/apply" element={<HostApplicationForm />} />
+
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
                         <Route index element={<Navigate to="dashboard" replace />} />
@@ -75,7 +82,6 @@ function App() {
                         <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
                         <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
                     </Route>
-
                     {/* Catch-all route to redirect unknown paths */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>

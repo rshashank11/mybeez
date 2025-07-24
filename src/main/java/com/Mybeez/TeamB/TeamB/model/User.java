@@ -102,14 +102,19 @@ public class User implements UserDetails {
         return true;
     }
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private UserProfile userProfile;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private HostProfile hostProfile;
+
+    private boolean enabled = false;
+
+    @Override
+    public boolean isEnabled() {
+        return this.enabled;
+
+    }
 }
 
