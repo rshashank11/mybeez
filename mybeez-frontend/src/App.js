@@ -1,19 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState} from 'react';
 import {
     BrowserRouter as Router,
     Routes,
     Route,
-    Link,
     Navigate,
     useNavigate,
-    useLocation,
 } from 'react-router-dom';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
 
 
+
 // --- Import Guest & Auth Components ---
+
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -24,16 +24,12 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
-
-
-// --- Import Host Components ---
-import HostDashboard from './pages/HostDashboard.jsx';
-import CreateExperiencePage from './pages/CreateExperiencePage.jsx';
-import HostLayout from './components/HostLayout.jsx';
-import CalendarPage from './pages/CalendarPage.jsx';
-import InboxPage from './pages/InboxPage.jsx';
-
-// --- Import Services ---
+import HostDashboard from "./pages/HostDashboard";
+import CreateExperiencePage from "./pages/CreateExperiencePage";
+import HostLayout from "./components/HostLayout";
+import CalendarPage from "./pages/CalendarPage";
+import InboxPage from "./pages/InboxPage";
+import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
@@ -73,21 +69,21 @@ import UserStatsChartPage from "./components/UserStatsChart";
 // }
 
 
+
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
-    const location = useLocation();
-    const isHostRoute = location.pathname.startsWith("/host");
+    const navigate = useNavigate();
 
     const logOut = (e) => {
         e.preventDefault();
         AuthService.logout();
         setCurrentUser(undefined);
-        window.location.href = "/login";
+        navigate("/login");
     };
 
     return (
         <div className="flex flex-col min-h-screen">
-            {!isHostRoute && <Header currentUser={currentUser} onLogout={logOut} />}
+            <Header currentUser={currentUser} onLogout={logOut} />
 
             <main className="flex-grow">
                 <Routes>
@@ -99,6 +95,7 @@ function App() {
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+
 
                         {/* --- Temporarily Unprotected Routes --- */}
                         <Route path="/profile" element={<UserProfilePage />} />
@@ -126,6 +123,16 @@ function App() {
                         </Route>
 
 
+                    {/* --- Temporarily Unprotected Routes --- */}
+                    <Route path="/profile" element={<UserProfilePage />} />
+                    <Route path="/wishlist" element={<WishlistPage />} />
+                    <Route path="/cart" element={<PaymentCart />} />
+                    <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+
+                    {/* --- Temporarily Unprotected Admin Routes --- */}
+                    <Route path="/admin-dashboard" element={<Dashboard />} />
+
+
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
                         <Route index element={<Navigate to="dashboard" replace />} />
@@ -133,18 +140,22 @@ function App() {
                         <Route path="create-experience" element={<CreateExperiencePage />} />
                         <Route path="calendar" element={<CalendarPage />} />
                         <Route path="inbox" element={<InboxPage />} />
+                        <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
+                        <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
+                        <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
                     </Route>
 
-                    {/* Catch-all route */}
+                    {/* Catch-all route to redirect unknown paths */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
             </main>
 
-            {!isHostRoute && <Footer />}
+            <Footer />
         </div>
     );
 }
 
+// App needs to be wrapped in Router to use hooks like useNavigate
 const AppWrapper = () => (
     <Router>
         <App />

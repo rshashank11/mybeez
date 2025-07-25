@@ -56,7 +56,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authz -> authz
                         // 1) Allow ALL OPTIONS requests (so CORS preflight can succeed)
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
-
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 2) Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
