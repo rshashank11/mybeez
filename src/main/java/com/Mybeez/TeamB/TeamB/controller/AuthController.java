@@ -29,6 +29,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -92,6 +94,15 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.HOST);
 
+        // ✅ Set required boolean fields and timestamps
+        user.setActive(true);
+        user.setBanned(false);
+        user.setDeleted(false);
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        user.setRegistrationDate(LocalDateTime.now());
+
+        // ✅ Link empty profile to avoid null constraint (if applicable)
         UserProfile userProfile = new UserProfile();
         user.setUserProfile(userProfile);
         userProfile.setUser(user);
@@ -100,6 +111,7 @@ public class AuthController {
 
         return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
+
 
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
