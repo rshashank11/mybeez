@@ -19,6 +19,8 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- Step 4: Insert fresh data into the corrected schema
 
 -- USERS (Hosts 1-3, User 4, Admin 5)
+
+-- USERS (Hosts 1-3 and User 4)
 INSERT INTO users (
     id, first_name, last_name, email, password_hash, role, summary, profile_picture_url,
     created_at, updated_at, registration_date,

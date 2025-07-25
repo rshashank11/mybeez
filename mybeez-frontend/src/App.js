@@ -69,7 +69,6 @@ import UserStatsChartPage from "./components/UserStatsChart";
 // }
 
 
-
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
@@ -121,7 +120,6 @@ function App() {
                             <Route path="calendar" element={<CalendarPage />} />
                             <Route path="inbox" element={<InboxPage />} />
                         </Route>
-
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
