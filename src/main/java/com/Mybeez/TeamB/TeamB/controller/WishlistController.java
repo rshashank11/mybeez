@@ -1,13 +1,19 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
-import com.Mybeez.TeamB.TeamB.model.User;
-import com.Mybeez.TeamB.TeamB.payload.WishlistItemDTO; // ✅ 1. IMPORT THE NEW DTO
-import com.Mybeez.TeamB.TeamB.service.WishlistService;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.payload.WishlistItemDTO;
+import com.Mybeez.TeamB.TeamB.service.WishlistService;
 
 @RestController
 @RequestMapping("/api/wishlist")

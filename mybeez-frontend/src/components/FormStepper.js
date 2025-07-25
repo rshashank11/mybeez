@@ -1,6 +1,4 @@
-// components/FormStepper.jsx
 import React from 'react';
-// 1. We import the 'Check' icon from phosphor-react now
 import { CheckCircleIcon } from '@phosphor-icons/react';
 
 const steps = [
@@ -31,7 +29,6 @@ const FormStepper = ({ currentStep }) => {
                 `}
               >
                 {isCompleted ? (
-                  // 2. We use the new <Check /> component here
                   <CheckCircleIcon className="w-5 h-5 text-white" weight="bold" />
                 ) : (
                   <span className={`${isActive ? 'text-blue-600' : 'text-gray-500'}`}>

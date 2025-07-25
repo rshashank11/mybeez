@@ -34,7 +34,9 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
         <motion.div initial={{opacity: 0, y: 20}} animate={{opacity: 1, y: 0}}
                     transition={{duration: 0.5, delay: 0.1, ease: "easeOut"}}
                     className="mt-3 flex flex-wrap items-center text-slate-600 font-semibold space-x-4">
-            <div className="flex items-center"><StarIcon className="w-5 h-5 mr-1.5 text-yellow-500"/> {rating.toFixed(1)} ({reviewsCount} reviews)</div>
+            <div className="flex items-center"><StarIcon className="w-5 h-5 mr-1.5 text-yellow-500"/>
+                {/*Check for newly listed experiences having no ratings*/}
+                {rating != null ? `${rating.toFixed(1)} (${reviewsCount} reviews)` : 'New'}</div>
             <span className="text-slate-300">·</span>
             <div className="flex items-center"><MapPinIcon className="w-5 h-5 mr-1.5"/>{location}</div>
             <span className="text-slate-300">·</span>
@@ -46,7 +48,6 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
 const ImageGallery = ({ images = [] }) => {
     if (!images || images.length === 0) return null;
     const baseUrl = window.location.origin;
-
     return (
         <motion.div initial="hidden" animate="visible" variants={containerVariants}
                     className="grid grid-cols-2 md:grid-cols-4 gap-4 h-[450px]">
@@ -73,7 +74,9 @@ const BookingCard = ({ groupPrice, privatePrice, rating, host, onCheckAvailabili
                     <span className="text-slate-600 ml-1 font-medium">/ person</span>
                 </div>
                 <div className="flex items-center font-bold text-indigo-800">
-                    <StarIcon className="w-5 h-5 mr-1.5 text-yellow-500" /> {rating.toFixed(1)}
+                    <StarIcon className="w-5 h-5 mr-1.5 text-yellow-500" />
+                    {/*Check for newly listed experiences having no ratings*/}
+                    {rating != null ? rating.toFixed(1) : '-'}
                 </div>
             </div>
 
@@ -168,14 +171,15 @@ const ExperienceDetail = () => {
 
     const [wishlist, setWishlist] = useState([]);
     const [isWishlisted, setIsWishlisted] = useState(false);
-    const currentUser = AuthService.getCurrentUser();
+    // Get the current user once and store it in state.
+    const [currentUser] = useState(AuthService.getCurrentUser());
 
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     // Fetch main experience data
     useEffect(() => {
         axios.get(`/api/experiences/${id}`)
-            .then((res) => {setExperience(res.data); console.log(res.data)})
+            .then((res) => {setExperience(res.data);})
             .catch(() => setError('Experience not found'));
     }, [id]);
 
