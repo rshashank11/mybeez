@@ -35,7 +35,7 @@ const Header = ({ currentUser, onLogout }) => {
                 {/* --- Main Desktop Navigation --- */}
                 <div className="hidden md:flex items-center space-x-8">
                     <NavLink to="/experience" className={navLinkClasses}>Explore</NavLink>
-                    <NavLink to="/become-a-host" className={navLinkClasses}>Host</NavLink>
+                    <NavLink to="/host" className={navLinkClasses}>Host</NavLink>
                     {currentUser && <NavLink to="/my-experiences" className={navLinkClasses}>My Experiences</NavLink>}
                     <NavLink to="/about" className={navLinkClasses}>About</NavLink>
                 </div>

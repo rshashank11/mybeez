@@ -1,6 +1,5 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
-import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.service.SearchService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +19,7 @@ public class SearchController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ExperienceDTO>> search(@RequestParam String keyword) { // ✅ Change return type
+    public ResponseEntity<List<ExperienceDTO>> search(@RequestParam String keyword) { 
         List<ExperienceDTO> results = searchService.searchExperiences(keyword);
         return ResponseEntity.ok(results);
     }

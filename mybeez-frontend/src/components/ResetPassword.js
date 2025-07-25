@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
@@ -19,12 +18,21 @@ export default function ResetPassword() {
 
         axios.post(`http://localhost:8080/api/auth/reset-password?token=${token}`, { password })
             .then(response => {
-                setMessage(response.data);
+                // --- THIS IS THE FIX ---
+                // The backend sends { "message": "..." }, so we access response.data.message
+                setMessage(response.data.message);
                 setIsSuccess(true);
                 setLoading(false);
             })
             .catch(error => {
-                const resMessage = (error.response?.data) || "An unknown error occurred.";
+                // --- THIS IS ALSO THE FIX ---
+                // The error response also contains a 'message' property
+                const resMessage =
+                    (error.response &&
+                        error.response.data &&
+                        error.response.data.message) ||
+                    "An unknown error occurred.";
+
                 setMessage(resMessage);
                 setIsSuccess(false);
                 setLoading(false);
