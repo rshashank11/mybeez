@@ -1,11 +1,9 @@
+
 import axios from "axios";
-
 const API_URL = "http://localhost:8080/api/auth/";
-
 const signup = (firstName, lastName, email, password) => {
     return axios.post(API_URL + "signup", { firstName, lastName, email, password });
 };
-
 const login = (email, password) => {
     return axios
         .post(API_URL + "login", { email, password })
@@ -16,11 +14,9 @@ const login = (email, password) => {
             return response.data;
         });
 };
-
 const logout = () => {
     localStorage.removeItem("user");
 };
-
 const getCurrentUser = () => {
     try {
         return JSON.parse(localStorage.getItem("user"));
@@ -28,12 +24,10 @@ const getCurrentUser = () => {
         return null;
     }
 };
-
 const AuthService = {
     signup,
     login,
     logout,
     getCurrentUser,
 };
-
 export default AuthService;

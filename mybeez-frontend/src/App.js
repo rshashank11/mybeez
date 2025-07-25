@@ -9,6 +9,10 @@ import {
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+
+
+// --- Import Guest & Auth Components ---
+
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -27,6 +31,39 @@ import InboxPage from "./pages/InboxPage";
 import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+import UserManagement from "./components/UserManagement";
+
+
+
+
+ // A simple Profile Page for demonstration
+// const ProfilePage = () => {
+//     const navigate = useNavigate();
+//     const currentUser = AuthService.getCurrentUser();
+//
+//     useEffect(() => {
+//         if (!currentUser) {
+//             navigate("/login");
+//         }
+//     }, [currentUser, navigate]);
+//
+//     if (!currentUser) return null; // Render nothing while redirecting
+//
+//     return (
+//         <div className="p-8">
+//             <h1 className="text-2xl font-bold">Profile</h1>
+//             <p className="mt-4">
+//                 <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Email:</strong> {currentUser.email}
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Role:</strong> {currentUser.role}
+//             </p>
+//         </div>
+//     );
+// }
 
 
 function App() {
@@ -55,6 +92,33 @@ function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
 
+                        {/* --- Temporarily Unprotected Routes --- */}
+                        <Route path="/profile" element={<UserProfilePage />} />
+                        <Route path="/wishlist" element={<WishlistPage />} />
+                        <Route path="/cart" element={<PaymentCart />} />
+                        <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+
+
+
+                        {/* --- Temporarily Unprotected Admin Routes --- */}
+                        <Route path="/admin-dashboard" element={<Dashboard />} />
+                        <Route path="/admin/users" element={<UserManagement />} />
+
+
+
+
+
+                        {/* --- Temporarily Unprotected Host Routes --- */}
+
+                        {/* --- Host Routes --- */}
+                        <Route path="/host" element={<HostLayout />}>
+                            <Route index element={<Navigate to="dashboard" replace />} />
+                            <Route path="dashboard" element={<HostDashboard />} />
+                            <Route path="create-experience" element={<CreateExperiencePage />} />
+                            <Route path="calendar" element={<CalendarPage />} />
+                            <Route path="inbox" element={<InboxPage />} />
+                        </Route>
+
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
                     <Route path="/wishlist" element={<WishlistPage />} />
@@ -63,6 +127,7 @@ function App() {
 
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
+
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<HostLayout />}>
