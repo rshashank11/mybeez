@@ -11,6 +11,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 
 
+
 // --- Import Guest & Auth Components ---
 
 import ExperienceDetail from './components/ExperienceDetail';
@@ -32,6 +33,8 @@ import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
+import UserStatsChartPage from "./components/UserStatsChart";
 
 
 
@@ -92,6 +95,7 @@ function App() {
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
 
+
                         {/* --- Temporarily Unprotected Routes --- */}
                         <Route path="/profile" element={<UserProfilePage />} />
                         <Route path="/wishlist" element={<WishlistPage />} />
@@ -103,10 +107,8 @@ function App() {
                         {/* --- Temporarily Unprotected Admin Routes --- */}
                         <Route path="/admin-dashboard" element={<Dashboard />} />
                         <Route path="/admin/users" element={<UserManagement />} />
-
-
-
-
+                        <Route path="/admin/users-actions" element={<UserActions />} />
+                        <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
                         {/* --- Temporarily Unprotected Host Routes --- */}
 

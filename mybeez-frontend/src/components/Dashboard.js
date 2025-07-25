@@ -10,10 +10,12 @@ export default function AdminDashboard() {
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
-       
-
+        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
+        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
 
     ];
+
 
     return (
         <div className="flex h-screen bg-gray-100">
