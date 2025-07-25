@@ -24,6 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
@@ -79,6 +80,7 @@ public class AuthController {
         return ResponseEntity.ok(new JwtAuthenticationResponse(jwt, role));
     }
 
+
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest signUpRequest) {
         if (userRepository.existsByEmail(signUpRequest.getEmail())) {
@@ -92,6 +94,15 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.HOST);
 
+        // ✅ Set required boolean fields and timestamps
+        user.setActive(true);
+        user.setBanned(false);
+        user.setDeleted(false);
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        user.setRegistrationDate(LocalDateTime.now());
+
+        // ✅ Link empty profile to avoid null constraint (if applicable)
         UserProfile userProfile = new UserProfile();
         user.setUserProfile(userProfile);
         userProfile.setUser(user);
@@ -100,6 +111,7 @@ public class AuthController {
 
         return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
+
 
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
