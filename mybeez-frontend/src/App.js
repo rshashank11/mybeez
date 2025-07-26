@@ -24,6 +24,7 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
+import BookingConfirmationPage from './components/BookingConfirmationPage';
 
 
 // --- Import Host Components ---
@@ -96,6 +97,7 @@ function App() {
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/confirm-booking" element={<BookingConfirmationPage />} />
 
 
                     {/* --- Temporarily Unprotected Routes --- */}
