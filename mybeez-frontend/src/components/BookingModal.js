@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import DatePicker from 'react-datepicker';
 import AuthService from '../services/auth.service';
+import { useNavigate } from 'react-router-dom';
 
 
 import "react-datepicker/dist/react-datepicker.css";
@@ -20,6 +21,7 @@ const modalVariants = { hidden: { y: "100vh", opacity: 0 }, visible: { y: 0, opa
 
 // --- Main Component ---
 const BookingModal = ({ isOpen, onClose, experience }) => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('GROUP');
     const [groupAvailability, setGroupAvailability] = useState(null);
     const [privateAvailability, setPrivateAvailability] = useState(null);
@@ -78,35 +80,35 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
 
         const currentUser = AuthService.getCurrentUser();
 
-        // Check if the user is logged in
-        if (!currentUser || !currentUser.accessToken) {
-            alert("You must be logged in to make a booking.");
-            // Later will redirect to a login page
-            return;
+
+        if (currentUser && currentUser.accessToken) {
+            // User is logged in, proceed with booking
+            const finalGuestCount = activeTab === 'PRIVATE' ? 1 : guestCount;
+            const bookingRequest = { availabilityId: selectedSlotId, numberOfGuests: finalGuestCount };
+            const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
+
+            axios.post('/api/bookings', bookingRequest, { headers })
+                .then(() => {
+                    alert('Booking successful!');
+                    onClose();
+                })
+                .catch(err => {
+                    alert(`Booking failed: ${err.response?.data?.message || 'Please try again.'}`);
+                });
+        } else {
+            // User is NOT logged in, redirect to confirmation page
+            const bookingDetails = {
+                experience,
+                selectedSlot,
+                guestCount,
+                sessionType: activeTab
+            };
+
+            navigate('/confirm-booking', { state: { bookingDetails } });
         }
-
-        // Prepare the request data
-        const finalGuestCount = activeTab === 'PRIVATE' ? 1 : guestCount;
-        const bookingRequest = {
-            availabilityId: selectedSlotId,
-            numberOfGuests: finalGuestCount
-        };
-        const headers = {
-            'Authorization': `Bearer ${currentUser.accessToken}`
-        };
-
-        // Make the authenticated API call
-        axios.post('/api/bookings', bookingRequest, { headers: headers })
-            .then(response => {
-                alert('Booking successful!');
-                onClose();
-            })
-            .catch(err => {
-                console.error("Booking failed:", err);
-                // Error message from the backend
-                alert(`Booking failed: ${err.response?.data?.message || 'Please try again.'}`);
-            });
     };
+
+
 
     const currentAvailability = activeTab === 'GROUP' ? groupAvailability : privateAvailability;
     const allSlots = currentAvailability?.availableDates.flatMap(d => d.slots.map(s => ({ ...s, date: d.date }))) || [];

@@ -11,7 +11,6 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 
 
-
 // --- Import Guest & Auth Components ---
 
 import ExperienceDetail from './components/ExperienceDetail';
@@ -24,6 +23,7 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
+import BookingConfirmationPage from './components/BookingConfirmationPage';
 
 
 // --- Import Host Components ---
@@ -76,6 +76,10 @@ function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
 
+    const handleAuthChange = () => {
+        setCurrentUser(AuthService.getCurrentUser());
+    };
+
     const logOut = (e) => {
         e.preventDefault();
         AuthService.logout();
@@ -93,12 +97,14 @@ function App() {
                     <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
                     <Route path="/experience" element={<ExperienceList />} />
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
-                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/about" element={<AboutPage />} />
 
+
+                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
+                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
+                    <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -108,15 +114,13 @@ function App() {
 
 
 
+
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
                     <Route path="/admin/users" element={<UserManagement />} />
                     <Route path="/admin/users-actions" element={<UserActions />} />
                     <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
-
-                    {/* --- Temporarily Unprotected Admin Routes --- */}
-                    <Route path="/admin-dashboard" element={<Dashboard />} />
 
 
                     {/* --- Host Routes --- */}
@@ -149,3 +153,4 @@ const AppWrapper = () => (
 );
 
 export default AppWrapper;
+
