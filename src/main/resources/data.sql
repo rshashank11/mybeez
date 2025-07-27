@@ -116,3 +116,37 @@ INSERT INTO wishlist_items (user_id, experience_id)
 VALUES
     (4, 1),
     (4, 3);
+
+INSERT INTO experience_session_types (experience_id, session_type)
+VALUES
+    (1, 'GROUP'),
+    (1, 'PRIVATE'),
+    (2, 'GROUP'),
+    (2, 'PRIVATE'),
+    (3, 'GROUP'),
+    (3, 'PRIVATE');
+
+INSERT INTO availability (experience_id, date, start_time, end_time, capacity) VALUES
+-- Sample availability for 'Sunset Yoga by the Sea' (experience_id = 1)
+(1, '2025-07-23', '18:00:00', '19:30:00', 10),
+(1, '2025-07-24', '18:00:00', '19:30:00', 9),
+(1, '2025-07-25', '18:00:00', '19:30:00', 14),
+(1, '2025-07-26', '10:00:00', '11:30:00', 15),
+(1, '2025-07-27', '18:00:00', '19:30:00', 15),
+(1, '2025-08-05', '18:00:00', '19:30:00', 12),
+(1, '2025-07-25', '18:00:00', '19:30:00', 1),
+(1, '2025-07-26', '10:00:00', '11:30:00', 1),
+(1, '2025-07-27', '18:00:00', '19:30:00', 1),
+
+-- Sample availability for 'Street Photography Masterclass' (experience_id = 2)
+(2, '2025-07-27', '13:00:00', '15:00:00', 8),
+(2, '2025-08-10', '13:00:00', '15:00:00', 8),
+(2, '2025-07-30', '18:00:00', '19:30:00', 1),
+(2, '2025-08-5', '10:00:00', '11:30:00', 1),
+
+-- Sample availability for 'Morrocan Cooking Class' (experience_id = 3)
+(3, '2025-08-27', '13:00:00', '15:00:00', 8),
+(3, '2025-09-10', '13:00:00', '15:00:00', 8),
+(3, '2025-08-25', '18:00:00', '19:30:00', 1),
+(3, '2025-09-01', '10:00:00', '11:30:00', 1);
+
