@@ -39,6 +39,7 @@ import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
+import AboutPage from './pages/AboutPage';
 
 
  // A simple Profile Page for demonstration
@@ -98,6 +99,7 @@ function App() {
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/about" element={<AboutPage />} />
 
 
                     <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
