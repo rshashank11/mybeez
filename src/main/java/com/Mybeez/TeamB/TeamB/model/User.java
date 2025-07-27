@@ -59,10 +59,33 @@ public class User implements UserDetails {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+
+    @Column(name = "registration_date", nullable = false, updatable = false)
+    private LocalDateTime registrationDate;
+
+    @Column(name = "active", nullable = false)
+    private boolean active = false; // Default to false (inactive)
+
+    @Column(name = "banned", nullable = false)
+    private boolean banned = false;
+
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
+
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private UserProfile userProfile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private HostProfile hostProfile;
+
+
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+        this.registrationDate = now;
     }
 
     @PreUpdate
@@ -94,7 +117,7 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !this.banned;
     }
 
     @Override
@@ -103,18 +126,8 @@ public class User implements UserDetails {
     }
 
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private UserProfile userProfile;
-
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private HostProfile hostProfile;
-
-    private boolean enabled = false;
-
     @Override
     public boolean isEnabled() {
-        return this.enabled;
-
+        return this.active;
     }
 }
-

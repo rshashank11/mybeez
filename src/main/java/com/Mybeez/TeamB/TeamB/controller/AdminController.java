@@ -22,8 +22,7 @@ public class AdminController {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         user.setRole(UserRole.HOST);
-
-        user.setEnabled(true);
+        user.setActive(true); //
 
         userRepository.save(user);
 

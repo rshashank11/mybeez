@@ -33,7 +33,7 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    // Injected from your application.properties file
+
     @Value("${app.cors.allowed-origins}")
     private String[] allowedOrigins;
 
@@ -63,9 +63,16 @@ public class SecurityConfig {
                                 "/api/experiences/**",
                                 "/api/reviews/**",
                                 "/api/search/**",
+                                "/api/availability/**",
                                 "/api/test/**",
                                 "/images/**",
-                                "/api/host-onboarding/**"
+
+                                "/api/host-onboarding/**",
+
+                                "/api/check/**",
+                                "api/check/stats"
+
+
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT

@@ -24,11 +24,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -43,6 +46,31 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+        Optional<User> optionalUser = userRepository.findByEmail(loginRequest.getEmail());
+
+        if (optionalUser.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Invalid email or password."));
+        }
+
+        User user = optionalUser.get();
+
+        if (user.isBanned()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Your account has been banned. Please contact support."));
+        }
+
+        if (user.isDeleted()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Your account has been deleted."));
+        }
+
+        if (!user.isActive()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Your account is inactive."));
+        }
+
+        // Proceed with authentication
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
 
@@ -53,6 +81,7 @@ public class AuthController {
 
         return ResponseEntity.ok(new JwtAuthenticationResponse(jwt, role));
     }
+
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest signUpRequest) {
@@ -67,6 +96,15 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.HOST);
 
+
+        user.setActive(true);
+        user.setBanned(false);
+        user.setDeleted(false);
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        user.setRegistrationDate(LocalDateTime.now());
+
+
         UserProfile userProfile = new UserProfile();
         user.setUserProfile(userProfile);
         userProfile.setUser(user);
@@ -75,6 +113,7 @@ public class AuthController {
 
         return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
+
 
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {

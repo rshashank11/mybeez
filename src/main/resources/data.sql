@@ -18,14 +18,20 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Step 4: Insert fresh data into the corrected schema
 
--- USERS
-INSERT INTO users (id, first_name, last_name, email, password_hash, role, summary, profile_picture_url, created_at, updated_at, enabled)
-VALUES
-    (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/host1.jpg', NOW(), NOW(), true),
-    (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/host2.jpg', NOW(), NOW(), true),
-    (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/host3.jpg', NOW(), NOW(), true),
-    (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), true),
-    (5, 'Shashank', 'Ramesha', 'shashank@gmail.com', '$2a$10$0SaeCTgfwDUvN/i8wpS2B.RBAauHw.7csV6Wg/dWDfycwg92IucrG', 'HOST', 'The main host for testing.', NULL, NOW(), NOW(), true);
+-- USERS (Hosts 1-3, User 4, Admin 5)
+
+-- USERS (Hosts 1-3 and User 4)
+INSERT INTO users (
+    id, first_name, last_name, email, password_hash, role, summary, profile_picture_url,
+    created_at, updated_at, registration_date,
+    active, banned, deleted
+) VALUES
+      (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/host1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/host2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/host3.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$H3BvQnZIb5X7N0U1tZmUT.RnXcMP79U4oN.4by/zLEJ8ZzfrZdxMW', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
+
 
 -- CATEGORIES
 INSERT INTO experience_categories (id, name, description) VALUES
@@ -111,3 +117,37 @@ INSERT INTO wishlist_items (user_id, experience_id)
 VALUES
     (4, 1),
     (4, 3);
+
+INSERT INTO experience_session_types (experience_id, session_type)
+VALUES
+    (1, 'GROUP'),
+    (1, 'PRIVATE'),
+    (2, 'GROUP'),
+    (2, 'PRIVATE'),
+    (3, 'GROUP'),
+    (3, 'PRIVATE');
+
+INSERT INTO availability (experience_id, date, start_time, end_time, capacity) VALUES
+-- Sample availability for 'Sunset Yoga by the Sea' (experience_id = 1)
+(1, '2025-07-23', '18:00:00', '19:30:00', 10),
+(1, '2025-07-24', '18:00:00', '19:30:00', 9),
+(1, '2025-07-25', '18:00:00', '19:30:00', 14),
+(1, '2025-07-26', '10:00:00', '11:30:00', 15),
+(1, '2025-07-27', '18:00:00', '19:30:00', 15),
+(1, '2025-08-05', '18:00:00', '19:30:00', 12),
+(1, '2025-07-25', '18:00:00', '19:30:00', 1),
+(1, '2025-07-26', '10:00:00', '11:30:00', 1),
+(1, '2025-07-27', '18:00:00', '19:30:00', 1),
+
+-- Sample availability for 'Street Photography Masterclass' (experience_id = 2)
+(2, '2025-07-27', '13:00:00', '15:00:00', 8),
+(2, '2025-08-10', '13:00:00', '15:00:00', 8),
+(2, '2025-07-30', '18:00:00', '19:30:00', 1),
+(2, '2025-08-5', '10:00:00', '11:30:00', 1),
+
+-- Sample availability for 'Morrocan Cooking Class' (experience_id = 3)
+(3, '2025-08-27', '13:00:00', '15:00:00', 8),
+(3, '2025-09-10', '13:00:00', '15:00:00', 8),
+(3, '2025-08-25', '18:00:00', '19:30:00', 1),
+(3, '2025-09-01', '10:00:00', '11:30:00', 1);
+

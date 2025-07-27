@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthService from '../services/auth.service';
 
-const Login = () => {
+const Login = ({ onLoginSuccess }) => {
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -16,8 +16,9 @@ const Login = () => {
 
         AuthService.login(email, password).then(
             () => {
+                onLoginSuccess();
                 navigate('/profile');
-                window.location.reload(); // Reload to update navbar and user state
+                // window.location.reload(); // Reload to update navbar and user state
             },
             (error) => {
                 const resMessage = (error.response?.data?.message) || error.response?.data || error.message || error.toString();

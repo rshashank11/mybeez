@@ -34,12 +34,10 @@ const HostApplicationForm = () => {
         companyName: '',
         bio: '',
         agreedToTerms: false,
-        // In a real app, you'd handle file state here too
-        // profilePicture: null,
-        // idDocument: null,
     });
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
+    const [errors, setErrors] = useState({});
     const [isSuccess, setIsSuccess] = useState(false);
 
     const steps = ["Details", "Verification", "Requirements", "Review"];
@@ -53,24 +51,18 @@ const HostApplicationForm = () => {
             ...prev,
             [name]: type === 'checkbox' ? checked : value
         }));
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: null }));
+        }
     };
 
     const handleSubmit = (e) => {
         e.preventDefault();
         setLoading(true);
         setMessage('');
+        setErrors({});
 
-        // This payload matches the HostSignUpRequest DTO on your backend
-        const payload = {
-            firstName: formData.firstName,
-            lastName: formData.lastName,
-            email: formData.email,
-            password: formData.password,
-            phoneNumber: formData.phoneNumber,
-            companyName: formData.companyName,
-            bio: formData.bio,
-            agreedToTerms: formData.agreedToTerms,
-        };
+        const payload = { ...formData };
 
         axios.post('http://localhost:8080/api/host-onboarding/submit-application', payload)
             .then(response => {
@@ -79,8 +71,31 @@ const HostApplicationForm = () => {
                 setLoading(false);
             })
             .catch(error => {
-                const resMessage = (error.response?.data) || "An error occurred. Please try again.";
-                setMessage(resMessage);
+                // --- THIS IS THE FIX ---
+                if (error.response && error.response.status === 400) {
+                    const backendErrors = {};
+                    // Spring's default validation error response is an object, not an array.
+                    // We need to check for the 'errors' property on the response data.
+                    if (error.response.data && Array.isArray(error.response.data.errors)) {
+                        error.response.data.errors.forEach(err => {
+                            backendErrors[err.field] = err.defaultMessage;
+                        });
+                    } else if (typeof error.response.data === 'object') {
+                        // Handle cases where the error response might be a simple map
+                        for (const [key, value] of Object.entries(error.response.data)) {
+                            if (key !== 'status' && key !== 'error' && key !== 'path') {
+                                backendErrors[key] = value;
+                            }
+                        }
+                    }
+                    setErrors(backendErrors);
+                    setMessage("Please fix the errors below and try again.");
+                    setStep(1); // Go back to the first step to show the errors
+                } else {
+                    const resMessage = (error.response?.data?.message) || "An unexpected error occurred.";
+                    setMessage(resMessage);
+                }
+                // --- END OF FIX ---
                 setIsSuccess(false);
                 setLoading(false);
             });
@@ -100,7 +115,6 @@ const HostApplicationForm = () => {
     return (
         <div className="min-h-screen flex">
             <div className="w-1/3 bg-indigo-700 text-white p-12 flex flex-col justify-center">
-                {/* Motivational content can be dynamic based on the step */}
                 <h1 className="text-4xl font-bold mb-4">Become a Mybeez Host</h1>
                 <p className="text-lg text-indigo-200">Let's get you ready to host. It's simple—just follow our step-by-step guide.</p>
             </div>
@@ -112,13 +126,37 @@ const HostApplicationForm = () => {
                             <div>
                                 <h2 className="text-3xl font-bold text-gray-800 mb-6">Your Host Details</h2>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <div><label htmlFor="firstName">First Name</label><input type="text" name="firstName" value={formData.firstName} onChange={handleChange} required className="w-full border rounded-md p-2" /></div>
-                                    <div><label htmlFor="lastName">Last Name</label><input type="text" name="lastName" value={formData.lastName} onChange={handleChange} required className="w-full border rounded-md p-2" /></div>
+                                    <div>
+                                        <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">First Name</label>
+                                        <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2" />
+                                        {errors.firstName && <p className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
+                                    </div>
+                                    <div>
+                                        <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">Last Name</label>
+                                        <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2" />
+                                        {errors.lastName && <p className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
+                                    </div>
                                 </div>
-                                <div className="mt-4"><label htmlFor="email">Email</label><input type="email" name="email" value={formData.email} onChange={handleChange} required className="w-full border rounded-md p-2" /></div>
-                                <div className="mt-4"><label htmlFor="password">Password</label><input type="password" name="password" value={formData.password} onChange={handleChange} required className="w-full border rounded-md p-2" /></div>
-                                <div className="mt-4"><label htmlFor="phoneNumber">Phone Number</label><input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required className="w-full border rounded-md p-2" /></div>
-                                <div className="mt-4"><label htmlFor="bio">About Me / Bio</label><textarea name="bio" rows="4" value={formData.bio} onChange={handleChange} required className="w-full border rounded-md p-2"></textarea></div>
+                                <div className="mt-4">
+                                    <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+                                    <input type="email" name="email" value={formData.email} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2" />
+                                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                                </div>
+                                <div className="mt-4">
+                                    <label htmlFor="password" className="block text-sm font-medium text-gray-700">Password</label>
+                                    <input type="password" name="password" value={formData.password} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2" />
+                                    {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password}</p>}
+                                </div>
+                                <div className="mt-4">
+                                    <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">Phone Number</label>
+                                    <input type="tel" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2" />
+                                    {errors.phoneNumber && <p className="text-red-500 text-xs mt-1">{errors.phoneNumber}</p>}
+                                </div>
+                                <div className="mt-4">
+                                    <label htmlFor="bio" className="block text-sm font-medium text-gray-700">About Me / Bio</label>
+                                    <textarea name="bio" rows="4" value={formData.bio} onChange={handleChange} required className="mt-1 w-full border rounded-md p-2"></textarea>
+                                    {errors.bio && <p className="text-red-500 text-xs mt-1">{errors.bio}</p>}
+                                </div>
                                 <div className="flex justify-end mt-8"><button type="button" onClick={handleNext} className="bg-indigo-600 text-white font-bold py-2 px-6 rounded-md">Next</button></div>
                             </div>
                         )}
@@ -126,20 +164,23 @@ const HostApplicationForm = () => {
                             <div>
                                 <h2 className="text-3xl font-bold text-gray-800 mb-6">Identity Verification</h2>
                                 <div className="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6 rounded-r-lg"><p className="text-sm text-yellow-800">Please upload a clear photo of your government-issued ID. This is for internal verification only.</p></div>
-                                <div className="mb-8"><label htmlFor="idDocument">Upload ID Document</label><input type="file" name="idDocument" className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0"/></div>
+                                <div className="mb-8"><label htmlFor="idDocument" className="block text-sm font-medium text-gray-700">Upload ID Document</label><input type="file" name="idDocument" className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0"/></div>
                                 <div className="flex justify-between"><button type="button" onClick={handleBack} className="bg-gray-200 font-bold py-2 px-6 rounded-md">Back</button><button type="button" onClick={handleNext} className="bg-indigo-600 text-white font-bold py-2 px-6 rounded-md">Next</button></div>
                             </div>
                         )}
                         {step === 3 && (
                             <div>
                                 <h2 className="text-3xl font-bold text-gray-800 mb-6">Host Requirements</h2>
-                                <div className="space-y-4"><label className="flex items-start p-4 border rounded-lg"><input type="checkbox" name="agreedToTerms" checked={formData.agreedToTerms} onChange={handleChange} className="h-5 w-5 mt-1" /><div className="ml-3"><span className="font-medium">I will comply with all local laws and regulations.</span></div></label></div>
+                                <div className="space-y-4"><label className="flex items-start p-4 border rounded-lg"><input type="checkbox" name="agreedToTerms" checked={formData.agreedToTerms} onChange={handleChange} className="h-5 w-5 mt-1" /><div className="ml-3"><span className="font-medium">I will comply with all local laws and regulations.</span></div></label>
+                                    {errors.agreedToTerms && <p className="text-red-500 text-xs mt-1">{errors.agreedToTerms}</p>}
+                                </div>
                                 <div className="flex justify-between mt-8"><button type="button" onClick={handleBack} className="bg-gray-200 font-bold py-2 px-6 rounded-md">Back</button><button type="button" onClick={handleNext} className="bg-indigo-600 text-white font-bold py-2 px-6 rounded-md">Next</button></div>
                             </div>
                         )}
                         {step === 4 && (
                             <div>
                                 <h2 className="text-3xl font-bold text-gray-800 mb-6">Review Your Application</h2>
+                                {message && <div className="mb-4 p-3 text-center text-sm text-red-800 bg-red-100 rounded-md">{message}</div>}
                                 <div className="bg-white p-6 rounded-lg border space-y-4">
                                     <div><span className="font-semibold text-gray-500">Name:</span><p>{formData.firstName} {formData.lastName}</p></div>
                                     <hr/>

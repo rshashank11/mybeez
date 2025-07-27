@@ -9,6 +9,10 @@ import {
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+
+
+// --- Import Guest & Auth Components ---
+
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -19,21 +23,67 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
-import HostDashboard from "./pages/HostDashboard";
-import CreateExperiencePage from "./pages/CreateExperiencePage";
-import HostLayout from "./components/HostLayout";
-import CalendarPage from "./pages/CalendarPage";
-import InboxPage from "./pages/InboxPage";
+import BookingConfirmationPage from './components/BookingConfirmationPage';
+
+
+// --- Import Host Components ---
+import HostDashboard from './pages/HostDashboard';
+import CreateExperiencePage from './pages/CreateExperiencePage';
+import HostLayout from './components/HostLayout';
+import CalendarPage from './pages/CalendarPage';
+import InboxPage from './pages/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
+
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+
 import BecomeHostPage from './components/BecomeHostPage';
 import HostApplicationForm from './components/HostApplicationForm';
+
+import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
+import UserStatsChartPage from "./components/UserStatsChart";
+import AboutPage from './pages/AboutPage';
+
+
+ // A simple Profile Page for demonstration
+// const ProfilePage = () => {
+//     const navigate = useNavigate();
+//     const currentUser = AuthService.getCurrentUser();
+//
+//     useEffect(() => {
+//         if (!currentUser) {
+//             navigate("/login");
+//         }
+//     }, [currentUser, navigate]);
+//
+//     if (!currentUser) return null; // Render nothing while redirecting
+//
+//     return (
+//         <div className="p-8">
+//             <h1 className="text-2xl font-bold">Profile</h1>
+//             <p className="mt-4">
+//                 <strong>Token:</strong> {currentUser.accessToken.substring(0, 30)}...
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Email:</strong> {currentUser.email}
+//             </p>
+//             <p className="mt-2">
+//                 <strong>Role:</strong> {currentUser.role}
+//             </p>
+//         </div>
+//     );
+// }
+
 
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
+
+    const handleAuthChange = () => {
+        setCurrentUser(AuthService.getCurrentUser());
+    };
 
     const logOut = (e) => {
         e.preventDefault();
@@ -52,10 +102,14 @@ function App() {
                     <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
                     <Route path="/experience" element={<ExperienceList />} />
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
-                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/about" element={<AboutPage />} />
+
+
+                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
+                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
+                    <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -63,11 +117,19 @@ function App() {
                     <Route path="/cart" element={<PaymentCart />} />
                     <Route path="/verify-identity" element={<VerifyIdentityPage />} />
 
+
+
+
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
+                    <Route path="/admin/users" element={<UserManagement />} />
+                    <Route path="/admin/users-actions" element={<UserActions />} />
+                    <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
 
-                    {/* --- THIS IS THE FIX: "Become a Host" routes are now top-level --- */}
+
+
+                    {/* --- "Become a Host" routes are now top-level --- */}
                     <Route path="/become-a-host" element={<BecomeHostPage />} />
                     <Route path="/become-a-host/apply" element={<HostApplicationForm />} />
 
@@ -100,3 +162,4 @@ const AppWrapper = () => (
 );
 
 export default AppWrapper;
+
