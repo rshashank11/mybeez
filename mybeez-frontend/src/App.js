@@ -9,6 +9,8 @@ import {
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+
+// --- Import Guest & Auth Components ---
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -19,25 +21,35 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
-import HostDashboard from "./pages/HostDashboard";
-import CreateExperiencePage from "./pages/CreateExperiencePage";
-import HostLayout from "./components/HostLayout";
-import CalendarPage from "./pages/CalendarPage";
-import InboxPage from "./pages/InboxPage";
-import HostExperiencesPage from './pages/HostExperiencesPage';
-import AuthService from './services/auth.service';
-import Dashboard from "./components/Dashboard";
-import ProtectedRoute from "./components/ProtectedRoute";
+import BookingConfirmationPage from './components/BookingConfirmationPage';
 
+// --- Import Host Components ---
+import HostDashboard from './pages/HostDashboard';
+import CreateExperiencePage from './pages/CreateExperiencePage';
+import HostLayout from './components/HostLayout';
+import CalendarPage from './pages/CalendarPage';
+import InboxPage from './pages/InboxPage';
+import HostExperiencesPage from './pages/HostExperiencesPage';
+
+// --- Import Admin Components ---
+import Dashboard from "./components/Dashboard";
+import UserManagement from "./components/UserManagement";
+import UserActions from "./components/UserActions";
+import UserStatsChartPage from "./components/UserStatsChart";
+
+// --- Import Other Components ---
+import AboutPage from './pages/AboutPage';
+import ProtectedRoute from "./components/ProtectedRoute";
+import AuthService from './services/auth.service';
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
     console.log('Current user:', currentUser);
-    // console.log('User roles:', currentUser?.roles);
-    // const handleLoginSuccess = () => {
-    //     setCurrentUser(AuthService.getCurrentUser());
-    // };
+
+    const handleAuthChange = () => {
+        setCurrentUser(AuthService.getCurrentUser());
+    };
 
     const logOut = (e) => {
         e.preventDefault();
@@ -56,10 +68,13 @@ function App() {
                     <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
                     <Route path="/experience" element={<ExperienceList />} />
                     <Route path="/experience/:id" element={<ExperienceDetail />} />
-                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login />} />
-                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/about" element={<AboutPage />} />
+
+                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
+                    <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
+                    <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -69,6 +84,9 @@ function App() {
 
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
+                    <Route path="/admin/users" element={<UserManagement />} />
+                    <Route path="/admin/users-actions" element={<UserActions />} />
+                    <Route path="/admin/stats" element={<UserStatsChartPage/>} />
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>

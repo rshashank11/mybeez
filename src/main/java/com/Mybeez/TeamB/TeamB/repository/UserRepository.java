@@ -1,16 +1,23 @@
 package com.Mybeez.TeamB.TeamB.repository;
 
-import java.util.Optional;
-
+import com.Mybeez.TeamB.TeamB.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
-import com.Mybeez.TeamB.TeamB.model.User;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 @Repository
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
+
 
     Optional<User> findByEmail(String email);
     Boolean existsByEmail(String email);
+    long countByActive(boolean active);
+
+    long countByBanned(boolean banned);
+    long countByDeleted(boolean deleted);
+
+
+
 
 }
