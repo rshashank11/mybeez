@@ -39,6 +39,7 @@ import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
+import AboutPage from './pages/AboutPage';
 
 
  // A simple Profile Page for demonstration
@@ -96,6 +97,7 @@ function App() {
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp />} />
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route path="/about" element={<AboutPage />} />
 
 
                     {/* --- Temporarily Unprotected Routes --- */}
