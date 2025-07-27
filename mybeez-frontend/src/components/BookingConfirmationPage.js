@@ -8,8 +8,8 @@ import AuthService from '../services/auth.service';
 const StarIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className="w-4 h-4 text-yellow-500"><path d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" /></svg>);
 
 // --- Combined Login/Signup Form Component ---
-const AuthForm = ({ onLoginSuccess }) => {
-    const [activeTab, setActiveTab] = useState('login'); // 'login' or 'signup'
+const AuthForm = ({ onLoginSuccess, onAuthChange }) => {
+    const [activeTab, setActiveTab] = useState('login');
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
@@ -25,6 +25,7 @@ const AuthForm = ({ onLoginSuccess }) => {
         if (activeTab === 'login') {
             AuthService.login(email, password)
                 .then(() => {
+                    onAuthChange(); // Notify App.js of the change
                     onLoginSuccess();
                 })
                 .catch(err => {
@@ -34,15 +35,10 @@ const AuthForm = ({ onLoginSuccess }) => {
         } else { // Signup logic
             AuthService.signup(firstName, lastName, email, password)
                 .then(() => {
-                    // After successful registration, automatically log the user in
                     AuthService.login(email, password)
                         .then(() => {
+                            onAuthChange(); // Notify App.js of the change
                             onLoginSuccess();
-                        })
-                        .catch(err => {
-                            setError("Registration successful, but auto-login failed. Please log in manually.");
-                            setIsLoading(false);
-                            setActiveTab('login'); // Switch to login tab
                         });
                 })
                 .catch(err => {
@@ -68,7 +64,6 @@ const AuthForm = ({ onLoginSuccess }) => {
                     Sign up
                 </button>
             </div>
-
             <h2 className="text-xl font-bold mb-4">
                 {activeTab === 'login' ? 'Log in to continue' : 'Create an account to book'}
             </h2>
@@ -92,10 +87,11 @@ const AuthForm = ({ onLoginSuccess }) => {
 
 
 // --- Main Confirmation Page Component ---
-const BookingConfirmationPage = () => {
+const BookingConfirmationPage = ({ onAuthChange }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const [bookingDetails, setBookingDetails] = useState(null);
+    const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
 
     useEffect(() => {
         if (location.state?.bookingDetails) {
@@ -105,27 +101,28 @@ const BookingConfirmationPage = () => {
         }
     }, [location, navigate]);
 
-    const finalizeBooking = () => {
+    const finalizeBooking = (user) => {
         const { selectedSlot, guestCount, sessionType } = bookingDetails;
         const finalGuestCount = sessionType === 'PRIVATE' ? 1 : guestCount;
-
-        const bookingRequest = {
-            availabilityId: selectedSlot.availabilityId,
-            numberOfGuests: finalGuestCount
-        };
-
-        const currentUser = AuthService.getCurrentUser();
-        const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
+        const bookingRequest = { availabilityId: selectedSlot.availabilityId, numberOfGuests: finalGuestCount };
+        const headers = { 'Authorization': `Bearer ${user.accessToken}` };
 
         axios.post('/api/bookings', bookingRequest, { headers })
             .then(() => {
                 alert('Booking Confirmed!');
-                navigate('/my-bookings');
+                // For now navigate back to the experience page, later to cart page
+                navigate(`/experience/${bookingDetails.experience.id}`);
             })
             .catch(err => {
                 alert(`Booking failed: ${err.response?.data?.message || 'An error occurred.'}`);
                 navigate(`/experience/${bookingDetails.experience.id}`);
             });
+    };
+
+    // Function called after a successful login/signup from the AuthForm
+    const handleLoginSuccess = () => {
+        const user = AuthService.getCurrentUser();
+        setCurrentUser(user);
     };
 
     if (!bookingDetails) {
@@ -142,7 +139,20 @@ const BookingConfirmationPage = () => {
             <button onClick={() => navigate(-1)} className="mb-8 font-semibold">&larr; Back</button>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-16">
                 <main>
-                    <AuthForm onLoginSuccess={finalizeBooking} />
+                    {currentUser ? (
+                        <div className="border rounded-2xl p-6">
+                            <h2 className="text-2xl font-bold mb-4">Confirm and pay</h2>
+                            <p className="mb-6">Please review your booking details below and click confirm to proceed.</p>
+                            <button
+                                onClick={() => finalizeBooking(currentUser)}
+                                className="w-full py-3 bg-red-500 text-white font-bold rounded-lg hover:bg-red-600"
+                            >
+                                Confirm Booking
+                            </button>
+                        </div>
+                    ) : (
+                        <AuthForm onLoginSuccess={handleLoginSuccess} onAuthChange={onAuthChange} />
+                    )}
                 </main>
                 <aside className="sticky top-28">
                     <div className="border border-slate-200/80 rounded-2xl p-6 space-y-4">
