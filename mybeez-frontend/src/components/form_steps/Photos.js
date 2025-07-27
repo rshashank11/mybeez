@@ -8,13 +8,28 @@ const Photos = ({ mediaItems = [], onFileUpload, onFileRemove, onNext, onBack })
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    const newPreviews = mediaItems.map(file => {
-      return URL.createObjectURL(file);
+    const newPreviews = mediaItems.map(item => {
+      // Check if it's a File object (new upload) or URL string (existing image)
+      if (item instanceof File) {
+        return URL.createObjectURL(item);
+      } else if (typeof item === 'string') {
+        // It's already a URL string from backend
+        return item;
+      } else if (item.url) {
+        // It's an object with a url property
+        return item.url;
+      }
+      return ''; // fallback
     });
     setPreviews(newPreviews);
 
+    // Only revoke URLs that we created (File objects)
     return () => {
-      newPreviews.forEach(url => URL.revokeObjectURL(url));
+      newPreviews.forEach((url, index) => {
+        if (mediaItems[index] instanceof File) {
+          URL.revokeObjectURL(url);
+        }
+      });
     };
   }, [mediaItems]);
 

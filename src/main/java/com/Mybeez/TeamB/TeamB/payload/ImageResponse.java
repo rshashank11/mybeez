@@ -5,12 +5,12 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Getter @Setter
-public class ImageDTO {
+public class ImageResponse {
     private Long   id;
     private String url;
     private String publicId;
 
-    public ImageDTO(Image img) {
+    public ImageResponse(Image img) {
         this.id= img.getId();
         this.url = img.getUrl();
         this.publicId = img.getPublicId();

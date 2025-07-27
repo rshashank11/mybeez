@@ -87,7 +87,7 @@ const Header = ({ currentUser, onLogout }) => {
                 {isMenuOpen && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="md:hidden flex flex-col items-center space-y-2 p-6 bg-white border-t">
                         <NavLink to="/experience" className={mobileNavLinkClasses} onClick={closeAllMenus}>Explore</NavLink>
-                        <NavLink to="/become-a-host" className={mobileNavLinkClasses} onClick={closeAllMenus}>Host</NavLink>
+                        <NavLink to="/host" className={mobileNavLinkClasses} onClick={closeAllMenus}>Host</NavLink>
                         <NavLink to="/about" className={mobileNavLinkClasses} onClick={closeAllMenus}>About</NavLink>
                         <hr className="w-full my-2" />
                         {currentUser ? (

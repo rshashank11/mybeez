@@ -6,7 +6,7 @@ import lombok.NoArgsConstructor;
 
 @Data
 @NoArgsConstructor
-public class LocationDTO {
+public class LocationResponse {
 
     private String address;
     private String city;
@@ -14,7 +14,7 @@ public class LocationDTO {
 //    private Double latitude;
 //    private Double longitude;
 
-    public LocationDTO(Location location) {
+    public LocationResponse(Location location) {
         this.address = location.getAddress();
         this.city = location.getCity();
         this.postcode = location.getPostcode();

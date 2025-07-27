@@ -28,4 +28,6 @@ public interface ExperienceRepository extends JpaRepository<Experience, Long>, J
 
     List<ExperienceDTO> findByHostIdAndStatus(Long hostId, ExperienceStatus status);
 
+    @Query("SELECT e FROM Experience e LEFT JOIN FETCH e.availability WHERE e.id = :id")
+    Optional<Experience> findByIdWithAvailability(@Param("id") Long id);
 }

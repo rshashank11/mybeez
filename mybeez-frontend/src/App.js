@@ -27,11 +27,17 @@ import InboxPage from "./pages/InboxPage";
 import HostExperiencesPage from './pages/HostExperiencesPage';
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
+    console.log('Current user:', currentUser);
+    // console.log('User roles:', currentUser?.roles);
+    // const handleLoginSuccess = () => {
+    //     setCurrentUser(AuthService.getCurrentUser());
+    // };
 
     const logOut = (e) => {
         e.preventDefault();
@@ -65,15 +71,18 @@ function App() {
                     <Route path="/admin-dashboard" element={<Dashboard />} />
 
                     {/* --- Host Routes --- */}
-                    <Route path="/host" element={<HostLayout />}>
-                        <Route index element={<Navigate to="dashboard" replace />} />
-                        <Route path="dashboard" element={<HostDashboard />} />
-                        <Route path="create-experience" element={<CreateExperiencePage />} />
-                        <Route path="calendar" element={<CalendarPage />} />
-                        <Route path="inbox" element={<InboxPage />} />
-                        <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
-                        <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
-                        <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
+                    <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
+                        <Route element={<HostLayout />}>
+                            <Route index element={<Navigate to="dashboard" replace />} />
+                            <Route path="dashboard" element={<HostDashboard />} />
+                            <Route path="create-experience" element={<CreateExperiencePage />} />
+                            <Route path="edit-experience/:id" element={<CreateExperiencePage />} />
+                            <Route path="calendar" element={<CalendarPage />} />
+                            <Route path="inbox" element={<InboxPage />} />
+                            <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
+                            <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
+                            <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
+                        </Route>
                     </Route>
 
                     {/* Catch-all route to redirect unknown paths */}

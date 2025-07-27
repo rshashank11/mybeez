@@ -131,7 +131,14 @@ const PricingAndAvailability = ({
                         <label htmlFor="groupPricePerPerson" className="text-lg font-semibold text-gray-700">Group Price/Person (£)</label>
                         <div className="relative mt-2">
                             <CurrencyGbp size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input type="number" id="groupPricePerPerson" name="groupPricePerPerson" value={formData.groupPricePerPerson} onChange={(e) => handleChange('pricing', e)} className="w-full p-3 pl-10 border rounded-lg" />
+                            <input
+                                type="number"
+                                id="groupPricePerPerson"
+                                name="groupPricePerPerson"
+                                value={formData.groupPricePerPerson}
+                                onChange={(e) => handleChange(e)}
+                                className="w-full p-3 pl-10 border rounded-lg"
+                            />
                         </div>
                     </div>
 
@@ -143,7 +150,14 @@ const PricingAndAvailability = ({
                     <label htmlFor="privatePrice" className="text-lg font-semibold text-gray-700">Private Session Price (£)</label>
                     <div className="relative mt-2">
                         <CurrencyGbp size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                        <input type="number" id="privatePrice" name="privatePrice" value={formData.privatePrice} onChange={(e) => handleChange('pricing', e)} className="w-full p-3 pl-10 border rounded-lg" />
+                        <input
+                            type="number"
+                            id="privatePrice"
+                            name="privatePrice"
+                            value={formData.privatePrice}
+                            onChange={(e) => handleChange(e)}
+                            className="w-full p-3 pl-10 border rounded-lg"
+                        />
                     </div>
                 </div>
             )}
