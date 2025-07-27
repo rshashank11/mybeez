@@ -63,6 +63,7 @@ public class SecurityConfig {
                                 "/api/experiences/**",
                                 "/api/reviews/**",
                                 "/api/search/**",
+                                "/api/availability/**",
                                 "/api/test/**",
                                 "/images/**",
                                 "/api/check/**",

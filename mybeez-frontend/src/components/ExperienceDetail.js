@@ -4,6 +4,7 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import WishlistService from '../services/wishlist.service';
 import AuthService from '../services/auth.service';
+import BookingModal from './BookingModal';
 
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
@@ -58,16 +59,19 @@ const ImageGallery = ({ images = [] }) => {
     );
 };
 
-const BookingCard = ({ price, rating, host, reviewsCount, sessionType }) => (
+const BookingCard = ({ groupPrice, privatePrice, rating, host, onCheckAvailabilityClick }) => (
     <aside className="sticky top-28">
-        <motion.div initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
-                    className="border border-slate-200/80 rounded-2xl shadow-2xl bg-white p-6">
-            <div className="flex justify-between items-center mb-5">
+        <motion.div
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
+            className="border border-slate-200/80 rounded-2xl shadow-2xl bg-white p-6 flex flex-col"
+        >
+            {/* Main Price Display (Per Person) */}
+            <div className="flex justify-between items-center mb-4">
                 <div>
-                    <span className="text-3xl font-black text-slate-900">£{price}</span>
-                    <span className="text-slate-600 ml-1 font-medium">
-                        / {sessionType === 'Individual' ? 'session' : 'person'}
-                    </span>
+                    <span className="text-3xl font-black text-slate-900">£{groupPrice?.toFixed(2)}</span>
+                    <span className="text-slate-600 ml-1 font-medium">/ person</span>
                 </div>
                 <div className="flex items-center font-bold text-indigo-800">
                     <StarIcon className="w-5 h-5 mr-1.5 text-yellow-500" />
@@ -75,11 +79,30 @@ const BookingCard = ({ price, rating, host, reviewsCount, sessionType }) => (
                     {rating != null ? rating.toFixed(1) : '-'}
                 </div>
             </div>
-            {host && <div className="border-t pt-5 mt-5">
-                <h3 className="font-semibold text-lg text-slate-800">Hosted by <span className="text-indigo-700">{host.firstName} {host.lastName}</span></h3>
-            </div>}
-            <motion.button whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.95 }}
-                           className="mt-6 w-full py-4 text-white font-bold text-lg rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg">
+
+            {/* Private Session Price Info */}
+            {privatePrice && (
+                <div className="text-center text-sm text-slate-600 py-3 border-t border-b border-slate-200/80 my-2">
+                    Or book a private session for <span className="font-bold text-slate-800">£{privatePrice.toFixed(2)}</span>
+                </div>
+            )}
+
+            {/* Host Information */}
+            {host && (
+                <div className="mt-4 mb-5">
+                    <h3 className="font-semibold text-lg text-slate-800">
+                        Hosted by <span className="text-indigo-700">{host.firstName} {host.lastName}</span>
+                    </h3>
+                </div>
+            )}
+
+            {/* Action Button */}
+            <motion.button
+                onClick={onCheckAvailabilityClick}
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                className="mt-auto w-full py-4 text-white font-bold text-lg rounded-xl bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-4 focus:ring-blue-300 shadow-lg"
+            >
                 Check Availability
             </motion.button>
         </motion.div>
@@ -151,6 +174,8 @@ const ExperienceDetail = () => {
     // Get the current user once and store it in state.
     const [currentUser] = useState(AuthService.getCurrentUser());
 
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     // Fetch main experience data
     useEffect(() => {
         axios.get(`/api/experiences/${id}`)
@@ -205,12 +230,12 @@ const ExperienceDetail = () => {
         }
     };
 
-
     if (error) return <div className="text-center py-20 text-red-600 font-semibold">{error}</div>;
 
     const displayedReviews = experience ? (showAllReviews ? experience.reviews : experience.reviews.slice(0, 6)) : [];
 
     return (
+        <>
         <AnimatePresence>
             {!experience ? (
                 <motion.div key="loader" exit={{ opacity: 0 }} className="text-center py-40 font-semibold text-slate-400">Loading...</motion.div>
@@ -271,7 +296,8 @@ const ExperienceDetail = () => {
                                     </h2>
                                     <div className="h-96 rounded-2xl overflow-hidden shadow-lg">
                                         <iframe
-                                            src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
+                                            //src={`https://www.google.com/maps?q=...1?q=${encodeURIComponent(experience.location)}&output=embed`}
+                                            src={`https://maps.google.com/maps?q=${encodeURIComponent(experience.location)}&output=embed`}
                                             width="100%" height="100%" frameBorder="0" allowFullScreen=""
                                             loading="lazy" className="w-full h-full">
                                         </iframe>
@@ -281,11 +307,11 @@ const ExperienceDetail = () => {
                             </div>
                             <aside className="lg:col-span-1 mt-12 lg:mt-0">
                                 <BookingCard
-                                    price={experience.sessionType === 'Individual' ? experience.privatePrice : experience.groupPricePerPerson}
-                                    rating={experience.rating}
+                                    groupPrice={experience.groupPricePerPerson}
+                                    privatePrice={experience.privatePrice}
                                     host={experience.host}
-                                    sessionType={experience.sessionType}
-                                    reviewsCount={experience.reviews.length}
+                                    rating={experience.rating}
+                                    onCheckAvailabilityClick={() => setIsModalOpen(true)}
                                 />
                             </aside>
                         </div>
@@ -323,6 +349,16 @@ const ExperienceDetail = () => {
                 </motion.main>
             )}
         </AnimatePresence>
+
+        {/* --- Render the Modal --- */}
+        {experience && (
+            <BookingModal
+                isOpen={isModalOpen}
+                onClose={() => setIsModalOpen(false)}
+                experience={experience}
+            />
+        )}
+        </>
     );
 };
 

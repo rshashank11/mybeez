@@ -24,19 +24,21 @@ import ForgotPassword from './components/ForgotPassword';
 import ResetPassword from './components/ResetPassword';
 import UserProfilePage from './components/UserProfilePage';
 import VerifyIdentityPage from './components/VerifyIdentityPage';
-import HostDashboard from "./pages/HostDashboard";
-import CreateExperiencePage from "./pages/CreateExperiencePage";
-import HostLayout from "./components/HostLayout";
-import CalendarPage from "./pages/CalendarPage";
-import InboxPage from "./pages/InboxPage";
+
+
+// --- Import Host Components ---
+import HostDashboard from './pages/HostDashboard';
+import CreateExperiencePage from './pages/CreateExperiencePage';
+import HostLayout from './components/HostLayout';
+import CalendarPage from './pages/CalendarPage';
+import InboxPage from './pages/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
+
 import AuthService from './services/auth.service';
 import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
-
-
 
 
  // A simple Profile Page for demonstration
@@ -96,36 +98,20 @@ function App() {
                     <Route path="/reset-password" element={<ResetPassword />} />
 
 
-                        {/* --- Temporarily Unprotected Routes --- */}
-                        <Route path="/profile" element={<UserProfilePage />} />
-                        <Route path="/wishlist" element={<WishlistPage />} />
-                        <Route path="/cart" element={<PaymentCart />} />
-                        <Route path="/verify-identity" element={<VerifyIdentityPage />} />
-
-
-
-                        {/* --- Temporarily Unprotected Admin Routes --- */}
-                        <Route path="/admin-dashboard" element={<Dashboard />} />
-                        <Route path="/admin/users" element={<UserManagement />} />
-                        <Route path="/admin/users-actions" element={<UserActions />} />
-                        <Route path="/admin/stats" element={<UserStatsChartPage/>} />
-
-                        {/* --- Temporarily Unprotected Host Routes --- */}
-
-                        {/* --- Host Routes --- */}
-                        <Route path="/host" element={<HostLayout />}>
-                            <Route index element={<Navigate to="dashboard" replace />} />
-                            <Route path="dashboard" element={<HostDashboard />} />
-                            <Route path="create-experience" element={<CreateExperiencePage />} />
-                            <Route path="calendar" element={<CalendarPage />} />
-                            <Route path="inbox" element={<InboxPage />} />
-                        </Route>
-
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
                     <Route path="/wishlist" element={<WishlistPage />} />
                     <Route path="/cart" element={<PaymentCart />} />
                     <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+
+
+
+                    {/* --- Temporarily Unprotected Admin Routes --- */}
+                    <Route path="/admin-dashboard" element={<Dashboard />} />
+                    <Route path="/admin/users" element={<UserManagement />} />
+                    <Route path="/admin/users-actions" element={<UserActions />} />
+                    <Route path="/admin/stats" element={<UserStatsChartPage/>} />
+
 
                     {/* --- Temporarily Unprotected Admin Routes --- */}
                     <Route path="/admin-dashboard" element={<Dashboard />} />
