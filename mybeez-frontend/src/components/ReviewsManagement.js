@@ -28,7 +28,8 @@ export default function ReviewsManagement() {
     const fetchReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/reviews/?page=${pageNumber}&size=${size}`);
+            const response = await fetch(`http://localhost:8080/api/admin/reviews?page=${pageNumber}&size=${size}`);
+
             if (!response.ok) throw new Error('Failed to fetch reviews');
             const data = await response.json();
 
@@ -73,11 +74,14 @@ export default function ReviewsManagement() {
                                 <thead>
                                 <tr className="bg-gray-100 text-left text-gray-700">
                                     <th className="py-2 px-4 border-b">Review ID</th>
-                                    <th className="py-2 px-4 border-b">User</th>
-                                    <th className="py-2 px-4 border-b">Experience</th>
+                                    <th className="py-2 px-4 border-b">Reviewer</th>
+                                    <th className="py-2 px-4 border-b">Experience ID</th>
                                     <th className="py-2 px-4 border-b">Rating</th>
                                     <th className="py-2 px-4 border-b">Comment</th>
-                                    <th className="py-2 px-4 border-b"><Calendar size={16} className="inline mr-1" />Date</th>
+                                    <th className="py-2 px-4 border-b">
+                                        <Calendar size={16} className="inline mr-1" />
+                                        Date
+                                    </th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -89,11 +93,11 @@ export default function ReviewsManagement() {
                                     reviews.map((review) => (
                                         <tr key={review.id} className="hover:bg-gray-100">
                                             <td className="py-2 px-4 border-b">{review.id}</td>
-                                            <td className="py-2 px-4 border-b">{review.userName}</td>
-                                            <td className="py-2 px-4 border-b">{review.experienceTitle}</td>
+                                            <td className="py-2 px-4 border-b">{review.reviewerName}</td>
+                                            <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
-                                            <td className="py-2 px-4 border-b break-words">{review.comment}</td>
-                                            <td className="py-2 px-4 border-b">{review.createdAt}</td>
+                                            <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
+                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
                                         </tr>
                                     ))
                                 )}

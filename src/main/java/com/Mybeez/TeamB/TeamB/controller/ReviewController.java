@@ -22,14 +22,4 @@ public class ReviewController {
         Review saved = reviewRepo.save(review);
         return ResponseEntity.ok(saved);
     }
-
-    @GetMapping
-    public ResponseEntity<Page<Review>> getAllReviews(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        Pageable pageable = PageRequest.of(page, size);
-        Page<Review> reviewsPage = reviewRepo.findAll(pageable);
-        return ResponseEntity.ok(reviewsPage);
-    }
 }
