@@ -10,17 +10,20 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(
-  (config) => {
-    const user = AuthService.getCurrentUser();
-    console.log(user)
-    if (user && user.accessToken) {
-      config.headers['Authorization'] = `Bearer ${user.accessToken}`;
+    (config) => {
+        const user = AuthService.getCurrentUser();
+        console.log('Current user in interceptor:', user); // Debug line
+        if (user && user.accessToken) {
+            config.headers['Authorization'] = `Bearer ${user.accessToken}`;
+            console.log('Added auth header:', config.headers['Authorization']); // Debug line
+        } else {
+            console.log('No user or accessToken found'); // Debug line
+        }
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
     }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
 );
 
 export default api;

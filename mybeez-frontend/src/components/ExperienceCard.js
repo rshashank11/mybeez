@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export default function ExperienceCard({ experience }) {
+    console.log(experience)
     const linkTo = experience.id ? `/experience/${experience.id}` : '#';
 
     // Convert the Set<SessionType>
@@ -37,7 +38,7 @@ export default function ExperienceCard({ experience }) {
                         <span className="font-bold text-yellow-500">
                             {typeof experience.rating === 'number' ? experience.rating.toFixed(1) : '0.0'} ★
                         </span>
-                        <span className="ml-1 text-gray-500">({experience.reviewsCount ?? 0} reviews)</span>
+                        <span className="ml-1 text-gray-500">({experience.reviews.length ?? 0} reviews)</span>
                     </div>
                     <div className="text-sm mt-2 space-y-1">
                         {hasGroup && hasPrivate ? (

@@ -96,7 +96,6 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.HOST);
 
-        // ✅ Set required boolean fields and timestamps
         user.setActive(true);
         user.setBanned(false);
         user.setDeleted(false);
@@ -104,7 +103,6 @@ public class AuthController {
         user.setUpdatedAt(LocalDateTime.now());
         user.setRegistrationDate(LocalDateTime.now());
 
-        // ✅ Link empty profile to avoid null constraint (if applicable)
         UserProfile userProfile = new UserProfile();
         user.setUserProfile(userProfile);
         userProfile.setUser(user);

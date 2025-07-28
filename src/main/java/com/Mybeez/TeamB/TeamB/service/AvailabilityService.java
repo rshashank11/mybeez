@@ -56,10 +56,10 @@ public class AvailabilityService {
             return new GroupAvailabilityResponse(price, List.of());
         }
 
-        List<Integer> availabilityIds = slots.stream().map(Availability::getId).toList();
-        Map<Integer, Long> bookedGuestsMap = bookingRepository.findTotalBookedGuestsForAvailabilityIds(availabilityIds)
+        List<Long> availabilityIds = slots.stream().map(Availability::getId).toList();
+        Map<Long, Long> bookedGuestsMap = bookingRepository.findTotalBookedGuestsForAvailabilityIds(availabilityIds)
                 .stream()
-                .collect(Collectors.toMap(obj -> (Integer) obj[0], obj -> (Long) obj[1]));
+                .collect(Collectors.toMap(obj -> (Long) obj[0], obj -> (Long) obj[1]));
 
 
         List<SlotDTO> slotDTOs = slots.stream()

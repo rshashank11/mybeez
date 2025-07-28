@@ -74,7 +74,7 @@ const Basics = ({ formData, handleChange, handleCategorySelect, onNext }) => {
           placeholder="e.g. Authentic Neapolitan Pizza Making"
           className="w-full mt-2 p-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           value={formData.title}
-          onChange={(e) => handleChange('basics', e)}
+          onChange={(e) => handleChange(e)}
         />
       </div>
 

@@ -75,8 +75,8 @@ public class Experience {
     @JsonManagedReference("experience-availability")
     private List<Availability> availability;
 
-    @Column(name = "image_url")
-    private String imageUrl;
+//    @Column(name = "image_url")
+//    private String imageUrl;
 
     @OneToMany(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference("experience-images")
