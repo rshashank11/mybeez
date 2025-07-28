@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar,
-    Eye, Calendar
+    Calendar
 } from '@phosphor-icons/react';
 
 export default function ReviewsManagement() {
@@ -28,14 +28,16 @@ export default function ReviewsManagement() {
     const fetchReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/reviews?page=${pageNumber}&size=${size}`);
+            const response = await fetch(`http://localhost:8080/api/reviews/?page=${pageNumber}&size=${size}`);
             if (!response.ok) throw new Error('Failed to fetch reviews');
             const data = await response.json();
-            setReviews(data.content);
-            setTotalPages(data.totalPages);
+
+            setReviews(Array.isArray(data.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
         } catch (error) {
             console.error(error);
             setReviews([]);
+            setTotalPages(1);
         }
         setLoading(false);
     };
@@ -79,7 +81,7 @@ export default function ReviewsManagement() {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {reviews.length === 0 ? (
+                                {(!reviews || reviews.length === 0) ? (
                                     <tr>
                                         <td colSpan="6" className="text-center py-4">No reviews found.</td>
                                     </tr>
