@@ -6,7 +6,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import com.Mybeez.TeamB.TeamB.payload.ExperienceEditResponse;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -101,6 +103,128 @@ public class ExperienceService {
         });
 
         return experienceRepository.save(experience);
+    }
+
+    @Transactional
+    public ExperienceEditResponse updateExperienceForHost(Long experienceId, ExperienceRequest request, Long hostId) {
+        System.out.println("=== SERVICE UPDATE DEBUG ===");
+        System.out.println("Updating experience ID: " + experienceId);
+        System.out.println("Request title: " + request.getTitle());
+        System.out.println("Request session types: " + request.getSessionTypes());
+        System.out.println("Request group price: " + request.getGroupPricePerPerson());
+        System.out.println("Request available slots: " + request.getAvailableSlots());
+        System.out.println("Request images: " + request.getImages());
+
+        // Get the experience and check ownership
+        Experience experience = experienceRepository.findById(experienceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Experience not found"));
+
+        if (!experience.getHost().getId().equals(hostId)) {
+            throw new AccessDeniedException("You are not the owner of this experience.");
+        }
+
+        // Update ALL the experience fields
+        experience.setTitle(request.getTitle());
+        experience.setDescription(request.getDescription());
+        experience.setDurationInMinutes(request.getDurationInMinutes());
+
+        // Update session types
+        experience.setSessionTypes(request.getSessionTypes());
+
+        // Update pricing
+        experience.setGroupPricePerPerson(request.getGroupPricePerPerson());
+        experience.setPrivatePrice(request.getPrivatePrice());
+
+        // Update tags
+        experience.setTags(request.getTags());
+
+        // Update category
+        if (request.getCategoryId() != null) {
+            ExperienceCategory category = experienceCategoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+            experience.setCategory(category);
+        }
+
+        // Update location
+        if (request.getLocationRequest() != null) {
+            Location location = experience.getLocation();
+            if (location == null) {
+                location = new Location();
+            }
+            location.setAddress(request.getLocationRequest().getAddress());
+            location.setCity(request.getLocationRequest().getCity());
+            location.setPostcode(request.getLocationRequest().getPostcode());
+
+            // Save location (both new and existing)
+            location = locationRepository.save(location);
+            experience.setLocation(location);
+        }
+
+        // Update availability slots
+        if (request.getAvailableSlots() != null) {
+            // Clear existing availability
+            experience.getAvailability().clear();
+
+            // Add new availability slots
+            for (var slotRequest : request.getAvailableSlots()) {
+                Availability availability = new Availability();
+
+                // Parse strings to proper types (like in your create method)
+                availability.setDate(LocalDate.parse(slotRequest.getDate()));
+                availability.setStartTime(LocalTime.parse(slotRequest.getStartTime(), DateTimeFormatter.ofPattern("HH:mm")));
+                availability.setEndTime(LocalTime.parse(slotRequest.getEndTime(), DateTimeFormatter.ofPattern("HH:mm")));
+                availability.setCapacity(slotRequest.getCapacity());
+                availability.setExperience(experience);
+
+                experience.getAvailability().add(availability);
+            }
+        }
+
+        // Update images
+        if (request.getImages() != null) {
+            // Clear existing images
+            experience.getImages().clear();
+
+            // Add new images
+            request.getImages().forEach(imageDto -> {
+                Image image = Image.builder()
+                        .url(imageDto.getUrl())
+                        .publicId(imageDto.getPublicId())
+                        .build();
+                experience.addImage(image);
+            });
+        }
+
+        System.out.println("Saving updated experience...");
+
+        // Save and return
+        Experience savedExperience = experienceRepository.save(experience);
+
+        System.out.println("Experience saved successfully!");
+
+        // Force load collections
+        savedExperience.getAvailability().size();
+        savedExperience.getImages().size();
+
+        return new ExperienceEditResponse(savedExperience);
+    }
+
+    public ExperienceEditResponse getExperienceByIdForHost(Long experienceId, Long hostId) {
+        // Step 1: Get the basic experience
+        Experience experience = experienceRepository.findById(experienceId)
+                .orElseThrow(() -> new ResourceNotFoundException("Experience not found"));
+
+        // Step 2: Security check
+        if (!experience.getHost().getId().equals(hostId)) {
+            throw new AccessDeniedException("You are not the owner of this experience.");
+        }
+
+        // Step 3: Now safely open both entities, one at a time
+        experience.getAvailability().size();
+        experience.getImages().size();
+
+        // Step 4: Now it's safe to create the response
+        return new ExperienceEditResponse(experience);
     }
 
     // --- Read (Query) Methods ---

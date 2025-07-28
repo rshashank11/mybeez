@@ -1,5 +1,6 @@
 package com.Mybeez.TeamB.TeamB.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,5 +24,6 @@ public class Image {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "experience_id", nullable = false)
+    @JsonBackReference("experience-images")
     private Experience experience;
 }

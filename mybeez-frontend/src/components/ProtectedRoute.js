@@ -5,17 +5,21 @@ import AuthService from '../services/auth.service';
 const ProtectedRoute = ({ requiredRole }) => {
     const currentUser = AuthService.getCurrentUser();
 
+    console.log('ProtectedRoute - Current User:', currentUser);
+    console.log('ProtectedRoute - Required Role:', requiredRole);
+    console.log('ProtectedRoute - User Role:', currentUser?.role);
+
     if (!currentUser) {
-        // If not logged in, redirect to the login page
+        console.log('ProtectedRoute - No user, redirecting to login');
         return <Navigate to="/login" replace />;
     }
 
     if (requiredRole && currentUser.role !== requiredRole) {
-        // If logged in but doesn't have the required role, redirect to the homepage
+        console.log('ProtectedRoute - Role mismatch, redirecting to home');
         return <Navigate to="/" replace />;
     }
 
-    // If authenticated and authorized, render the child component
+    console.log('ProtectedRoute - Access granted, rendering Outlet');
     return <Outlet />;
 };
 

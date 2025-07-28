@@ -16,8 +16,9 @@ const ApprovedExperiences = ({ experiences }) => (
             {experiences.map(exp => (
                 <tr key={exp.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-medium text-gray-900 font-medium">{exp.title}</div>
-                        <div className="text-sm text-gray-500">{exp.location}</div>
+                        <div className="text-sm font-medium text-gray-900">{exp.title}</div>
+                        {/* FIX: Display the city from the nested location object */}
+                        <div className="text-sm text-gray-500">{exp.location?.city}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {exp.upcomingBookings || 0} {/* Placeholder data */}
@@ -27,7 +28,7 @@ const ApprovedExperiences = ({ experiences }) => (
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <div className="flex flex-col items-end space-y-2">
-                            <Link to={`/host/experience/${exp.id}/edit`} className="text-indigo-600 hover:text-indigo-900">Edit Listing</Link>
+                            <Link to={`/host/edit-experience/${exp.id}`} className="text-indigo-600 hover:text-indigo-900">Edit Listing</Link>
                             <Link to={`/host/experience/${exp.id}/calendar`} className="text-indigo-600 hover:text-indigo-900">Manage Calendar</Link>
                         </div>
                     </td>

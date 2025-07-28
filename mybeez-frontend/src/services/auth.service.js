@@ -8,6 +8,8 @@ const login = (email, password) => {
     return axios
         .post(API_URL + "login", { email, password })
         .then((response) => {
+            console.log("hello")
+            console.log(response.data.accessToken)
             if (response.data.accessToken) {
                 localStorage.setItem("user", JSON.stringify(response.data));
             }

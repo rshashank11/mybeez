@@ -29,7 +29,7 @@ const Itinerary = ({ formData, handleChange, onNext, onBack }) => {
           placeholder="Describe the activities from start to finish..."
           className="w-full mt-2 p-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           value={formData.description}
-          onChange={(e) => handleChange('itinerary', e)}
+          onChange={(e) => handleChange( e)}
         />
       </div>
 
@@ -43,7 +43,7 @@ const Itinerary = ({ formData, handleChange, onNext, onBack }) => {
             placeholder="e.g., Central Park, NYC"
             className="w-full mt-2 p-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={formData.location}
-            onChange={(e) => handleChange('itinerary', e)}
+            onChange={(e) => handleChange( e)}
           />
         </div>
         <div>
@@ -56,7 +56,7 @@ const Itinerary = ({ formData, handleChange, onNext, onBack }) => {
             min="0"
             className="w-full mt-2 p-3 border border-gray-300 rounded-lg text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             value={formData.duration}
-            onChange={(e) => handleChange('itinerary', e)}
+            onChange={(e) => handleChange( e)}
           />
         </div>
       </div>

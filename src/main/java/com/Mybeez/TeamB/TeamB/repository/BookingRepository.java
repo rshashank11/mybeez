@@ -21,5 +21,5 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             "FROM Booking b " +
             "WHERE b.availability.id IN :availabilityIds AND b.status = 'CONFIRMED' " +
             "GROUP BY b.availability.id")
-    List<Object[]> findTotalBookedGuestsForAvailabilityIds(List<Integer> availabilityIds);
+    List<Object[]> findTotalBookedGuestsForAvailabilityIds(List<Long> availabilityIds);
 }

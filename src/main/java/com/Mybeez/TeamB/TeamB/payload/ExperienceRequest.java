@@ -47,7 +47,7 @@ public class ExperienceRequest {
     
     @Valid 
     @NotEmpty(message = "At least one available slot is required")
-    private List<AvailabilityDTO> availableSlots;
+    private List<AvailabilityRequest> availableSlots;
 
     private Set<String> tags;
 }

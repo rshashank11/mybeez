@@ -9,9 +9,9 @@ public class LocationRequest {
     @NotBlank(message = "Address cannot be blank")
     private String address;
 
-    @NotBlank(message = "City cannot be blank")
+//    @NotBlank(message = "City cannot be blank")
     private String city;
 
-    @NotBlank(message = "Postcode cannot be blank")
+//    @NotBlank(message = "Postcode cannot be blank")
     private String postcode;
 }

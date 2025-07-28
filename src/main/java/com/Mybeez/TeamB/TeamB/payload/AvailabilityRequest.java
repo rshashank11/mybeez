@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
-public class AvailabilityDTO {
+public class AvailabilityRequest {
     @NotBlank(message = "Date is required for each slot")
     private String date;
 

@@ -4,6 +4,7 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.model.ExperienceCategory;
 import com.Mybeez.TeamB.TeamB.model.ExperienceStatus;
 import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.payload.ExperienceEditResponse;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceRequest;
 
 import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
@@ -106,7 +107,7 @@ public class ExperienceController {
     @PreAuthorize("hasRole('HOST')")
     public ResponseEntity<List<ExperienceDTO>> getMyHostExperiences(
             @AuthenticationPrincipal User user,
-            @RequestParam(required = false) ExperienceStatus status) {
+            @RequestParam(name = "status", required = false) ExperienceStatus status) {
         List<ExperienceDTO> experiences;
         if (status != null) {
             // If status is provided, filter by it
@@ -116,5 +117,47 @@ public class ExperienceController {
             experiences = experienceService.getExperiencesByHost(user.getId());
         }
         return ResponseEntity.ok(experiences);
+    }
+
+    @GetMapping("/host/{id}")
+    public ResponseEntity<ExperienceEditResponse> getExperienceForHost(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user
+    ) {
+        System.out.println("=== DEBUG INFO ===");
+        System.out.println("Requested experience ID: " + id);
+        System.out.println("Current user ID from token: " + user.getId());
+        System.out.println("Current user email: " + user.getEmail());
+
+        try {
+            ExperienceEditResponse dto = experienceService.getExperienceByIdForHost(id, user.getId());
+            System.out.println("Success: Experience found and user authorized");
+            return ResponseEntity.ok(dto);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @PutMapping("/host/{id}")
+    @PreAuthorize("hasRole('HOST')")
+    public ResponseEntity<ExperienceEditResponse> updateExperienceForHost(
+            @PathVariable Long id,
+            @Valid @RequestBody ExperienceRequest request,
+            @AuthenticationPrincipal User user
+    ) {
+        System.out.println("=== UPDATE DEBUG INFO ===");
+        System.out.println("Updating experience ID: " + id);
+        System.out.println("Current user ID from token: " + user.getId());
+        System.out.println("Current user email: " + user.getEmail());
+
+        try {
+            ExperienceEditResponse updatedExperience = experienceService.updateExperienceForHost(id, request, user.getId());
+            System.out.println("Success: Experience updated");
+            return ResponseEntity.ok(updatedExperience);
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            throw e;
+        }
     }
 }
