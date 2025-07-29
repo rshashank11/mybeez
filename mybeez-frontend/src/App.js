@@ -36,11 +36,14 @@ import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
+import ReviewsManagement from "./components/ReviewsManagement";
+
 
 // --- Import Other Components ---
 import AboutPage from './pages/AboutPage';
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthService from './services/auth.service';
+
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
@@ -87,6 +90,7 @@ function App() {
                     <Route path="/admin/users" element={<UserManagement />} />
                     <Route path="/admin/users-actions" element={<UserActions />} />
                     <Route path="/admin/stats" element={<UserStatsChartPage/>} />
+                    <Route path="/admin/reviews" element={<ReviewsManagement/>} />
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
