@@ -7,15 +7,9 @@ import com.Mybeez.TeamB.TeamB.payload.HostSignUpRequest;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.validation.FieldError; // <-- 1. IMPORT
-import org.springframework.web.bind.MethodArgumentNotValidException; // <-- 2. IMPORT
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap; // <-- 3. IMPORT
-import java.util.Map; // <-- 4. IMPORT
 
 @RestController
 @RequestMapping("/api/host-onboarding")
@@ -35,7 +29,12 @@ public class HostOnboardingController {
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
-        user.setRole(UserRole.USER);
+
+        // --- THIS IS THE FIX ---
+        // Set the role to HOST immediately. The 'active' field (which defaults to false)
+        // will prevent them from logging in until an admin approves them.
+        user.setRole(UserRole.HOST);
+        // --- END OF FIX ---
 
         HostProfile hostProfile = new HostProfile();
         hostProfile.setPhoneNumber(request.getPhoneNumber());
@@ -49,20 +48,5 @@ public class HostOnboardingController {
         userRepository.save(user);
 
         return ResponseEntity.ok("Host application submitted successfully!");
-    }
-
-
-    // This method will automatically catch validation errors from this controller
-    // and format them into a clean JSON response.
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public Map<String, String> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        Map<String, String> errors = new HashMap<>();
-        ex.getBindingResult().getAllErrors().forEach((error) -> {
-            String fieldName = ((FieldError) error).getField();
-            String errorMessage = error.getDefaultMessage();
-            errors.put(fieldName, errorMessage);
-        });
-        return errors;
     }
 }
