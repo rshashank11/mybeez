@@ -1,6 +1,4 @@
 package com.Mybeez.TeamB.TeamB.controller;
-
-
 import com.Mybeez.TeamB.TeamB.model.PasswordResetToken;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.model.UserProfile;
@@ -30,8 +28,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.time.LocalDateTime;
-
 
 @RestController
 @RequestMapping("/api/auth")
@@ -70,7 +66,6 @@ public class AuthController {
                     .body(Map.of("message", "Your account is inactive."));
         }
 
-        // Proceed with authentication
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
 
@@ -96,6 +91,7 @@ public class AuthController {
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.HOST);
 
+        // Set the new status and timestamp fields for the user
         user.setActive(true);
         user.setBanned(false);
         user.setDeleted(false);
@@ -122,7 +118,6 @@ public class AuthController {
             User user = userOptional.get();
             String token = UUID.randomUUID().toString();
 
-            // Check if a token already exists for this user.
             PasswordResetToken passwordResetToken = tokenRepository.findByUserId(user.getId());
             if (passwordResetToken == null) {
                 passwordResetToken = new PasswordResetToken();
@@ -130,7 +125,7 @@ public class AuthController {
             }
 
             passwordResetToken.setToken(token);
-            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000)); // 1 hour expiry
+            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000));
             tokenRepository.save(passwordResetToken);
 
             try {

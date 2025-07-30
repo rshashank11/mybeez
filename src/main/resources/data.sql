@@ -31,6 +31,7 @@ INSERT INTO users (
       (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$H3BvQnZIb5X7N0U1tZmUT.RnXcMP79U4oN.4by/zLEJ8ZzfrZdxMW', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
       (6, 'Shashank', 'Ramesha', 'shashank@gmail.com', '$2a$10$0SaeCTgfwDUvN/i8wpS2B.RBAauHw.7csV6Wg/dWDfycwg92IucrG', 'HOST', 'The main host for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
 
+
 -- CATEGORIES
 INSERT INTO experience_categories (id, name, description) VALUES
                                                               (1, 'Food & Drink', 'Cooking classes, wine tastings, and food tours.'),

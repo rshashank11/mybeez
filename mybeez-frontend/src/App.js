@@ -33,6 +33,10 @@ import HostExperiencesPage from './pages/HostExperiencesPage';
 
 // --- Import Admin Components ---
 import Dashboard from "./components/Dashboard";
+
+import BecomeHostPage from './components/BecomeHostPage';
+import HostApplicationForm from './components/HostApplicationForm';
+
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
@@ -92,6 +96,13 @@ function App() {
                     <Route path="/admin/stats" element={<UserStatsChartPage/>} />
                     <Route path="/admin/reviews" element={<ReviewsManagement/>} />
 
+
+
+
+                    {/* --- "Become a Host" routes are now top-level --- */}
+                    <Route path="/become-a-host" element={<BecomeHostPage />} />
+                    <Route path="/become-a-host/apply" element={<HostApplicationForm />} />
+
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
                         <Route element={<HostLayout />}>
@@ -106,7 +117,6 @@ function App() {
                             <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
                         </Route>
                     </Route>
-
                     {/* Catch-all route to redirect unknown paths */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
