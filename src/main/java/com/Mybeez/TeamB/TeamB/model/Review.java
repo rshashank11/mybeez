@@ -25,6 +25,10 @@ public class Review {
 
     private String reviewerName;
 
+    @Column(name = "approved", nullable = false)
+    private boolean approved = false;
+
+
     @Column(columnDefinition = "TEXT")
     private String reviewText;
 

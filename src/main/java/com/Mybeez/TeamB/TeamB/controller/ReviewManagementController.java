@@ -5,6 +5,7 @@ import com.Mybeez.TeamB.TeamB.model.Review;
 import com.Mybeez.TeamB.TeamB.repository.ReviewRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -28,7 +29,19 @@ public class ReviewManagementController {
                 r.getExperience() != null ? r.getExperience().getId() : null,
                 r.getRating(),
                 r.getReviewText(),
-                r.getCreatedAt()
+                r.getCreatedAt(),
+                r.isApproved()
         ));
+    }
+
+    @PutMapping("/{id}/approve")
+    public ResponseEntity<String> approveReview(@PathVariable Long id) {
+        return reviewRepository.findById(id)
+                .map(review -> {
+                    review.setApproved(true);
+                    reviewRepository.save(review);
+                    return ResponseEntity.ok("Review approved");
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }
