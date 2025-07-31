@@ -74,7 +74,8 @@ function App() {
                     {/* --- Guest, Public, and Auth Routes --- */}
                     <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
                     <Route path="/experience" element={<ExperienceList />} />
-                    <Route path="/experience/:id" element={<ExperienceDetail />} />
+                    <Route path="/experience/:id" element={<ExperienceDetail onAuthChange={handleAuthChange} />} />
+
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/about" element={<AboutPage />} />
@@ -82,6 +83,7 @@ function App() {
                     <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
                     <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
+
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
