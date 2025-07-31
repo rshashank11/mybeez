@@ -30,7 +30,25 @@ public class ReviewManagementController {
                 r.getRating(),
                 r.getReviewText(),
                 r.getCreatedAt(),
-                r.isApproved()
+                r.getApproved()
+        ));
+    }
+    @GetMapping("/pending")
+    public Page<ReviewManagementDTO> getPendingReviews(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Review> pendingReviews = reviewRepository.findByApprovedFalse(pageable);
+
+        return pendingReviews.map(r -> new ReviewManagementDTO(
+                r.getId(),
+                r.getReviewerName(),
+                r.getExperience() != null ? r.getExperience().getId() : null,
+                r.getRating(),
+                r.getReviewText(),
+                r.getCreatedAt(),
+                r.getApproved()
         ));
     }
 

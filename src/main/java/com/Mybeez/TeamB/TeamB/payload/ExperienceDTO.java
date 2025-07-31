@@ -76,7 +76,7 @@ public class ExperienceDTO {
 
         if (e.getReviews() != null) {
             this.reviews = e.getReviews().stream()
-                    .filter(Review::isApproved)
+                    .filter(review -> Boolean.TRUE.equals(review.getApproved()))
                     .sorted(Comparator.comparing(Review::getCreatedAt).reversed())
                     .map(r -> new ReviewDTO(r.getReviewerName(), r.getReviewText(), r.getRating()))
                     .collect(Collectors.toList());

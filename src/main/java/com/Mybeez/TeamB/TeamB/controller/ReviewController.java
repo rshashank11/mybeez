@@ -19,6 +19,7 @@ public class ReviewController {
 
     @PostMapping
     public ResponseEntity<Review> addReview(@RequestBody Review review) {
+        review.setApproved(false);
         Review saved = reviewRepo.save(review);
         return ResponseEntity.ok(saved);
     }

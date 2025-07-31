@@ -39,10 +39,12 @@ import UserStatsChartPage from "./components/UserStatsChart";
 import ReviewsManagement from "./components/ReviewsManagement";
 
 
+
 // --- Import Other Components ---
 import AboutPage from './pages/AboutPage';
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthService from './services/auth.service';
+import PendingReviews from "./components/PendingReviews";
 
 
 function App() {
@@ -91,6 +93,8 @@ function App() {
                     <Route path="/admin/users-actions" element={<UserActions />} />
                     <Route path="/admin/stats" element={<UserStatsChartPage/>} />
                     <Route path="/admin/reviews" element={<ReviewsManagement/>} />
+                    <Route path="/admin/reviews/pending" element={<PendingReviews/>} />
+
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
