@@ -3,6 +3,7 @@ package com.Mybeez.TeamB.TeamB.service;
 import com.Mybeez.TeamB.TeamB.exception.BookingException;
 import com.Mybeez.TeamB.TeamB.model.*;
 import com.Mybeez.TeamB.TeamB.payload.BookingRequest;
+import com.Mybeez.TeamB.TeamB.payload.MyBookingDTO;
 import com.Mybeez.TeamB.TeamB.repository.AvailabilityRepository;
 import com.Mybeez.TeamB.TeamB.repository.BookingRepository;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class BookingService {
@@ -61,5 +63,13 @@ public class BookingService {
                 .build();
 
         return bookingRepository.save(newBooking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MyBookingDTO> getBookingsForUser(Long userId) {
+        return bookingRepository.findByUserIdOrderByCreatedAtDesc(userId)
+                .stream()
+                .map(MyBookingDTO::new)
+                .collect(Collectors.toList());
     }
 }

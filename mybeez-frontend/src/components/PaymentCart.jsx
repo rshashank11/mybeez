@@ -3,7 +3,7 @@ import axios from 'axios';
 import authHeader from '../services/auth-header';
 import { format } from 'date-fns';
 import { Link, useNavigate } from 'react-router-dom';
-import AuthService from '../services/auth.service'; // 👈 1. IMPORT AuthService
+import AuthService from '../services/auth.service';
 
 const LoginModal = ({ onLoginClick, onCancel }) => (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50">
@@ -34,8 +34,8 @@ const PaymentCart = () => {
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("Debit card");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [showLoginModal, setShowLoginModal] = useState(false); // 👈 2. ADD STATE FOR MODAL
-    const navigate = useNavigate(); // 👈 3. IMPORT useNavigate
+    const [showLoginModal, setShowLoginModal] = useState(false);
+    const navigate = useNavigate();
 
     useEffect(() => {
         const storedCart = localStorage.getItem('cart');
@@ -44,11 +44,10 @@ const PaymentCart = () => {
         }
     }, []);
 
-    // 👇 4. THIS IS THE MODIFIED FUNCTION
     const handleProceed = async () => {
         const currentUser = AuthService.getCurrentUser();
         if (!currentUser) {
-            setShowLoginModal(true); // If not logged in, show the modal
+            setShowLoginModal(true);
             return;
         }
 
@@ -65,7 +64,9 @@ const PaymentCart = () => {
         const payload = {
             name: `${itemToCheckout.title} (${itemToCheckout.sessionType})`,
             price: itemToCheckout.totalPrice,
-            quantity: 1
+            quantity: 1,
+            availabilityId: itemToCheckout.selectedSlot.availabilityId,
+            guestCount: itemToCheckout.guestCount,
         };
 
         try {
@@ -82,15 +83,18 @@ const PaymentCart = () => {
                 setError("Could not retrieve payment URL. Please try again.");
             }
         } catch (err) {
-            console.error("Checkout failed:", err);
-            setError("An error occurred during checkout. Please try again later.");
+            if (err.response && err.response.status === 401) {
+                setError("You must be logged in to proceed to payment.");
+            } else {
+                console.error("Checkout failed:", err);
+                setError("An error occurred during checkout. Please try again later.");
+            }
         } finally {
             setLoading(false);
         }
     };
 
     const handleLoginRedirect = () => {
-        // Store the page we want to return to
         sessionStorage.setItem('loginRedirectUrl', '/cart');
         navigate('/login');
     };
@@ -114,9 +118,8 @@ const PaymentCart = () => {
     }
 
     return (
-        <> {/* 👈 5. WRAP IN A FRAGMENT */}
+        <>
             <div className="min-h-screen w-full bg-gray-100 flex items-center justify-center px-4 py-10">
-                {/* ... The rest of your PaymentCart JSX is the same ... */}
                 <div className="w-full max-w-3xl bg-white rounded-2xl shadow-md p-8 sm:p-10 space-y-8">
                     <div className="text-center">
                         <h1 className="text-3xl font-bold text-indigo-600 mb-1">MyBeez</h1>
@@ -180,7 +183,6 @@ const PaymentCart = () => {
                 </div>
             </div>
 
-            {/* 👈 6. RENDER THE MODAL CONDITIONALLY */}
             {showLoginModal && (
                 <LoginModal
                     onLoginClick={handleLoginRedirect}
@@ -192,4 +194,3 @@ const PaymentCart = () => {
 };
 
 export default PaymentCart;
-

@@ -1,23 +1,34 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import UserService from '../services/user.service';
+import axios from 'axios';
+import authHeader from '../services/auth-header';
 
 const UserProfilePage = () => {
     const [isEditMode, setIsEditMode] = useState(false);
     const [profile, setProfile] = useState(null);
+    const [myBookings, setMyBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [formData, setFormData] = useState({});
     const firstNameInputRef = useRef(null);
 
     useEffect(() => {
-        UserService.getProfile().then(response => {
-            setProfile(response.data);
-            setLoading(false);
-        }).catch(err => {
-            setError('Failed to load profile.');
-            setLoading(false);
-        });
+        const fetchProfile = UserService.getProfile();
+        const fetchBookings = axios.get('/api/bookings/my-bookings', { headers: authHeader() });
+
+        Promise.all([fetchProfile, fetchBookings])
+            .then(([profileResponse, bookingsResponse]) => {
+                setProfile(profileResponse.data);
+                setMyBookings(bookingsResponse.data);
+            })
+            .catch(err => {
+                console.error("Failed to load profile or bookings", err);
+                setError('Failed to load your data. Please try refreshing.');
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     useEffect(() => {
@@ -54,7 +65,7 @@ const UserProfilePage = () => {
             });
     };
 
-    if (loading) return <div className="p-8 text-center">Loading profile...</div>;
+    if (loading) return <div className="p-8 text-center">Loading profile and bookings...</div>;
     if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
     if (!profile) return null;
 
@@ -69,15 +80,14 @@ const UserProfilePage = () => {
                     firstInputRef={firstNameInputRef}
                 />
             ) : (
-                <ViewProfileView profile={profile} setIsEditMode={setIsEditMode} />
+                <ViewProfileView profile={profile} bookings={myBookings} setIsEditMode={setIsEditMode} />
             )}
         </div>
     );
 };
 
-const ViewProfileView = ({ profile, setIsEditMode }) => {
+const ViewProfileView = ({ profile, bookings, setIsEditMode }) => {
     const userProfile = profile.userProfile || {};
-    const bookings = [];
 
     return (
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -128,21 +138,29 @@ const ViewProfileView = ({ profile, setIsEditMode }) => {
                 </section>
                 <section aria-labelledby="my-bookings-heading" className="bg-white rounded-xl shadow-md p-6">
                     <h2 id="my-bookings-heading" className="text-xl font-bold text-gray-800 mb-4">My Bookings</h2>
-                    <ul className="space-y-4">
-                        {bookings.map((booking, index) => (
-                            <React.Fragment key={booking.id}>
-                                <li className="flex items-center gap-4">
-                                    <img className="h-16 w-16 rounded-lg object-cover" src={booking.imageUrl} alt={`Image for ${booking.title}`} />
-                                    <div>
-                                        <h3 className="font-semibold text-gray-800">{booking.title}</h3>
-                                        <p className="text-sm text-gray-500">Hosted by {booking.host}</p>
-                                        <p className="text-sm text-gray-500">Date: {booking.date}</p>
+                    {bookings && bookings.length > 0 ? (
+                        <ul className="space-y-4">
+                            {bookings.map((booking) => (
+                                <li key={booking.bookingId} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg">
+                                    <img
+                                        className="h-20 w-20 rounded-lg object-cover flex-shrink-0"
+                                        src={booking.experience.images?.[0] || 'https://placehold.co/150x150/EFEFEF/AAAAAA?text=Experience'}
+                                        alt={`Image for ${booking.experience.title}`}
+                                    />
+                                    <div className="flex-grow">
+                                        <Link to={`/experience/${booking.experience.id}`} className="font-semibold text-gray-800 hover:text-indigo-600 hover:underline">
+                                            {booking.experience.title}
+                                        </Link>
+                                        <p className="text-sm text-gray-500">Hosted by {booking.experience.host.firstName}</p>
+                                        <p className="text-sm text-gray-600 font-medium">{booking.bookingDate} at {booking.bookingTime}</p>
+                                        <p className="text-sm text-gray-500">Guests: {booking.numberOfGuests}</p>
                                     </div>
                                 </li>
-                                {index < bookings.length - 1 && <hr className="border-gray-200" />}
-                            </React.Fragment>
-                        ))}
-                    </ul>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-sm text-gray-500 text-center py-4">You have no upcoming bookings. <Link to="/experience" className="text-indigo-600 font-semibold hover:underline">Time to explore!</Link></p>
+                    )}
                 </section>
             </main>
         </div>
@@ -189,5 +207,4 @@ const EditProfileView = ({ formData, handleChange, handleSave, setIsEditMode, fi
         </div>
     );
 };
-
 export default UserProfilePage;
