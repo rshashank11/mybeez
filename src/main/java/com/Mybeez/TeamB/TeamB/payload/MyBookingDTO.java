@@ -13,7 +13,7 @@ public class MyBookingDTO {
     private Integer numberOfGuests;
     private String bookingDate;
     private String bookingTime;
-    private ExperienceDTO experience; // We can reuse the ExperienceDTO
+    private ExperienceDTO experience;
 
     public MyBookingDTO(Booking booking) {
         this.bookingId = booking.getId();
