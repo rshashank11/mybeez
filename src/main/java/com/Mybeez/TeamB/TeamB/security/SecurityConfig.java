@@ -77,7 +77,10 @@ public class SecurityConfig {
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT
-                        .requestMatchers("/api/wishlist/**").authenticated()
+                        .requestMatchers(
+                                "/api/wishlist/**",
+                                "/api/messages/**"
+                        ).authenticated()
 
                         // 4) Everything else also authenticated
                         .anyRequest().authenticated()

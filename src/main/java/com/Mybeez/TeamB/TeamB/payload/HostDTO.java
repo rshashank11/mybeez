@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class HostDTO {
+    private Long id;
     private String firstName;
     private String summary;
     private String profilePictureUrl;
@@ -14,6 +15,7 @@ public class HostDTO {
 
     public HostDTO(User host) {
         if (host != null) {
+            this.id = host.getId();
             this.firstName = host.getFirstName();
             this.lastName = host.getLastName();
             this.summary = host.getSummary();

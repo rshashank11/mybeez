@@ -89,7 +89,7 @@ public class AuthController {
         user.setLastName(signUpRequest.getLastName());
         user.setEmail(signUpRequest.getEmail());
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
-        user.setRole(UserRole.HOST);
+        user.setRole(UserRole.USER);
 
         // Set the new status and timestamp fields for the user
         user.setActive(true);
