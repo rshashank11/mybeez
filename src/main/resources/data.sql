@@ -143,3 +143,6 @@ INSERT INTO availability (experience_id, date, start_time, end_time, capacity) V
 (3, '2025-09-10', '13:00:00', '15:00:00', 8),
 (3, '2025-08-25', '18:00:00', '19:30:00', 1),
 (3, '2025-09-01', '10:00:00', '11:30:00', 1);
+
+INSERT INTO coupons (code, discount_percentage, expiry_date, is_active, created_at)
+VALUES ('SUMMER20', 20.00, '2025-09-30', true, NOW());

@@ -30,12 +30,17 @@ const LoginModal = ({ onLoginClick, onCancel }) => (
 
 
 const PaymentCart = () => {
+    // --- States ---
     const [cartItems, setCartItems] = useState([]);
-    const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("Debit card");
+    // const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("Debit card"); // 👈 REMOVED
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [showLoginModal, setShowLoginModal] = useState(false);
     const navigate = useNavigate();
+    const [couponInput, setCouponInput] = useState('');
+    const [appliedCoupon, setAppliedCoupon] = useState(null);
+    const [couponMessage, setCouponMessage] = useState({ type: '', text: '' });
+    const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
 
     useEffect(() => {
         const storedCart = localStorage.getItem('cart');
@@ -43,6 +48,23 @@ const PaymentCart = () => {
             setCartItems(JSON.parse(storedCart));
         }
     }, []);
+
+    const handleApplyCoupon = async () => {
+        if (!couponInput) return;
+        setIsApplyingCoupon(true);
+        setCouponMessage({ type: '', text: '' });
+        try {
+            const response = await axios.get(`/api/coupons/validate/${couponInput.trim().toUpperCase()}`);
+            setAppliedCoupon(response.data);
+            setCouponMessage({ type: 'success', text: `Success! ${response.data.discountPercentage}% discount applied.` });
+        } catch (err) {
+            setAppliedCoupon(null);
+            const message = err.response?.data?.message || "Invalid coupon code.";
+            setCouponMessage({ type: 'error', text: message });
+        } finally {
+            setIsApplyingCoupon(false);
+        }
+    };
 
     const handleProceed = async () => {
         const currentUser = AuthService.getCurrentUser();
@@ -63,10 +85,11 @@ const PaymentCart = () => {
 
         const payload = {
             name: `${itemToCheckout.title} (${itemToCheckout.sessionType})`,
-            price: itemToCheckout.totalPrice,
+            price: calculateSubtotal(),
             quantity: 1,
             availabilityId: itemToCheckout.selectedSlot.availabilityId,
             guestCount: itemToCheckout.guestCount,
+            couponCode: appliedCoupon ? appliedCoupon.code : null,
         };
 
         try {
@@ -86,8 +109,7 @@ const PaymentCart = () => {
             if (err.response && err.response.status === 401) {
                 setError("You must be logged in to proceed to payment.");
             } else {
-                console.error("Checkout failed:", err);
-                setError("An error occurred during checkout. Please try again later.");
+                setError(err.response?.data?.message || "An error occurred during checkout.");
             }
         } finally {
             setLoading(false);
@@ -99,9 +121,11 @@ const PaymentCart = () => {
         navigate('/login');
     };
 
-    const calculateSubtotal = () => {
-        return cartItems.reduce((total, item) => total + item.totalPrice, 0);
-    };
+    const calculateSubtotal = () => cartItems.reduce((total, item) => total + item.totalPrice, 0);
+
+    const subtotal = calculateSubtotal();
+    const discountAmount = appliedCoupon ? (subtotal * (appliedCoupon.discountPercentage / 100)) : 0;
+    const finalTotal = subtotal - discountAmount;
 
     if (cartItems.length === 0) {
         return (
@@ -142,38 +166,57 @@ const PaymentCart = () => {
                         ))}
                     </div>
 
-
-                    <div className="flex justify-between text-base font-medium text-gray-800 border-t pt-4">
-                        <span>Subtotal</span>
-                        <span>£{calculateSubtotal().toFixed(2)}</span>
+                    <div className="border-t pt-4">
+                        <label htmlFor="coupon" className="text-sm font-medium text-gray-700">Gift card or discount code</label>
+                        <div className="mt-2 flex gap-2">
+                            <input
+                                id="coupon"
+                                type="text"
+                                value={couponInput}
+                                onChange={(e) => setCouponInput(e.target.value)}
+                                placeholder="Enter code"
+                                className="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm p-2"
+                            />
+                            <button
+                                onClick={handleApplyCoupon}
+                                disabled={isApplyingCoupon}
+                                className="rounded-md bg-gray-200 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-300 disabled:opacity-50"
+                            >
+                                {isApplyingCoupon ? '...' : 'Apply'}
+                            </button>
+                        </div>
+                        {couponMessage.text && (
+                            <p className={`mt-2 text-xs ${couponMessage.type === 'success' ? 'text-green-600' : 'text-red-600'}`}>
+                                {couponMessage.text}
+                            </p>
+                        )}
                     </div>
 
-                    <div>
-                        <h4 className="text-sm font-medium text-gray-700 mb-3">Choose payment method</h4>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            {["Debit card", "Credit card", "Apple Pay"].map((method) => (
-                                <button
-                                    key={method}
-                                    onClick={() => setSelectedPaymentMethod(method)}
-                                    className={`w-full border rounded-md px-4 py-2 text-sm transition text-center ${
-                                        selectedPaymentMethod === method
-                                            ? "bg-indigo-50 border-indigo-500"
-                                            : "hover:bg-gray-50"
-                                    }`}
-                                >
-                                    {method}
-                                </button>
-                            ))}
+                    <div className="space-y-2 border-t pt-4 text-sm font-medium text-gray-700">
+                        <div className="flex justify-between">
+                            <span>Subtotal</span>
+                            <span>£{subtotal.toFixed(2)}</span>
+                        </div>
+                        {discountAmount > 0 && (
+                            <div className="flex justify-between text-green-600">
+                                <span>Discount ({appliedCoupon.code})</span>
+                                <span>- £{discountAmount.toFixed(2)}</span>
+                            </div>
+                        )}
+                        <div className="flex justify-between text-base font-semibold text-gray-900 border-t pt-2 mt-2">
+                            <span>Total</span>
+                            <span>£{finalTotal.toFixed(2)}</span>
                         </div>
                     </div>
 
                     <div>
                         <button
                             onClick={handleProceed}
-                            disabled={loading || !selectedPaymentMethod}
+                            disabled={loading} // 👈 UPDATED disabled check
                             className="w-full mt-4 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium py-2.5 rounded-md transition disabled:bg-indigo-400"
                         >
-                            {loading ? 'Redirecting...' : `Proceed with ${selectedPaymentMethod}`}
+                            {/* 👇 UPDATED button text */}
+                            {loading ? 'Redirecting...' : 'Proceed to Payment'}
                         </button>
                         {error && <p className="text-xs text-center text-red-500 mt-3">{error}</p>}
                         <p className="text-xs text-center text-gray-400 mt-3">
