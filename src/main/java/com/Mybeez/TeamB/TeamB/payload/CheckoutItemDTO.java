@@ -11,4 +11,5 @@ public class CheckoutItemDTO {
 
     private Integer availabilityId;
     private Integer guestCount;
+    private String couponCode;
 }
