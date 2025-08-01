@@ -8,4 +8,7 @@ public class CheckoutItemDTO {
     private String name;
     private BigDecimal price; // Price in pounds/dollars
     private int quantity;
+
+    private Integer availabilityId;
+    private Integer guestCount;
 }

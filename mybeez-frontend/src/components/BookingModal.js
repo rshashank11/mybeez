@@ -3,7 +3,6 @@ import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { format } from 'date-fns';
 import DatePicker from 'react-datepicker';
-import AuthService from '../services/auth.service';
 import { useNavigate } from 'react-router-dom';
 
 
@@ -72,43 +71,47 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
         dateRefs.current[formattedDate]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setIsCalendarOpen(false);
     };
-    const handleBooking = () => {
+
+    const handleAddToCartAndRedirect = () => {
         if (!selectedSlotId) {
             alert("Please select a time slot.");
             return;
         }
 
-        const currentUser = AuthService.getCurrentUser();
+        // 1. Find the full details of the selected slot
+        const allSlots = (activeTab === 'GROUP' ? groupAvailability.availableDates : privateAvailability.availableDates)
+            .flatMap(d => d.slots.map(s => ({ ...s, date: d.date })));
+        const selectedSlot = allSlots.find(s => s.availabilityId === selectedSlotId);
 
+        // 2. Determine price and final guest count
+        const isGroup = activeTab === 'GROUP';
+        const price = isGroup ? experience.groupPricePerPerson : experience.privatePrice;
+        const finalGuestCount = isGroup ? guestCount : 1;
 
-        if (currentUser && currentUser.accessToken) {
-            // User is logged in, proceed with booking
-            const finalGuestCount = activeTab === 'PRIVATE' ? 1 : guestCount;
-            const bookingRequest = { availabilityId: selectedSlotId, numberOfGuests: finalGuestCount };
-            const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
+        // 3. Create the cart item object
+        const cartItem = {
+            experienceId: experience.id,
+            title: experience.title,
+            image: experience.images[0], // Use the cover image for the cart
+            sessionType: activeTab,
+            guestCount: finalGuestCount,
+            pricePerItem: price,
+            totalPrice: price * finalGuestCount,
+            selectedSlot: {
+                availabilityId: selectedSlot.availabilityId,
+                date: selectedSlot.date,
+                startTime: selectedSlot.startTime,
+                endTime: selectedSlot.endTime,
+            }
+        };
 
-            axios.post('/api/bookings', bookingRequest, { headers })
-                .then(() => {
-                    alert('Booking successful!');
-                    onClose();
-                })
-                .catch(err => {
-                    alert(`Booking failed: ${err.response?.data?.message || 'Please try again.'}`);
-                });
-        } else {
-            // User is NOT logged in, redirect to confirmation page
-            const bookingDetails = {
-                experience,
-                selectedSlot,
-                guestCount,
-                sessionType: activeTab
-            };
+        // 4. Save to local storage
+        localStorage.setItem('cart', JSON.stringify([cartItem]));
 
-            navigate('/confirm-booking', { state: { bookingDetails } });
-        }
+        // 5. Close the modal and redirect to the cart page
+        onClose();
+        navigate('/cart');
     };
-
-
 
     const currentAvailability = activeTab === 'GROUP' ? groupAvailability : privateAvailability;
     const allSlots = currentAvailability?.availableDates.flatMap(d => d.slots.map(s => ({ ...s, date: d.date }))) || [];
@@ -167,7 +170,9 @@ const BookingModal = ({ isOpen, onClose, experience }) => {
                         )}
 
                         <footer className="p-4 bg-slate-50 border-t flex-shrink-0 flex justify-end">
-                            <button onClick={handleBooking} disabled={!selectedSlotId || isLoading} className="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors">Reserve</button>
+                            <button onClick={handleAddToCartAndRedirect} disabled={!selectedSlotId || isLoading} className="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors">
+                                Add to Cart
+                            </button>
                         </footer>
                     </motion.div>
 
@@ -204,3 +209,4 @@ const Slot = ({ slot, price, sessionType, isSelected, onClick }) => (
 );
 
 export default BookingModal;
+

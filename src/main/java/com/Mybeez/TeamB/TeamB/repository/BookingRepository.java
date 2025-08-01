@@ -22,4 +22,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             "WHERE b.availability.id IN :availabilityIds AND b.status = 'CONFIRMED' " +
             "GROUP BY b.availability.id")
     List<Object[]> findTotalBookedGuestsForAvailabilityIds(List<Long> availabilityIds);
+
+    List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
 }

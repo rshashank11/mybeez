@@ -66,14 +66,11 @@ public class SecurityConfig {
                                 "/api/availability/**",
                                 "/api/test/**",
                                 "/images/**",
-
                                 "/api/host-onboarding/**",
-
+                                "/api/stripe-webhook",
                                 "/api/check/**",
-                                "api/check/stats",
-                                "api/admin/reviews"
-
-
+                                "/api/check/stats",      // <-- UPDATED
+                                "/api/admin/reviews"     // <-- UPDATED
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT
