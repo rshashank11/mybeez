@@ -53,13 +53,13 @@ class BookingServiceTest {
                 .build();
 
         groupSlot = Availability.builder()
-                .id(101)
+                .id(101L)
                 .experience(testExperience)
                 .capacity(10)
                 .build();
 
         privateSlot = Availability.builder()
-                .id(102)
+                .id(102L)
                 .experience(testExperience)
                 .capacity(1)
                 .build();
