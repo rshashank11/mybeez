@@ -62,4 +62,22 @@ public class ReviewManagementController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+    @GetMapping("/approved")
+    public Page<ReviewManagementDTO> getApprovedReviews(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Review> approvedReviews = reviewRepository.findByApprovedTrue(pageable);
+
+        return approvedReviews.map(r -> new ReviewManagementDTO(
+                r.getId(),
+                r.getReviewerName(),
+                r.getExperience() != null ? r.getExperience().getId() : null,
+                r.getRating(),
+                r.getReviewText(),
+                r.getCreatedAt(),
+                r.getApproved()
+        ));
+    }
 }
