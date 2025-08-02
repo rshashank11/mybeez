@@ -165,7 +165,7 @@ const ReviewCard = ({ review }) => (
 
 
 // --- Main Page Component ---
-const ExperienceDetail = () => {
+const ExperienceDetail = ({ onAuthChange }) => {
     const { id } = useParams();
     const [experience, setExperience] = useState(null);
     const [error, setError] = useState(null);
@@ -308,7 +308,8 @@ const ExperienceDetail = () => {
                                 </motion.div>}
                                 <HostProfile
                                     host={experience.host}
-                                    onMessageClick={() => setIsMessageModalOpen(true)} // 👈 Pass the click handler
+                                    onAuthChange={onAuthChange}
+                                    onMessageClick={() => setIsMessageModalOpen(true)}
                                 />
                             </div>
                             <aside className="lg:col-span-1 mt-12 lg:mt-0">
@@ -364,12 +365,13 @@ const ExperienceDetail = () => {
                 experience={experience}
             />
         )}
-        {/* Render the new Message Host Modal */}
+        {/* Render the Message Host Modal */}
         {experience && (
             <MessageHostModal
                 isOpen={isMessageModalOpen}
                 onClose={() => setIsMessageModalOpen(false)}
                 host={experience.host}
+                onAuthChange={onAuthChange}
             />
         )}
         </>

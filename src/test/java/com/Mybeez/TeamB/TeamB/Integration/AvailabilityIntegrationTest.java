@@ -53,7 +53,7 @@ class AvailabilityIntegrationTest {
                 .build();
 
         Availability mockGroupSlot = Availability.builder()
-                .id(101)
+                .id(101L)
                 .date(testDate)
                 .startTime(LocalTime.of(10, 0))
                 .endTime(LocalTime.of(12, 0))
