@@ -68,7 +68,7 @@ public class SecurityConfig {
                                 "/images/**",
                                 "/api/check/**",
                                 "api/check/stats",
-                                "api/admin/reviews"
+                                "/api/admin/**"
 
                         ).permitAll()
 
