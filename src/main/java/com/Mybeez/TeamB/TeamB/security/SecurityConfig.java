@@ -61,6 +61,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
+                                "/api/coupons/**",
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/availability/**",
