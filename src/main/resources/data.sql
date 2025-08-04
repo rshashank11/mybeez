@@ -79,14 +79,41 @@ INSERT INTO experience_images (experience_id, url, public_id) VALUES
                                                                   (6, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h3');
 
 -- AVAILABILITY
+DELETE FROM availability WHERE experience_id = 4;
 INSERT INTO availability (date, start_time, end_time, capacity, experience_id) VALUES
-                                                                                   ('2026-08-10', '18:00:00', '19:30:00', 15, 1),
-                                                                                   ('2026-08-12', '10:00:00', '12:00:00', 5, 2),
-                                                                                   ('2026-08-15', '11:00:00', '13:30:00', 12, 3),
-                                                                                   ('2026-09-01', '10:00:00', '13:00:00', 10, 4), -- Pending (Future)
-                                                                                   ('2026-09-05', '09:00:00', '13:00:00', 8, 5),   -- Approved (Future)
-                                                                                   ('2024-06-20', '14:00:00', '15:30:00', 10, 6);  -- Completed (Past)
+                                                                                   ('2025-08-01', '10:00:00', '13:00:00', 10, 4),
+                                                                                   ('2025-08-03', '09:00:00', '12:00:00', 8, 4),
+                                                                                   ('2025-08-08', '14:00:00', '17:00:00', 12, 4),
+                                                                                   ('2025-08-12', '10:30:00', '13:30:00', 6, 4),
+                                                                                   ('2025-08-15', '16:00:00', '19:00:00', 10, 4),
+                                                                                   ('2025-08-22', '11:00:00', '14:00:00', 8, 4),
+                                                                                   ('2025-08-25', '15:00:00', '18:00:00', 10, 4),
+                                                                                   ('2025-08-28', '09:30:00', '12:30:00', 12, 4);
 
+DELETE FROM availability WHERE experience_id = 5;
+INSERT INTO availability (date, start_time, end_time, capacity, experience_id) VALUES
+                                                                                   ('2025-08-05', '09:00:00', '13:00:00', 8, 5),
+                                                                                   ('2025-08-02', '08:00:00', '12:00:00', 6, 5),
+                                                                                   ('2025-08-07', '13:00:00', '17:00:00', 10, 5),
+                                                                                   ('2025-08-10', '10:00:00', '14:00:00', 8, 5),
+                                                                                   ('2025-08-14', '15:00:00', '19:00:00', 12, 5),
+                                                                                   ('2025-08-18', '09:00:00', '13:00:00', 8, 5),
+                                                                                   ('2025-08-21', '14:00:00', '18:00:00', 10, 5),
+                                                                                   ('2025-08-26', '11:00:00', '15:00:00', 6, 5),
+                                                                                   ('2025-08-30', '16:00:00', '20:00:00', 8, 5);
+
+DELETE FROM availability WHERE experience_id = 6;
+INSERT INTO availability (date, start_time, end_time, capacity, experience_id) VALUES
+                                                                                   ('2025-08-20', '14:00:00', '15:30:00', 10, 6),
+                                                                                   ('2025-08-04', '10:00:00', '11:30:00', 12, 6),
+                                                                                   ('2025-08-06', '13:30:00', '15:00:00', 8, 6),
+                                                                                   ('2025-08-09', '15:00:00', '16:30:00', 10, 6),
+                                                                                   ('2025-08-13', '11:30:00', '13:00:00', 6, 6),
+                                                                                   ('2025-08-16', '14:30:00', '16:00:00', 12, 6),
+                                                                                   ('2025-08-19', '10:30:00', '12:00:00', 8, 6),
+                                                                                   ('2025-08-23', '16:30:00', '18:00:00', 10, 6),
+                                                                                   ('2025-08-27', '12:00:00', '13:30:00', 8, 6),
+                                                                                   ('2025-08-29', '09:00:00', '10:30:00', 12, 6);
 -- SESSION TYPES
 INSERT INTO experience_session_types (experience_id, session_type) VALUES
                                                                        (1, 'GROUP'), (1, 'PRIVATE'),
@@ -146,3 +173,21 @@ INSERT INTO availability (experience_id, date, start_time, end_time, capacity) V
 
 INSERT INTO coupons (code, discount_percentage, expiry_date, is_active, created_at)
 VALUES ('SUMMER20', 20.00, '2025-09-30', true, NOW());
+
+
+INSERT INTO personal_schedule_entries (host_id, title, description, start_time, end_time, created_at, updated_at)
+VALUES
+    -- JULY 2025 (3 entries)
+    (6, 'Team Meeting', 'Weekly team sync for MyBeez platform', '2025-07-15 10:00:00', '2025-07-15 11:30:00', NOW(), NOW()),
+    (6, 'Dentist Appointment', 'Regular dental checkup', '2025-07-22 15:00:00', '2025-07-22 16:00:00', NOW(), NOW()),
+    (6, 'Weekend Camping', 'Camping trip to Pembrokeshire', '2025-07-26 09:00:00', '2025-07-27 18:00:00', NOW(), NOW()),
+
+    -- AUGUST 2025 (3 entries)
+    (6, 'Birthday Party', 'Friend\'s birthday celebration', '2025-08-05 19:00:00', '2025-08-05 23:00:00', NOW(), NOW()),
+    (6, 'Code Review', 'Review pull requests and merge code', '2025-08-14 13:00:00', '2025-08-14 15:00:00', NOW(), NOW()),
+    (6, 'Wedding', 'Friend\'s wedding ceremony', '2025-08-24 12:00:00', '2025-08-24 23:00:00', NOW(), NOW()),
+
+    -- SEPTEMBER 2025 (3 entries)
+    (6, 'Team Meeting', 'Weekly team sync for MyBeez platform', '2025-09-08 10:00:00', '2025-09-08 11:30:00', NOW(), NOW()),
+    (6, 'Rugby Match', 'Wales vs England at Principality', '2025-09-14 14:00:00', '2025-09-14 18:00:00', NOW(), NOW()),
+    (6, 'Conference', 'Tech conference in Bristol', '2025-09-26 08:00:00', '2025-09-26 18:00:00', NOW(), NOW());
