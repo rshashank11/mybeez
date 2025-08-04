@@ -5,6 +5,7 @@ import {
     Route,
     Navigate,
     useNavigate,
+    useLocation,
 } from 'react-router-dom';
 
 import Header from './components/Header';
@@ -28,11 +29,15 @@ import HostDashboard from './pages/HostDashboard';
 import CreateExperiencePage from './pages/CreateExperiencePage';
 import HostLayout from './components/HostLayout';
 import CalendarPage from './pages/CalendarPage';
-import InboxPage from './pages/InboxPage';
+import InboxPage from './components/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
 
 // --- Import Admin Components ---
 import Dashboard from "./components/Dashboard";
+
+import BecomeHostPage from './components/BecomeHostPage';
+import HostApplicationForm from './components/HostApplicationForm';
+
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
@@ -51,7 +56,11 @@ import ApproveReviews from "./components/ApproveReviews";
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
+    const location = useLocation();
     console.log('Current user:', currentUser);
+
+    const pathsWithoutFooter = ['/messages', '/host/inbox'];
+    const shouldShowFooter = !pathsWithoutFooter.includes(location.pathname);
 
     const handleAuthChange = () => {
         setCurrentUser(AuthService.getCurrentUser());
@@ -73,7 +82,8 @@ function App() {
                     {/* --- Guest, Public, and Auth Routes --- */}
                     <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
                     <Route path="/experience" element={<ExperienceList />} />
-                    <Route path="/experience/:id" element={<ExperienceDetail />} />
+                    <Route path="/experience/:id" element={<ExperienceDetail onAuthChange={handleAuthChange} />} />
+
                     <Route path="/forgot-password" element={<ForgotPassword />} />
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/about" element={<AboutPage />} />
@@ -81,6 +91,8 @@ function App() {
                     <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
                     <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
+
+                    <Route path="/messages" element={<InboxPage />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -98,6 +110,13 @@ function App() {
                     <Route path="/admin/reviews/approved" element={<ApproveReviews/>} />
 
 
+
+
+
+                    {/* --- "Become a Host" routes are now top-level --- */}
+                    <Route path="/become-a-host" element={<BecomeHostPage />} />
+                    <Route path="/become-a-host/apply" element={<HostApplicationForm />} />
+
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
                         <Route element={<HostLayout />}>
@@ -112,13 +131,12 @@ function App() {
                             <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
                         </Route>
                     </Route>
-
                     {/* Catch-all route to redirect unknown paths */}
                     <Route path="*" element={<Navigate to="/" />} />
                 </Routes>
             </main>
 
-            <Footer />
+            {shouldShowFooter && <Footer />}
         </div>
     );
 }

@@ -33,7 +33,7 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    // Injected from your application.properties file
+
     @Value("${app.cors.allowed-origins}")
     private String[] allowedOrigins;
 
@@ -61,19 +61,26 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
+                                "/api/coupons/**",
                                 "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/availability/**",
                                 "/api/test/**",
                                 "/images/**",
+                                "/api/host-onboarding/**",
+                                "/api/stripe-webhook",
                                 "/api/check/**",
-                                "api/check/stats",
-                                "/api/admin/**"
+                                "/api/admin/**",
+                                "/api/check/stats",
+                                "/api/admin/reviews"
 
                         ).permitAll()
 
                         // 3) Wishlist calls require a valid JWT
-                        .requestMatchers("/api/wishlist/**").authenticated()
+                        .requestMatchers(
+                                "/api/wishlist/**",
+                                "/api/messages/**"
+                        ).authenticated()
 
                         // 4) Everything else also authenticated
                         .anyRequest().authenticated()
@@ -88,10 +95,10 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // Use the flexible origins from properties
+
         configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        // Keep headers specific for better security
+
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 

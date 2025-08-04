@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import WishlistService from '../services/wishlist.service';
 import AuthService from '../services/auth.service';
 import BookingModal from './BookingModal';
+import MessageHostModal from './MessageHostModal';
 
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
@@ -119,7 +120,7 @@ const InfoBlock = ({ icon, title, children }) => (
     </motion.div>
 );
 
-const HostProfile = ({ host }) => {
+const HostProfile = ({ host, onMessageClick }) => {
     if (!host) return null;
     const baseUrl = window.location.origin;
 
@@ -138,6 +139,7 @@ const HostProfile = ({ host }) => {
                         <h3 className="text-xl font-bold text-slate-800">{host.firstName}</h3>
                         <p className="mt-2 text-base text-slate-600 leading-relaxed text-justify">{host.summary}</p>
                         <motion.button
+                            onClick={onMessageClick}
                             whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                             className="mt-4 font-semibold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-5 py-2 rounded-lg transition-colors duration-300 text-sm">
                             Message Host
@@ -163,7 +165,7 @@ const ReviewCard = ({ review }) => (
 
 
 // --- Main Page Component ---
-const ExperienceDetail = () => {
+const ExperienceDetail = ({ onAuthChange }) => {
     const { id } = useParams();
     const [experience, setExperience] = useState(null);
     const [error, setError] = useState(null);
@@ -175,6 +177,7 @@ const ExperienceDetail = () => {
     const [currentUser] = useState(AuthService.getCurrentUser());
 
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
 
     // Fetch main experience data
     useEffect(() => {
@@ -303,7 +306,11 @@ const ExperienceDetail = () => {
                                         </iframe>
                                     </div>
                                 </motion.div>}
-                                <HostProfile host={experience.host} />
+                                <HostProfile
+                                    host={experience.host}
+                                    onAuthChange={onAuthChange}
+                                    onMessageClick={() => setIsMessageModalOpen(true)}
+                                />
                             </div>
                             <aside className="lg:col-span-1 mt-12 lg:mt-0">
                                 <BookingCard
@@ -356,6 +363,15 @@ const ExperienceDetail = () => {
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
                 experience={experience}
+            />
+        )}
+        {/* Render the Message Host Modal */}
+        {experience && (
+            <MessageHostModal
+                isOpen={isMessageModalOpen}
+                onClose={() => setIsMessageModalOpen(false)}
+                host={experience.host}
+                onAuthChange={onAuthChange}
             />
         )}
         </>

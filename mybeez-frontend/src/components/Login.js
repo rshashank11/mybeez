@@ -17,8 +17,16 @@ const Login = ({ onLoginSuccess }) => {
         AuthService.login(email, password).then(
             () => {
                 onLoginSuccess();
-                navigate('/profile');
-                // window.location.reload(); // Reload to update navbar and user state
+
+                // 👇 THIS IS THE NEW REDIRECT LOGIC
+                const redirectUrl = sessionStorage.getItem('loginRedirectUrl');
+                if (redirectUrl) {
+                    sessionStorage.removeItem('loginRedirectUrl'); // Clean up after use
+                    navigate(redirectUrl);
+                } else {
+                    navigate('/profile'); // Default redirect if none is set
+                }
+                // 👆 END OF NEW LOGIC
             },
             (error) => {
                 const resMessage = (error.response?.data?.message) || error.response?.data || error.message || error.toString();
@@ -29,9 +37,9 @@ const Login = ({ onLoginSuccess }) => {
     };
 
     return (
+        // ... The rest of your Login JSX remains exactly the same ...
         <div className="bg-gray-100 flex items-center justify-center min-h-screen p-4 font-sans">
             <div className="relative w-full max-w-4xl min-h-[70vh] bg-white rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
-                {/* Left decorative panel */}
                 <div className="relative bg-indigo-600 w-full md:w-1/2 h-64 md:h-auto p-8 text-white flex flex-col justify-between">
                     <div className="relative z-10">
                         <h1 className="text-3xl font-bold">MyBeez</h1>
@@ -41,8 +49,6 @@ const Login = ({ onLoginSuccess }) => {
                         <p className="mt-4 text-indigo-200">Join a community of Hosts and Explorers.</p>
                     </div>
                 </div>
-
-                {/* Right form panel */}
                 <div className="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
                     <div>
                         <h2 className="text-3xl font-bold text-gray-800 mb-2">Welcome Back!</h2>

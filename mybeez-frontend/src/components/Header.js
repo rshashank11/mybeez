@@ -9,7 +9,6 @@ const CartIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/20
 const WishlistIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>;
 const ProfileIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}><path strokeLinecap="round" strokeLinejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" /></svg>;
 
-// The component receives currentUser and onLogout props from App.js
 const Header = ({ currentUser, onLogout }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -25,6 +24,13 @@ const Header = ({ currentUser, onLogout }) => {
         setIsProfileOpen(false);
     };
 
+    const renderHostLink = (isMobile = false) => {
+        if (currentUser && currentUser.role === 'ROLE_HOST') {
+            return <NavLink to="/host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Host Dashboard</NavLink>;
+        } else {
+            return <NavLink to="/become-a-host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Become a Host</NavLink>;
+        }
+    };
     return (
         <header className="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
             <nav className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
@@ -32,15 +38,13 @@ const Header = ({ currentUser, onLogout }) => {
                     <img src="/images/Mybeez.png" alt="MyBeez Logo" className="h-8 w-auto" />
                 </Link>
 
-                {/* --- Main Desktop Navigation --- */}
                 <div className="hidden md:flex items-center space-x-8">
                     <NavLink to="/experience" className={navLinkClasses}>Explore</NavLink>
-                    <NavLink to="/host" className={navLinkClasses}>Host</NavLink>
+                    {renderHostLink()}
                     {currentUser && <NavLink to="/my-experiences" className={navLinkClasses}>My Experiences</NavLink>}
                     <NavLink to="/about" className={navLinkClasses}>About</NavLink>
                 </div>
 
-                {/* --- Right-Side Navigation (Conditional) --- */}
                 <div className="hidden md:flex items-center space-x-6">
                     {currentUser ? (
                         <>
@@ -76,18 +80,16 @@ const Header = ({ currentUser, onLogout }) => {
                     )}
                 </div>
 
-                {/* --- Mobile Menu Button --- */}
                 <div className="md:hidden">
                     <button onClick={() => setIsMenuOpen(!isMenuOpen)}>{isMenuOpen ? <CloseIcon /> : <MenuIcon />}</button>
                 </div>
             </nav>
 
-            {/* --- Mobile Menu --- */}
             <AnimatePresence>
                 {isMenuOpen && (
                     <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="md:hidden flex flex-col items-center space-y-2 p-6 bg-white border-t">
                         <NavLink to="/experience" className={mobileNavLinkClasses} onClick={closeAllMenus}>Explore</NavLink>
-                        <NavLink to="/host" className={mobileNavLinkClasses} onClick={closeAllMenus}>Host</NavLink>
+                        {renderHostLink(true)}
                         <NavLink to="/about" className={mobileNavLinkClasses} onClick={closeAllMenus}>About</NavLink>
                         <hr className="w-full my-2" />
                         {currentUser ? (
