@@ -24,8 +24,8 @@ INSERT INTO users (
     created_at, updated_at, registration_date,
     active, banned, deleted
 ) VALUES
-      (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/yoga1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (2, 'James', 'Brown', 'james@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'HOST', 'Creative photographer and experienced tour guide.', '/images/photography2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/yoga1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+      (2, 'James', 'Brown', 'james@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Creative photographer and experienced tour guide.', '/images/photography2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
       (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/cooking3.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
       (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
       (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$H3BvQnZIb5X7N0U1tZmUT.RnXcMP79U4oN.4by/zLEJ8ZzfrZdxMW', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
