@@ -5,6 +5,7 @@ import {
     Route,
     Navigate,
     useNavigate,
+    useLocation,
 } from 'react-router-dom';
 
 import Header from './components/Header';
@@ -28,7 +29,7 @@ import HostDashboard from './pages/HostDashboard';
 import CreateExperiencePage from './pages/CreateExperiencePage';
 import HostLayout from './components/HostLayout';
 import CalendarPage from './pages/CalendarPage';
-import InboxPage from './pages/InboxPage';
+import InboxPage from './components/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
 
 // --- Import Admin Components ---
@@ -52,7 +53,11 @@ import AuthService from './services/auth.service';
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
     const navigate = useNavigate();
+    const location = useLocation();
     console.log('Current user:', currentUser);
+
+    const pathsWithoutFooter = ['/messages', '/host/inbox'];
+    const shouldShowFooter = !pathsWithoutFooter.includes(location.pathname);
 
     const handleAuthChange = () => {
         setCurrentUser(AuthService.getCurrentUser());
@@ -84,6 +89,7 @@ function App() {
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
                     <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
+                    <Route path="/messages" element={<InboxPage />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -124,7 +130,7 @@ function App() {
                 </Routes>
             </main>
 
-            <Footer />
+            {shouldShowFooter && <Footer />}
         </div>
     );
 }
