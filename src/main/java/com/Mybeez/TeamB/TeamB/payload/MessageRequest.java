@@ -12,6 +12,5 @@ public class MessageRequest {
     private Long recipientId;
 
     @NotBlank
-    @Size(min = 10, max = 1000)
     private String content;
 }

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { format, isToday, isYesterday, parseISO, isSameDay } from 'date-fns';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import AuthService from '../services/auth.service';
 
 // --- SVG ICONS ---
@@ -17,93 +19,123 @@ const InboxPage = () => {
     const [newMessage, setNewMessage] = useState('');
     const [isLoadingMessages, setIsLoadingMessages] = useState(false);
     const [isSending, setIsSending] = useState(false);
-    const [error, setError] = useState(null);
     const [filter, setFilter] = useState('All');
 
     const currentUser = AuthService.getCurrentUser();
     const messagesEndRef = useRef(null);
 
+    // This effect handles the auto-scrolling
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [selectedConversation?.messages]);
 
+    // This effect fetches the initial list of conversations
     useEffect(() => {
         if (!currentUser) return;
         const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
         axios.get('/api/messages/conversations', { headers })
             .then(response => { setConversations(response.data); })
-            .catch(err => { setError("Could not load your conversations."); });
+            .catch(err => {
+                toast.error("Could not load your conversations.");
+            });
     }, [currentUser, location.state]);
 
     const handleSelectConversation = (convoId) => {
         if (activeConversationId === convoId && !isLoadingMessages) return;
 
-        // Find the conversation data from the list we already have
         const convoDetails = conversations.find(c => c.id === convoId);
         if (!convoDetails) return;
 
         setActiveConversationId(convoId);
-        // Set the conversation details immediately to show the header, but clear old messages
+        setNewMessage('');
         setSelectedConversation({ ...convoDetails, messages: [] });
         setIsLoadingMessages(true);
-        setError(null);
 
         const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
         axios.get(`/api/messages/conversations/${convoId}`, { headers })
             .then(response => {
                 setSelectedConversation(prev => ({
-                    ...prev, // Keep existing data like otherParticipant
-                    messages: response.data.messages || [], // Update only the messages array
+                    ...prev,
+                    messages: response.data.messages || [],
                 }));
             })
             .catch(err => {
-                setError("Could not load messages for this conversation.");
+                toast.error("Could not load messages for this conversation.");
             })
             .finally(() => {
                 setIsLoadingMessages(false);
             });
     };
 
+    // This function handles sending the message
     const handleSendMessage = (e) => {
         e.preventDefault();
         if (!newMessage.trim() || !activeConversationId || isSending) return;
+
         setIsSending(true);
-        const currentConvo = conversations.find(c => c.id === activeConversationId);
-        const recipientId = currentConvo?.otherParticipant?.id;
+
+        const recipientId = selectedConversation?.otherParticipant?.id;
 
         if (!recipientId) {
-            setError("Could not determine the recipient.");
+            toast.error("Could not determine the recipient.");
             setIsSending(false);
             return;
         }
 
         const messageData = { recipientId, content: newMessage };
         const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
+
+        const optimisticMessage = {
+            id: Date.now(),
+            timestamp: new Date().toISOString(),
+            content: newMessage,
+            senderId: currentUser.id,
+        };
+
+        setSelectedConversation(prev => {
+            if (!prev) return null;
+            const updatedMessages = [...(prev.messages || []), optimisticMessage];
+            return { ...prev, messages: updatedMessages };
+        });
+
+        setConversations(prev =>
+            prev.map(c =>
+                c.id === activeConversationId
+                    ? { ...c, lastMessage: optimisticMessage.content, updatedAt: optimisticMessage.timestamp }
+                    : c
+            ).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+        );
+
+        setNewMessage('');
+
         axios.post('/api/messages/send', messageData, { headers })
             .then(response => {
-                const newMsg = response.data;
-
-                if (!newMsg.timestamp) {
-                    newMsg.timestamp = new Date().toISOString();
-                }
+                const realMessageFromServer = response.data;
+                setSelectedConversation(prev => {
+                    if (!prev) return null;
+                    const updatedMessages = prev.messages.map(msg =>
+                        msg.id === optimisticMessage.id ? { ...optimisticMessage, ...realMessageFromServer } : msg
+                    );
+                    return { ...prev, messages: updatedMessages };
+                });
+            })
+            .catch(err => {
+                toast.error("Message failed to send. Please try again.");
+                console.error("Error sending message:", err.response ? err.response.data : err.message);
 
                 setSelectedConversation(prev => {
                     if (!prev) return null;
-                    const updatedMessages = [...(prev.messages || []), newMsg];
-                    return { ...prev, messages: updatedMessages };
+                    const revertedMessages = prev.messages.filter(
+                        msg => msg.id !== optimisticMessage.id
+                    );
+                    return { ...prev, messages: revertedMessages };
                 });
 
-                setConversations(prev =>
-                    prev.map(c =>
-                        c.id === activeConversationId
-                            ? { ...c, lastMessage: newMsg.content, updatedAt: newMsg.timestamp }
-                            : c
-                    ).sort((a, b) => parseISO(b.updatedAt) - parseISO(a.updatedAt))
-                );
-                setNewMessage('');
+                setNewMessage(optimisticMessage.content);
             })
-            .catch(err => setError("Message failed to send."))
-            .finally(() => setIsSending(false));
+            .finally(() => {
+                setIsSending(false);
+            });
     };
 
     if (!currentUser) {
@@ -112,7 +144,18 @@ const InboxPage = () => {
 
     return (
         <div className="flex h-[calc(100vh-80px)] font-sans bg-white text-gray-800">
-            {/* Left Panel: Conversation List */}
+            <ToastContainer
+                position="top-right"
+                autoClose={5000}
+                hideProgressBar={false}
+                newestOnTop={false}
+                closeOnClick
+                rtl={false}
+                pauseOnFocusLoss
+                draggable
+                pauseOnHover
+            />
+
             <aside className="w-full md:w-[448px] flex-shrink-0 border-r border-gray-200 flex flex-col">
                 <header className="p-4 border-b border-gray-200">
                     <h1 className="text-2xl font-bold">Messages</h1>
@@ -130,7 +173,6 @@ const InboxPage = () => {
                 </div>
             </aside>
 
-            {/* Right Panel: Message Area */}
             <main className="hidden md:flex flex-1 flex-col bg-white">
                 {!selectedConversation ? (
                     <div className="flex-grow flex items-center justify-center bg-gray-50">
@@ -159,7 +201,7 @@ const InboxPage = () => {
                                 <div className="space-y-1">
                                     {selectedConversation.messages && selectedConversation.messages.map((msg, index) => {
                                         const prevMsg = selectedConversation.messages[index - 1];
-                                        const showDateSeparator = !prevMsg || !isSameDay(parseISO(msg.timestamp), parseISO(prevMsg.timestamp));
+                                        const showDateSeparator = msg.timestamp && (!prevMsg || !isSameDay(parseISO(msg.timestamp), parseISO(prevMsg.timestamp)));
 
                                         return (
                                             <React.Fragment key={msg.id}>
@@ -185,7 +227,7 @@ const InboxPage = () => {
                                     placeholder="Write a message..."
                                     className="w-full bg-transparent border-none focus:ring-0 focus:outline-none text-base"
                                 />
-                                <button type="submit" className="p-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors disabled:bg-gray-300" disabled={!newMessage.trim() || isSending}>
+                                <button type="submit" aria-label="Send message" className="p-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors disabled:bg-gray-300" disabled={!newMessage.trim() || isSending}>
                                     <SendIcon />
                                 </button>
                             </form>
@@ -200,7 +242,7 @@ const InboxPage = () => {
 // --- Child Components ---
 
 const ConversationSummary = ({ conversation, isActive, onClick }) => {
-    const date = parseISO(conversation.updatedAt);
+    const date = conversation.updatedAt ? parseISO(conversation.updatedAt) : new Date();
     let displayDate;
     if (isToday(date)) {
         displayDate = format(date, 'HH:mm');
@@ -235,6 +277,8 @@ const ConversationSummary = ({ conversation, isActive, onClick }) => {
 };
 
 const MessageBubble = ({ message, isOwnMessage, participant }) => {
+    const timestamp = message.timestamp ? format(parseISO(message.timestamp), 'HH:mm') : '';
+
     return (
         <div className={`group flex flex-col ${isOwnMessage ? 'items-end' : 'items-start'}`}>
             <div className={`max-w-md px-4 py-2.5 rounded-2xl ${
@@ -246,7 +290,7 @@ const MessageBubble = ({ message, isOwnMessage, participant }) => {
             </div>
             <p className="text-xs text-gray-400 mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                 {!isOwnMessage && participant?.firstName && `${participant.firstName} · `}
-                {format(parseISO(message.timestamp), 'HH:mm')}
+                {timestamp}
             </p>
         </div>
     );
