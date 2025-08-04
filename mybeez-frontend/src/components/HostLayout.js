@@ -2,10 +2,10 @@ import React from 'react';
 import { Outlet } from 'react-router-dom'; // Import Outlet!
 import Sidebar from './Sidebar';
 
-const HostLayout = () => {
+const HostLayout = ({ unreadCount }) => {
   return (
     <div className="flex">
-      <Sidebar />
+      <Sidebar unreadCount={unreadCount}/>
       <main className="flex-1 bg-gray-100 h-[90vh]">
         <Outlet />
       </main>

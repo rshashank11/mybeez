@@ -76,8 +76,8 @@ public class MessageService {
             throw new UnauthorizedException("User is not authorized to view this conversation.");
         }
 
-        // When a user views a conversation, mark all messages sent by others as "read".
-        markMessagesAsRead(conversation, userId);
+        // When a user views a conversation, mark all messages sent by others as "read"
+        messageRepository.markMessagesAsReadInConversation(conversationId, userId);
 
         return new ConversationDTO(conversation);
     }

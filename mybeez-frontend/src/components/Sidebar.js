@@ -18,7 +18,7 @@ const experienceLinks = [
   { text: 'Completed Experiences', icon: Archive, to: '/host/experiences/completed' },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ unreadCount }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const timerRef = useRef(null);
 
@@ -49,7 +49,7 @@ const Sidebar = () => {
                     to={link.to}
                     key={link.text}
                     className={({ isActive }) =>
-                        `flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                        `relative flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
                 ${isExpanded ? 'justify-start' : 'justify-center'}
                 ${isActive
                             ? 'bg-blue-100 text-blue-600'
@@ -77,6 +77,11 @@ const Sidebar = () => {
                 >
                   <link.icon className="h-5 w-5 flex-shrink-0" weight="bold" />
                   {isExpanded && <span className="ml-4 truncate">{link.text}</span>}
+                  {link.text === 'Inbox' && unreadCount > 0 && (
+                      <span className="absolute top-1.5 right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white">
+                          {unreadCount > 9 ? '9+' : unreadCount}
+                      </span>
+                  )}
                 </NavLink>
             ))}
           </nav>
