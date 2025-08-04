@@ -3,6 +3,7 @@ package com.Mybeez.TeamB.TeamB.controller;
 import com.Mybeez.TeamB.TeamB.model.Review;
 import com.Mybeez.TeamB.TeamB.repository.ReviewRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.Mybeez.TeamB.TeamB.model.ReviewStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +20,7 @@ public class ReviewController {
 
     @PostMapping
     public ResponseEntity<Review> addReview(@RequestBody Review review) {
-        review.setApproved(false);
+        review.setStatus(ReviewStatus.PENDING);
         Review saved = reviewRepo.save(review);
         return ResponseEntity.ok(saved);
     }

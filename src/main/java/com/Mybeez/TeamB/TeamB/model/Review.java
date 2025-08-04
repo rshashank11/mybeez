@@ -3,6 +3,7 @@ package com.Mybeez.TeamB.TeamB.model;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
+import com.Mybeez.TeamB.TeamB.model.ReviewStatus;
 
 import java.time.LocalDateTime;
 
@@ -25,8 +26,10 @@ public class Review {
 
     private String reviewerName;
 
-    @Column(name = "approved", nullable = false)
-    private Boolean approved = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private ReviewStatus status = ReviewStatus.PENDING;
+
 
 
     @Column(columnDefinition = "TEXT")

@@ -32,16 +32,26 @@ export default function PendingReviews() {
     const handleApprove = async (reviewId) => {
         try {
             const response = await fetch(`http://localhost:8080/api/admin/reviews/${reviewId}/approve`, {
-                method: 'PUT',
+                method: 'PUT'
             });
 
-            if (!response.ok) {
-                throw new Error('Failed to approve review');
-            }
-
+            if (!response.ok) throw new Error('Failed to approve review');
             fetchPendingReviews(page);
         } catch (error) {
             console.error('Error approving review:', error);
+        }
+    };
+
+    const handleReject = async (reviewId) => {
+        try {
+            const response = await fetch(`http://localhost:8080/api/admin/reviews/${reviewId}/reject`, {
+                method: 'PUT'
+            });
+
+            if (!response.ok) throw new Error('Failed to reject review');
+            fetchPendingReviews(page);
+        } catch (error) {
+            console.error('Error rejecting review:', error);
         }
     };
 
@@ -80,26 +90,10 @@ export default function PendingReviews() {
                         </button>
                         {showReviewSubmenu && (
                             <div className="pl-10 mt-1">
-                                <button
-                                    onClick={() => navigate('/admin/reviews')}
-                                    className="text-sm text-gray-600 hover:text-black mb-1 block"
-                                >
-                                    - All Reviews
-                                </button>
-                                <button
-                                    onClick={() => navigate('/admin/reviews/pending')}
-                                    className="text-sm text-gray-600 hover:text-black mb-1 block"
-                                >
-                                    - Pending Reviews
-                                </button>
-                                <button
-                                    onClick={() => navigate('/admin/reviews/approved')}
-                                    className="text-sm text-gray-600 hover:text-black block"
-                                >
-                                    - Approved Reviews
-                                </button>
+                                <button onClick={() => navigate('/admin/reviews')} className="text-sm text-gray-600 hover:text-black mb-1 block">- All Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/pending')} className="text-sm text-gray-600 hover:text-black mb-1 block">- Pending Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/approved')} className="text-sm text-gray-600 hover:text-black block">- Approved Reviews</button>
                             </div>
-
                         )}
                     </div>
                 </div>
@@ -125,11 +119,11 @@ export default function PendingReviews() {
                                         <Calendar size={16} className="inline mr-1" />
                                         Date
                                     </th>
-                                    <th className="py-2 px-4 border-b">Action</th>
+                                    <th className="py-2 px-4 border-b">Actions</th>
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {(reviews.length === 0) ? (
+                                {reviews.length === 0 ? (
                                     <tr>
                                         <td colSpan="7" className="text-center py-4">No pending reviews found.</td>
                                     </tr>
@@ -143,9 +137,8 @@ export default function PendingReviews() {
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
                                             <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
                                             <td className="py-2 px-4 border-b">
-                                                <button onClick={() => handleApprove(review.id)}>
-                                                    Approve
-                                                </button>
+                                                <button onClick={() => handleApprove(review.id)}>Approve</button>
+                                                <button onClick={() => handleReject(review.id)} style={{ marginLeft: '8px' }}>Reject</button>
                                             </td>
                                         </tr>
                                     ))

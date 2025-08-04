@@ -10,7 +10,7 @@ export default function ApprovedReviews() {
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
-    const [showReviewSubmenu, setShowReviewSubmenu] = useState(true);
+    const [showReviewSubmenu, setShowReviewSubmenu] = useState(false);
     const sidebarRef = useRef(null);
     const navigate = useNavigate();
 
@@ -46,7 +46,10 @@ export default function ApprovedReviews() {
 
     return (
         <div className="flex h-screen bg-white">
-            <aside ref={sidebarRef} className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
+            <aside
+                ref={sidebarRef}
+                className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4"
+            >
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     <button onClick={() => navigate('/admin-dashboard')} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
                         <House size={24} />
@@ -64,9 +67,11 @@ export default function ApprovedReviews() {
                         <CheckCircle size={24} />
                         <span className="hidden group-hover:inline text-sm">Approvals</span>
                     </button>
-
                     <div className="w-full">
-                        <button onClick={() => setShowReviewSubmenu(!showReviewSubmenu)} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
+                        <button
+                            onClick={() => setShowReviewSubmenu(!showReviewSubmenu)}
+                            className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded"
+                        >
                             <Star size={24} />
                             <span className="hidden group-hover:inline text-sm flex-grow">Reviews</span>
                             <CaretDown size={16} className={`hidden group-hover:inline transition-transform ${showReviewSubmenu ? 'rotate-180' : ''}`} />
@@ -98,7 +103,10 @@ export default function ApprovedReviews() {
                                     <th className="py-2 px-4 border-b">Experience ID</th>
                                     <th className="py-2 px-4 border-b">Rating</th>
                                     <th className="py-2 px-4 border-b">Comment</th>
-                                    <th className="py-2 px-4 border-b"><Calendar size={16} className="inline mr-1" />Date</th>
+                                    <th className="py-2 px-4 border-b">
+                                        <Calendar size={16} className="inline mr-1" />
+                                        Date
+                                    </th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -121,9 +129,21 @@ export default function ApprovedReviews() {
                         </div>
 
                         <div className="mt-4 flex justify-between items-center">
-                            <button disabled={page === 0} onClick={() => setPage(prev => Math.max(prev - 1, 0))} className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300">← Previous</button>
+                            <button
+                                disabled={page === 0}
+                                onClick={() => setPage(prev => Math.max(prev - 1, 0))}
+                                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300"
+                            >
+                                ← Previous
+                            </button>
                             <span className="text-sm">Page {page + 1} of {totalPages}</span>
-                            <button disabled={page + 1 >= totalPages} onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))} className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300">Next →</button>
+                            <button
+                                disabled={page + 1 >= totalPages}
+                                onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))}
+                                className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300"
+                            >
+                                Next →
+                            </button>
                         </div>
                     </>
                 )}

@@ -97,13 +97,14 @@ INSERT INTO experience_session_types (experience_id, session_type) VALUES
                                                                        (6, 'GROUP'), (6, 'PRIVATE');
 
 -- REVIEWS
-INSERT INTO reviews (experience_id, reviewer_name, review_text, rating, created_at, updated_at, approved)
+INSERT INTO reviews (experience_id, reviewer_name, review_text, rating, created_at, updated_at, status)
 VALUES
-    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5, NOW(), NOW(), 0),
-    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4, NOW(), NOW(), 0),
-    (2, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5, NOW(), NOW(), 0),
-    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4, NOW(), NOW(), 0),
-    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5, NOW(), NOW(), 0);
+    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5, NOW(), NOW(), 'PENDING'),
+    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4, NOW(), NOW(), 'PENDING'),
+    (2, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5, NOW(), NOW(), 'PENDING'),
+    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4, NOW(), NOW(), 'PENDING'),
+    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5, NOW(), NOW(), 'PENDING');
+
 
 
 -- WISHLIST
