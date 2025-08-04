@@ -51,6 +51,7 @@ public class MessageService {
                 .conversation(conversation)
                 .sender(sender)
                 .content(messageRequest.getContent())
+                .isRead(false) // Set new messages as unread
                 .build();
 
         return messageRepository.save(message);
@@ -75,6 +76,39 @@ public class MessageService {
             throw new UnauthorizedException("User is not authorized to view this conversation.");
         }
 
+        // When a user views a conversation, mark all messages sent by others as "read".
+        markMessagesAsRead(conversation, userId);
+
         return new ConversationDTO(conversation);
+    }
+
+    /**
+     * Gets the count of all unread messages for a specific user
+     * @param userId The ID of the user.
+     * @return The total number of unread messages.
+     */
+    @Transactional(readOnly = true)
+    public long getUnreadMessageCount(Long userId) {
+        return messageRepository.countUnreadMessagesForUser(userId);
+    }
+
+    /**
+     * Marks all messages in a conversation as read for the given user.
+     * It iterates through messages and sets isRead to true if the message was
+     * sent by someone else.
+     * @param conversation The conversation object.
+     * @param userId The ID of the user viewing the conversation.
+     */
+    private void markMessagesAsRead(Conversation conversation, Long userId) {
+        List<Message> messagesToUpdate = conversation.getMessages().stream()
+                .filter(message -> !message.isRead() && !message.getSender().getId().equals(userId))
+                .collect(Collectors.toList());
+
+        if (!messagesToUpdate.isEmpty()) {
+            for (Message message : messagesToUpdate) {
+                message.setRead(true);
+            }
+            messageRepository.saveAll(messagesToUpdate);
+        }
     }
 }

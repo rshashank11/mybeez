@@ -12,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/messages")
@@ -39,5 +41,16 @@ public class MessageController {
     public ResponseEntity<ConversationDTO> getConversationMessages(@PathVariable Long id, @AuthenticationPrincipal User currentUser) {
         ConversationDTO conversation = messageService.getConversationById(id, currentUser.getId());
         return ResponseEntity.ok(conversation);
+    }
+
+    /**
+     * Endpoint to get the count of unread messages for the currently authenticated user.
+     * @param currentUser The currently logged-in user.
+     * @return A JSON object with the unread message count
+     */
+    @GetMapping("/unread-count")
+    public ResponseEntity<Map<String, Long>> getUnreadMessageCount(@AuthenticationPrincipal User currentUser) {
+        long count = messageService.getUnreadMessageCount(currentUser.getId());
+        return ResponseEntity.ok(Map.of("unreadCount", count));
     }
 }
