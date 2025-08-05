@@ -151,7 +151,7 @@ const InboxPage = ({ onConversationAction }) => {
     }
 
     return (
-        <div className="flex h-[calc(100vh-80px)] font-sans bg-white text-gray-800">
+        <div className="flex h-[calc(100vh-5px)] font-sans bg-white text-gray-800">
             <ToastContainer
                 position="top-right"
                 autoClose={5000}

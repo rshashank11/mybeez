@@ -61,6 +61,8 @@ function App() {
     const pathsWithoutFooter = ['/messages', '/host/inbox'];
     const shouldShowFooter = !pathsWithoutFooter.includes(location.pathname);
 
+    const isHostPage = location.pathname.startsWith('/host');
+
     // Function to fetch the unread count
     const fetchUnreadCount = useCallback(() => {
         //Use the user object directly from AuthService to ensure it's always the most current
@@ -102,7 +104,7 @@ function App() {
 
     return (
         <div className="flex flex-col min-h-screen">
-            <Header currentUser={currentUser} onLogout={logOut} unreadCount={unreadCount}/>
+            {!isHostPage && <Header currentUser={currentUser} onLogout={logOut} unreadCount={unreadCount}/>}
 
             <main className="flex-grow">
                 <Routes>
@@ -144,7 +146,7 @@ function App() {
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
-                        <Route element={<HostLayout unreadCount={unreadCount} />}>
+                        <Route element={<HostLayout unreadCount={unreadCount} onLogout={logOut} />}>
                             <Route index element={<Navigate to="dashboard" replace />} />
                             <Route path="dashboard" element={<HostDashboard />} />
                             <Route path="create-experience" element={<CreateExperiencePage />} />
