@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
@@ -13,6 +13,9 @@ export default function ApprovedReviews() {
     const [showReviewSubmenu, setShowReviewSubmenu] = useState(false);
     const sidebarRef = useRef(null);
     const navigate = useNavigate();
+    const location = useLocation();
+
+    const isActive = (path) => location.pathname === path;
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -51,19 +54,19 @@ export default function ApprovedReviews() {
                 className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4"
             >
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
-                    <button onClick={() => navigate('/admin-dashboard')} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
+                    <button onClick={() => navigate('/admin-dashboard')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin-dashboard') ? 'bg-gray-100 font-semibold' : ''}`}>
                         <House size={24} />
                         <span className="hidden group-hover:inline text-sm">Dashboard</span>
                     </button>
-                    <button onClick={() => navigate('/admin/users')} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
+                    <button onClick={() => navigate('/admin/users')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/users') ? 'bg-gray-100 font-semibold' : ''}`}>
                         <Users size={24} />
                         <span className="hidden group-hover:inline text-sm">Users</span>
                     </button>
-                    <button onClick={() => navigate('/admin/stats')} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
+                    <button onClick={() => navigate('/admin/stats')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/stats') ? 'bg-gray-100 font-semibold' : ''}`}>
                         <ChartBar size={24} />
                         <span className="hidden group-hover:inline text-sm">User Stats</span>
                     </button>
-                    <button onClick={() => navigate('/admin/users-actions')} className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded">
+                    <button onClick={() => navigate('/admin/users-actions')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/users-actions') ? 'bg-gray-100 font-semibold' : ''}`}>
                         <CheckCircle size={24} />
                         <span className="hidden group-hover:inline text-sm">Approvals</span>
                     </button>
@@ -78,9 +81,10 @@ export default function ApprovedReviews() {
                         </button>
                         {showReviewSubmenu && (
                             <div className="pl-10 mt-1">
-                                <button onClick={() => navigate('/admin/reviews')} className="text-sm text-gray-600 hover:text-black block">- All Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/pending')} className="text-sm text-gray-600 hover:text-black block">- Pending Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/approved')} className="text-sm text-gray-600 hover:text-black block">- Approved Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews')} className={`text-sm block ${isActive('/admin/reviews') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- All Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/pending')} className={`text-sm block ${isActive('/admin/reviews/pending') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Pending Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/approved')} className={`text-sm block ${isActive('/admin/reviews/approved') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Approved Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/rejected')} className={`text-sm block ${isActive('/admin/reviews/rejected') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Rejected Reviews</button>
                             </div>
                         )}
                     </div>

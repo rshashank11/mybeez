@@ -94,4 +94,23 @@ public class ReviewManagementController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+    @GetMapping("/rejected")
+    public Page<ReviewManagementDTO> getRejectedReviews(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Page<Review> rejectedReviews = reviewRepository.findByStatus(ReviewStatus.REJECTED, pageable);
+
+        return rejectedReviews.map(r -> new ReviewManagementDTO(
+                r.getId(),
+                r.getReviewerName(),
+                r.getExperience() != null ? r.getExperience().getId() : null,
+                r.getRating(),
+                r.getReviewText(),
+                r.getCreatedAt(),
+                r.getStatus()
+        ));
+    }
+
 }
