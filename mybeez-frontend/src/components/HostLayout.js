@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 
+
 const HostLayout = ({ unreadCount, onLogout }) => {
     return (
         <div className="flex h-screen bg-gray-100">
