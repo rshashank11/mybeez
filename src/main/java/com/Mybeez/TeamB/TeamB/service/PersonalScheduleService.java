@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,11 +22,11 @@ public class PersonalScheduleService {
     private final PersonalScheduleEntryRepository repository;
 
     /**
-     * Get personal schedule entries for a host within date range
+     * Get personal schedule entries for a host within a date range.
      */
     @Transactional(readOnly = true)
     public List<PersonalScheduleEntry> getPersonalEntriesByHostAndDateRange(
-            Long hostId, LocalDateTime startDate, LocalDateTime endDate) {
+            Long hostId, ZonedDateTime startDate, ZonedDateTime endDate) {
 
         log.debug("Fetching personal schedule entries for host {} from {} to {}",
                 hostId, startDate, endDate);
@@ -35,7 +35,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Get all personal schedule entries for a host
+     * Get all personal schedule entries for a host.
      */
     @Transactional(readOnly = true)
     public List<PersonalScheduleEntry> getAllPersonalEntriesByHost(Long hostId) {
@@ -44,7 +44,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Get all personal schedule entries for a host as DTOs
+     * Get all personal schedule entries for a host as DTOs.
      */
     @Transactional(readOnly = true)
     public List<PersonalScheduleResponse> getAllPersonalEntriesByHostAsDTO(Long hostId) {
@@ -55,7 +55,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Get a specific personal schedule entry
+     * Get a specific personal schedule entry by its ID and the host's ID.
      */
     @Transactional(readOnly = true)
     public PersonalScheduleEntry getPersonalEntryById(Long id, Long hostId) {
@@ -67,15 +67,13 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Create a new personal schedule entry
+     * Create a new personal schedule entry.
      */
     public PersonalScheduleEntry createPersonalEntry(Long hostId, PersonalScheduleRequest request) {
         log.info("Creating personal schedule entry for host {}: {}", hostId, request.getTitle());
 
-        // Validate request
         validateScheduleRequest(request);
 
-        // Check for overlapping entries
         List<PersonalScheduleEntry> overlapping = repository.findOverlappingEntriesForNewEntry(
                 hostId, request.getStartTime(), request.getEndTime());
 
@@ -86,7 +84,6 @@ public class PersonalScheduleService {
                     overlapping.get(0).getTitle());
         }
 
-        // Create new entry
         PersonalScheduleEntry entry = PersonalScheduleEntry.builder()
                 .hostId(hostId)
                 .title(request.getTitle().trim())
@@ -102,21 +99,18 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Update an existing personal schedule entry
+     * Update an existing personal schedule entry.
      */
     public PersonalScheduleEntry updatePersonalEntry(Long id, Long hostId,
                                                      PersonalScheduleRequest request) {
         log.info("Updating personal schedule entry {} for host {}", id, hostId);
 
-        // Validate request
         validateScheduleRequest(request);
 
-        // Find existing entry
         PersonalScheduleEntry existing = repository.findByIdAndHostId(id, hostId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Personal schedule entry not found or does not belong to host"));
 
-        // Check for overlapping entries (excluding current entry)
         List<PersonalScheduleEntry> overlapping = repository.findOverlappingEntries(
                 hostId, request.getStartTime(), request.getEndTime(), id);
 
@@ -125,7 +119,6 @@ public class PersonalScheduleService {
                     overlapping.get(0).getTitle());
         }
 
-        // Update entry
         existing.setTitle(request.getTitle().trim());
         existing.setDescription(request.getDescription() != null ? request.getDescription().trim() : null);
         existing.setStartTime(request.getStartTime());
@@ -138,7 +131,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Delete a personal schedule entry
+     * Delete a personal schedule entry.
      */
     public void deletePersonalEntry(Long id, Long hostId) {
         log.info("Deleting personal schedule entry {} for host {}", id, hostId);
@@ -152,10 +145,10 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Check if a time slot is available for a host
+     * Check if a time slot is available for a host.
      */
     @Transactional(readOnly = true)
-    public boolean isTimeSlotAvailable(Long hostId, LocalDateTime startTime, LocalDateTime endTime) {
+    public boolean isTimeSlotAvailable(Long hostId, ZonedDateTime startTime, ZonedDateTime endTime) {
         log.debug("Checking time slot availability for host {} from {} to {}",
                 hostId, startTime, endTime);
 
@@ -169,7 +162,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Delete all personal schedule entries for a host (for cleanup)
+     * Delete all personal schedule entries for a host.
      */
     public void deleteAllPersonalEntriesForHost(Long hostId) {
         log.warn("Deleting all personal schedule entries for host {}", hostId);
@@ -177,7 +170,7 @@ public class PersonalScheduleService {
     }
 
     /**
-     * Validate schedule request
+     * Validates the integrity of the schedule request data.
      */
     private void validateScheduleRequest(PersonalScheduleRequest request) {
         if (request.getStartTime() == null || request.getEndTime() == null) {

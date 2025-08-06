@@ -7,6 +7,7 @@ import com.Mybeez.TeamB.TeamB.payload.CalendarEventResponse;
 import com.Mybeez.TeamB.TeamB.payload.PersonalScheduleRequest;
 import com.Mybeez.TeamB.TeamB.service.AvailabilityService;
 import com.Mybeez.TeamB.TeamB.service.PersonalScheduleService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -16,9 +17,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,14 +35,14 @@ public class CalendarController {
     private final AvailabilityService availabilityService;
 
     /**
-     * Get unified calendar events for the authenticated host
-     * Shows both experience availability slots and personal schedule entries
+     * Get unified calendar events for the authenticated host.
+     * Shows both experience availability slots and personal schedule entries.
      */
     @GetMapping("/events")
     @PreAuthorize("hasRole('HOST')")
     public ResponseEntity<List<CalendarEventResponse>> getCalendarEvents(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
+            @RequestParam("startDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime startDate,
+            @RequestParam("endDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime endDate,
             @AuthenticationPrincipal User currentUser) {
 
         log.info("Calendar request from user: {} (ID: {})", currentUser.getEmail(), currentUser.getId());
@@ -48,22 +50,18 @@ public class CalendarController {
 
         try {
             List<CalendarEventResponse> calendarEvents = new ArrayList<>();
-
-            // Convert LocalDateTime to LocalDate for availability queries
             LocalDate startLocalDate = startDate.toLocalDate();
             LocalDate endLocalDate = endDate.toLocalDate();
-
-            // Get availability slots (experience events) for this host
             List<Availability> availabilities = availabilityService.getAvailabilitiesByHostAndDateRange(
                     currentUser.getId(), startLocalDate, endLocalDate);
 
             log.info("Found {} availability slots", availabilities.size());
 
-            // Convert availabilities to CalendarEventResponse
             availabilities.forEach(availability -> {
-                // Combine date + time to create LocalDateTime
-                LocalDateTime eventStart = LocalDateTime.of(availability.getDate(), availability.getStartTime());
-                LocalDateTime eventEnd = LocalDateTime.of(availability.getDate(), availability.getEndTime());
+                ZonedDateTime eventStart = LocalDateTime.of(availability.getDate(), availability.getStartTime())
+                        .atZone(ZoneId.systemDefault());
+                ZonedDateTime eventEnd = LocalDateTime.of(availability.getDate(), availability.getEndTime())
+                        .atZone(ZoneId.systemDefault());
 
                 CalendarEventResponse eventDTO = CalendarEventResponse.builder()
                         .id(availability.getId())
@@ -79,13 +77,11 @@ public class CalendarController {
                 calendarEvents.add(eventDTO);
             });
 
-            // Get personal schedule entries for this host
             List<PersonalScheduleEntry> personalEntries = personalScheduleService
                     .getPersonalEntriesByHostAndDateRange(currentUser.getId(), startDate, endDate);
 
             log.info("Found {} personal entries", personalEntries.size());
 
-            // Convert personal entries to CalendarEventResponse
             personalEntries.forEach(entry -> {
                 CalendarEventResponse eventDTO = CalendarEventResponse.builder()
                         .id(entry.getId())
@@ -108,7 +104,7 @@ public class CalendarController {
     }
 
     /**
-     * Create a new personal schedule entry for the authenticated host
+     * Create a new personal schedule entry for the authenticated host.
      */
     @PostMapping("/personal-schedule")
     @PreAuthorize("hasRole('HOST')")
@@ -118,28 +114,21 @@ public class CalendarController {
 
         log.info("Creating personal schedule entry for user: {} - {}",
                 currentUser.getEmail(), request.getTitle());
-
         try {
             PersonalScheduleEntry created = personalScheduleService.createPersonalEntry(
                     currentUser.getId(), request);
-
-            log.info("Successfully created personal schedule entry with ID: {}", created.getId());
             return ResponseEntity.status(HttpStatus.CREATED).body(created);
-
         } catch (IllegalArgumentException e) {
-            log.warn("Invalid request for personal schedule entry: {}", e.getMessage());
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         } catch (Exception e) {
             log.error("Error creating personal schedule entry for user {}: {}",
                     currentUser.getId(), e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Internal server error occurred");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error occurred");
         }
     }
 
     /**
-     * Get personal schedule entries only (for management)
+     * Get personal schedule entries only for management purposes.
      */
     @GetMapping("/personal-schedule")
     @PreAuthorize("hasRole('HOST')")
@@ -147,14 +136,10 @@ public class CalendarController {
             @AuthenticationPrincipal User currentUser) {
 
         log.info("Fetching personal schedule for user: {}", currentUser.getEmail());
-
         try {
             List<PersonalScheduleEntry> entries = personalScheduleService
                     .getAllPersonalEntriesByHost(currentUser.getId());
-
-            log.debug("Found {} personal schedule entries for user {}", entries.size(), currentUser.getId());
             return ResponseEntity.ok(entries);
-
         } catch (Exception e) {
             log.error("Error fetching personal schedule for user {}: {}",
                     currentUser.getId(), e.getMessage(), e);
@@ -163,7 +148,7 @@ public class CalendarController {
     }
 
     /**
-     * Delete a personal schedule entry
+     * Delete a personal schedule entry.
      */
     @DeleteMapping("/personal-schedule/{entryId}")
     @PreAuthorize("hasRole('HOST')")
@@ -172,49 +157,36 @@ public class CalendarController {
             @AuthenticationPrincipal User currentUser) {
 
         log.info("Deleting personal schedule entry {} for user: {}", entryId, currentUser.getEmail());
-
         try {
             personalScheduleService.deletePersonalEntry(entryId, currentUser.getId());
-            log.info("Successfully deleted personal schedule entry {}", entryId);
             return ResponseEntity.noContent().build();
-
         } catch (IllegalArgumentException e) {
-            log.warn("Personal schedule entry {} not found for user {}", entryId, currentUser.getId());
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body("Personal schedule entry not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Personal schedule entry not found");
         } catch (SecurityException e) {
-            log.warn("User {} attempted to delete personal schedule entry {} they don't own",
-                    currentUser.getId(), entryId);
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body("You can only delete your own personal schedule entries");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body("You can only delete your own personal schedule entries");
         } catch (Exception e) {
             log.error("Error deleting personal schedule entry {} for user {}: {}",
                     entryId, currentUser.getId(), e.getMessage(), e);
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Internal server error occurred");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error occurred");
         }
     }
 
     /**
-     * Check if a time slot is available (no conflicts with personal schedule)
+     * Check if a time slot is available (no conflicts with personal schedule).
      */
     @GetMapping("/availability-check")
     @PreAuthorize("hasRole('HOST')")
     public ResponseEntity<Boolean> checkTimeSlotAvailability(
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startTime,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+            @RequestParam("startTime") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime startTime,
+            @RequestParam("endTime") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) ZonedDateTime endTime,
             @AuthenticationPrincipal User currentUser) {
 
         log.debug("Checking time slot availability for user {} from {} to {}",
                 currentUser.getId(), startTime, endTime);
-
         try {
             boolean isAvailable = personalScheduleService.isTimeSlotAvailable(
                     currentUser.getId(), startTime, endTime);
-
-            log.debug("Time slot availability check result: {}", isAvailable);
             return ResponseEntity.ok(isAvailable);
-
         } catch (Exception e) {
             log.error("Error checking time slot availability for user {}: {}",
                     currentUser.getId(), e.getMessage(), e);

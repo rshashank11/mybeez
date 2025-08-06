@@ -1,16 +1,17 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom'; // Import Outlet!
+import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 
-const HostLayout = () => {
-  return (
-    <div className="flex">
-      <Sidebar />
-        <main className="flex-1 bg-gray-100 h-[90vh] overflow-y-auto">
-            <Outlet/>
-        </main>
-    </div>
-  );
+
+const HostLayout = ({ unreadCount, onLogout }) => {
+    return (
+        <div className="flex h-screen bg-gray-100">
+            <Sidebar unreadCount={unreadCount} onLogout={onLogout} />
+            <main className="flex-1 overflow-y-auto">
+                <Outlet />
+            </main>
+        </div>
+    );
 };
 
 export default HostLayout;

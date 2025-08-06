@@ -2,7 +2,7 @@ package com.Mybeez.TeamB.TeamB.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 @Entity
 @Table(name = "personal_schedule_entries")
@@ -27,16 +27,16 @@ public class PersonalScheduleEntry {
     private String description;
 
     @Column(name = "start_time", nullable = false)
-    private LocalDateTime startTime;
+    private ZonedDateTime startTime;
 
     @Column(name = "end_time", nullable = false)
-    private LocalDateTime endTime;
+    private ZonedDateTime endTime;
 
     @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
+    private ZonedDateTime createdAt;
 
     @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
+    private ZonedDateTime updatedAt;
 
     // --- Relationship to User (Host) ---
     @ManyToOne(fetch = FetchType.LAZY)
@@ -46,13 +46,13 @@ public class PersonalScheduleEntry {
     // --- Lifecycle Callbacks for Timestamps ---
     @PrePersist
     protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
+        ZonedDateTime now = ZonedDateTime.now();
         this.createdAt = now;
         this.updatedAt = now;
     }
 
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = ZonedDateTime.now();
     }
 }

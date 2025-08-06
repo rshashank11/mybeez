@@ -71,10 +71,21 @@ public class AuthController {
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = tokenProvider.generateToken(authentication);
+
+        // Get the full User object from the authentication principal
+        User currentUser = (User) authentication.getPrincipal();
+
         String role = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority).collect(Collectors.joining());
 
-        return ResponseEntity.ok(new JwtAuthenticationResponse(jwt, role));
+        return ResponseEntity.ok(new JwtAuthenticationResponse(
+                jwt,
+                currentUser.getId(),
+                currentUser.getEmail(),
+                currentUser.getFirstName(),
+                role
+        ));
+
     }
 
 

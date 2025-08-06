@@ -158,7 +158,7 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
 
         const messageData = {
             recipientId: host.id,
-            content: trimmedMessage,
+            content: message.trim(),
         };
         const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
 
@@ -167,11 +167,10 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
                 localStorage.removeItem(localStorageKey);
                 setMessage('');
                 onClose();
-                navigate(`/messages?hostId=${host.id}`);
+                navigate('/messages', { state: { refresh: true } });
             })
             .catch(err => {
                 console.error("Failed to send message:", err);
-                //For now
                 alert("There was an error sending your message. Please try again.");
             });
     };

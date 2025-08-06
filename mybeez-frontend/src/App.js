@@ -1,11 +1,14 @@
-import React, { useState} from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
     BrowserRouter as Router,
     Routes,
     Route,
     Navigate,
     useNavigate,
+    useLocation,
 } from 'react-router-dom';
+import axios from 'axios';
+
 
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -28,7 +31,7 @@ import HostDashboard from './pages/HostDashboard';
 import CreateExperiencePage from './pages/CreateExperiencePage';
 import HostLayout from './components/HostLayout';
 import CalendarPage from './pages/CalendarPage';
-import InboxPage from './pages/InboxPage';
+import InboxPage from './components/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
 
 // --- Import Admin Components ---
@@ -51,23 +54,57 @@ import AuthService from './services/auth.service';
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
+    const [unreadCount, setUnreadCount] = useState(0);
     const navigate = useNavigate();
-    console.log('Current user:', currentUser);
+    const location = useLocation();
 
+    const pathsWithoutFooter = ['/messages', '/host/inbox'];
+    const shouldShowFooter = !pathsWithoutFooter.includes(location.pathname);
+
+    const isHostPage = location.pathname.startsWith('/host');
+
+    // Function to fetch the unread count
+    const fetchUnreadCount = useCallback(() => {
+        //Use the user object directly from AuthService to ensure it's always the most current
+        const user = AuthService.getCurrentUser();
+        if (user) {
+            const headers = { 'Authorization': `Bearer ${user.accessToken}` };
+            axios.get('/api/messages/unread-count', { headers })
+                .then(response => {
+                    setUnreadCount(response.data.unreadCount);
+                })
+                .catch(error => {
+                    // It's common for this to fail if the token expires, so I silence the console error
+                    // console.error("Failed to fetch unread message count:", error);
+                });
+        }
+    }, []);
+
+    useEffect(() => {
+        fetchUnreadCount(); // Fetch immediately on load
+
+        // Set up a timer to poll for new messages every 15 seconds
+        const intervalId = setInterval(fetchUnreadCount, 15000);
+
+        // Clean up the timer when the component unmounts
+        return () => clearInterval(intervalId);
+    }, [fetchUnreadCount]);
     const handleAuthChange = () => {
         setCurrentUser(AuthService.getCurrentUser());
+        // After login/signup immediately fetch the count
+        fetchUnreadCount();
     };
-
     const logOut = (e) => {
         e.preventDefault();
         AuthService.logout();
         setCurrentUser(undefined);
+        setUnreadCount(0);
         navigate("/login");
     };
 
     return (
         <div className="flex flex-col min-h-screen">
-            <Header currentUser={currentUser} onLogout={logOut} />
+            {!isHostPage && <Header currentUser={currentUser} onLogout={logOut} unreadCount={unreadCount}/>}
 
             <main className="flex-grow">
                 <Routes>
@@ -84,6 +121,8 @@ function App() {
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
                     <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
+                    {/* Pass the fetchUnreadCount function to the InboxPage */}
+                    <Route path="/messages" element={<InboxPage onConversationAction={fetchUnreadCount} />} />
 
                     {/* --- Temporarily Unprotected Routes --- */}
                     <Route path="/profile" element={<UserProfilePage />} />
@@ -107,13 +146,13 @@ function App() {
 
                     {/* --- Host Routes --- */}
                     <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
-                        <Route element={<HostLayout />}>
+                        <Route element={<HostLayout unreadCount={unreadCount} onLogout={logOut} />}>
                             <Route index element={<Navigate to="dashboard" replace />} />
                             <Route path="dashboard" element={<HostDashboard />} />
                             <Route path="create-experience" element={<CreateExperiencePage />} />
                             <Route path="edit-experience/:id" element={<CreateExperiencePage />} />
                             <Route path="calendar" element={<CalendarPage />} />
-                            <Route path="inbox" element={<InboxPage />} />
+                            <Route path="inbox" element={<InboxPage onConversationAction={fetchUnreadCount} />} />
                             <Route path="experiences/pending" element={<HostExperiencesPage status="PENDING" />} />
                             <Route path="experiences/approved" element={<HostExperiencesPage status="APPROVED" />} />
                             <Route path="experiences/completed" element={<HostExperiencesPage status="COMPLETED" />} />
@@ -124,7 +163,7 @@ function App() {
                 </Routes>
             </main>
 
-            <Footer />
+            {shouldShowFooter && <Footer />}
         </div>
     );
 }
