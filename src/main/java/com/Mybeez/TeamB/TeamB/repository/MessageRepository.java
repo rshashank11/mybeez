@@ -35,4 +35,8 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     @Modifying
     @Query("UPDATE Message m SET m.isRead = true WHERE m.conversation.id = :conversationId AND m.sender.id <> :userId AND m.isRead = false")
     void markMessagesAsReadInConversation(@Param("conversationId") Long conversationId, @Param("userId") Long userId);
+
+
+     //Efficiently checks if unread messages exist for a user in a specific conversation.
+    boolean existsByConversationIdAndSenderIdNotAndIsReadFalse(Long conversationId, Long userId);
 }

@@ -58,10 +58,12 @@ const InboxPage = ({ onConversationAction }) => {
                     ...prev,
                     messages: response.data.messages || [],
                 }));
-                // Tell App.js to refresh the count after viewing messages
-                if (onConversationAction) {
-                    onConversationAction();
-                }
+                setConversations(prevConversations =>
+                    prevConversations.map(c =>
+                        c.id === convoId ? { ...c, hasUnreadMessages: false } : c
+                    )
+                );
+                if (onConversationAction) { onConversationAction(); }
             })
             .catch(err => {
                 toast.error("Could not load messages for this conversation.");
@@ -122,14 +124,10 @@ const InboxPage = ({ onConversationAction }) => {
                     );
                     return { ...prev, messages: updatedMessages };
                 });
-                //Tell App.js to refresh the count after sending a message
-                if (onConversationAction) {
-                    onConversationAction();
-                }
+                if (onConversationAction) { onConversationAction(); }
             })
             .catch(err => {
                 toast.error("Message failed to send. Please try again.");
-                console.error("Error sending message:", err.response ? err.response.data : err.message);
 
                 setSelectedConversation(prev => {
                     if (!prev) return null;
@@ -145,6 +143,14 @@ const InboxPage = ({ onConversationAction }) => {
                 setIsSending(false);
             });
     };
+
+
+    const filteredConversations = conversations.filter(convo => {
+        if (filter === 'Unread') {
+            return convo.hasUnreadMessages === true;
+        }
+        return true;
+    });
 
     if (!currentUser) {
         return <div className="text-center py-20">Please log in to view your messages.</div>;
@@ -175,8 +181,10 @@ const InboxPage = ({ onConversationAction }) => {
                     </div>
                 </div>
                 <div className="flex-grow overflow-y-auto">
-                    {conversations.map(convo => (
-                        <ConversationSummary key={convo.id} conversation={convo} isActive={activeConversationId === convo.id} onClick={() => handleSelectConversation(convo.id)} />
+                    {filteredConversations.map(convo => (
+                        <ConversationSummary key={convo.id} conversation={convo}
+                                             isActive={activeConversationId === convo.id}
+                                             onClick={() => handleSelectConversation(convo.id)}/>
                     ))}
                 </div>
             </aside>
@@ -260,6 +268,8 @@ const ConversationSummary = ({ conversation, isActive, onClick }) => {
         displayDate = format(date, 'dd/MM/yy');
     }
 
+    const isUnread = conversation.hasUnreadMessages;
+
     return (
         <button
             onClick={onClick}
@@ -275,16 +285,16 @@ const ConversationSummary = ({ conversation, isActive, onClick }) => {
             </div>
             <div className="flex-grow overflow-hidden">
                 <div className="flex justify-between items-start">
-                    <p className="font-semibold text-gray-900 truncate">{conversation.otherParticipant?.firstName}</p>
+                    <p className={`truncate ${isUnread ? 'font-bold text-gray-900' : 'font-semibold text-gray-900'}`}>{conversation.otherParticipant?.firstName}</p>
                     <p className="text-xs text-gray-500 flex-shrink-0 ml-2">{displayDate}</p>
                 </div>
-                <p className="text-sm text-gray-600 truncate mt-1">{conversation.lastMessage}</p>
+                <p className={`text-sm truncate mt-1 ${isUnread ? 'font-bold text-gray-800' : 'text-gray-600'}`}>{conversation.lastMessage}</p>
             </div>
         </button>
     );
 };
 
-const MessageBubble = ({ message, isOwnMessage, participant }) => {
+const MessageBubble = ({message, isOwnMessage, participant}) => {
     const timestamp = message.timestamp ? format(parseISO(message.timestamp), 'HH:mm') : '';
 
     return (

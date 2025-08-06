@@ -61,7 +61,11 @@ public class MessageService {
     public List<ConversationDTO> getConversationsForUser(Long userId) {
         List<Conversation> conversations = conversationRepository.findByParticipantIdOrderByUpdatedAtDesc(userId);
         return conversations.stream()
-                .map(conversation -> new ConversationDTO(conversation, userId))
+                .map(conversation -> {
+                    // For each conversation, check if it has unread messages
+                    boolean hasUnread = messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(conversation.getId(), userId);
+                    return new ConversationDTO(conversation, userId, hasUnread);
+                })
                 .collect(Collectors.toList());
     }
 

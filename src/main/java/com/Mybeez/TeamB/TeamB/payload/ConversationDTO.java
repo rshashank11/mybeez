@@ -17,12 +17,14 @@ public class ConversationDTO {
     private UserSummaryDTO otherParticipant;
     private String lastMessage;
     private LocalDateTime updatedAt;
+    private boolean hasUnreadMessages;
     private List<MessageDTO> messages; // This will be null for the summary view
 
     // Constructor for the conversation list (summary view)
-    public ConversationDTO(Conversation conversation, Long currentUserId) {
+    public ConversationDTO(Conversation conversation, Long currentUserId, boolean hasUnreadMessages) {
         this.id = conversation.getId();
         this.updatedAt = conversation.getUpdatedAt();
+        this.hasUnreadMessages = hasUnreadMessages;
 
         // Find the other person in the chat
         Optional<User> participant = conversation.getParticipants().stream()
