@@ -32,6 +32,10 @@ public class Message {
     @Column(nullable = false, updatable = false)
     private LocalDateTime timestamp;
 
+    // Defaults to false, meaning all new messages are initially unread
+    @Column(name = "is_read", nullable = false)
+    private boolean isRead = false;
+
     @PrePersist
     protected void onTimestamp() {
         this.timestamp = LocalDateTime.now();

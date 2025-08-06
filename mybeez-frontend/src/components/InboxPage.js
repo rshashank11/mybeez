@@ -11,7 +11,7 @@ const SendIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 
 const UserCircleIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-full h-full"><path fillRule="evenodd" d="M18.685 19.097A9.723 9.723 0 0021.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 003.065 7.097A9.716 9.716 0 0012 21.75a9.716 9.716 0 006.685-2.653zm-12.54-1.285A7.486 7.486 0 0112 15a7.486 7.486 0 015.855 2.812A8.224 8.224 0 0112 20.25a8.224 8.224 0 01-5.855-2.438zM15.75 9a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" clipRule="evenodd" /></svg>);
 
 // --- Main Inbox Page Component ---
-const InboxPage = () => {
+const InboxPage = ({ onConversationAction }) => {
     const location = useLocation();
     const [conversations, setConversations] = useState([]);
     const [selectedConversation, setSelectedConversation] = useState(null);
@@ -58,6 +58,12 @@ const InboxPage = () => {
                     ...prev,
                     messages: response.data.messages || [],
                 }));
+                setConversations(prevConversations =>
+                    prevConversations.map(c =>
+                        c.id === convoId ? { ...c, hasUnreadMessages: false } : c
+                    )
+                );
+                if (onConversationAction) { onConversationAction(); }
             })
             .catch(err => {
                 toast.error("Could not load messages for this conversation.");
@@ -118,10 +124,10 @@ const InboxPage = () => {
                     );
                     return { ...prev, messages: updatedMessages };
                 });
+                if (onConversationAction) { onConversationAction(); }
             })
             .catch(err => {
                 toast.error("Message failed to send. Please try again.");
-                console.error("Error sending message:", err.response ? err.response.data : err.message);
 
                 setSelectedConversation(prev => {
                     if (!prev) return null;
@@ -138,12 +144,20 @@ const InboxPage = () => {
             });
     };
 
+
+    const filteredConversations = conversations.filter(convo => {
+        if (filter === 'Unread') {
+            return convo.hasUnreadMessages === true;
+        }
+        return true;
+    });
+
     if (!currentUser) {
         return <div className="text-center py-20">Please log in to view your messages.</div>;
     }
 
     return (
-        <div className="flex h-[calc(100vh-80px)] font-sans bg-white text-gray-800">
+        <div className="flex h-[calc(100vh-5px)] font-sans bg-white text-gray-800">
             <ToastContainer
                 position="top-right"
                 autoClose={5000}
@@ -167,8 +181,10 @@ const InboxPage = () => {
                     </div>
                 </div>
                 <div className="flex-grow overflow-y-auto">
-                    {conversations.map(convo => (
-                        <ConversationSummary key={convo.id} conversation={convo} isActive={activeConversationId === convo.id} onClick={() => handleSelectConversation(convo.id)} />
+                    {filteredConversations.map(convo => (
+                        <ConversationSummary key={convo.id} conversation={convo}
+                                             isActive={activeConversationId === convo.id}
+                                             onClick={() => handleSelectConversation(convo.id)}/>
                     ))}
                 </div>
             </aside>
@@ -252,6 +268,8 @@ const ConversationSummary = ({ conversation, isActive, onClick }) => {
         displayDate = format(date, 'dd/MM/yy');
     }
 
+    const isUnread = conversation.hasUnreadMessages;
+
     return (
         <button
             onClick={onClick}
@@ -267,16 +285,16 @@ const ConversationSummary = ({ conversation, isActive, onClick }) => {
             </div>
             <div className="flex-grow overflow-hidden">
                 <div className="flex justify-between items-start">
-                    <p className="font-semibold text-gray-900 truncate">{conversation.otherParticipant?.firstName}</p>
+                    <p className={`truncate ${isUnread ? 'font-bold text-gray-900' : 'font-semibold text-gray-900'}`}>{conversation.otherParticipant?.firstName}</p>
                     <p className="text-xs text-gray-500 flex-shrink-0 ml-2">{displayDate}</p>
                 </div>
-                <p className="text-sm text-gray-600 truncate mt-1">{conversation.lastMessage}</p>
+                <p className={`text-sm truncate mt-1 ${isUnread ? 'font-bold text-gray-800' : 'text-gray-600'}`}>{conversation.lastMessage}</p>
             </div>
         </button>
     );
 };
 
-const MessageBubble = ({ message, isOwnMessage, participant }) => {
+const MessageBubble = ({message, isOwnMessage, participant}) => {
     const timestamp = message.timestamp ? format(parseISO(message.timestamp), 'HH:mm') : '';
 
     return (

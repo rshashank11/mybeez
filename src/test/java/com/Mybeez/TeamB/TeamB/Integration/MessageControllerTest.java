@@ -113,7 +113,7 @@ class MessageControllerTest {
         mockConversation.setUpdatedAt(LocalDateTime.now());
 
         // Create the DTO using its actual constructor, just like the service does
-        ConversationDTO convoDTO = new ConversationDTO(mockConversation, currentUser.getId());
+        ConversationDTO convoDTO = new ConversationDTO(mockConversation, currentUser.getId(), false);
 
         when(messageService.getConversationsForUser(any(Long.class))).thenReturn(List.of(convoDTO));
 
@@ -164,6 +164,50 @@ class MessageControllerTest {
         // Act, Assert
         mockMvc.perform(get("/api/messages/conversations/{id}", 202L))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser
+    void getUnreadCount_whenAuthenticated_shouldReturnCount() throws Exception {
+        // Arrange
+        User currentUser = new User();
+        currentUser.setId(1L);
+        long unreadCount = 5L;
+
+        when(messageService.getUnreadMessageCount(currentUser.getId())).thenReturn(unreadCount);
+
+        // Act, Assert
+        mockMvc.perform(get("/api/messages/unread-count")
+                        .with(user(currentUser)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.unreadCount", is(5)));
+    }
+
+    @Test
+    void getUnreadCount_whenNotAuthenticated_shouldReturnUnauthorized() throws Exception {
+        // Act, Assert
+        mockMvc.perform(get("/api/messages/unread-count"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void sendMessage_whenInvalidRequestBody_shouldReturnBadRequest() throws Exception {
+        // Arrange
+        User mockUser = new User();
+        mockUser.setId(1L);
+
+        // Create an invalid request (content is blank)
+        MessageRequest request = new MessageRequest();
+        request.setRecipientId(2L);
+        request.setContent(""); // This violates @NotBlank
+
+        // Act, Assert
+        mockMvc.perform(post("/api/messages/send")
+                        .with(user(mockUser))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 }
 
