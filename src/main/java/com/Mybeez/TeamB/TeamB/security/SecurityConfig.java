@@ -75,7 +75,7 @@ public class SecurityConfig {
                                 "/api/admin/reviews"
 
                         ).permitAll()
-
+                        .requestMatchers("/api/calendar/**").hasRole("HOST")
                         // 3) Wishlist calls require a valid JWT
                         .requestMatchers(
                                 "/api/wishlist/**",

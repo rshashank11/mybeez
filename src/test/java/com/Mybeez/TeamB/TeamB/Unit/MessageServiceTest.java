@@ -21,6 +21,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
 import java.util.*;
+import static org.mockito.Mockito.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -212,5 +213,69 @@ class MessageServiceTest {
         assertThrows(EntityNotFoundException.class, () -> {
             messageService.getConversationById(nonExistentId, user1.getId());
         }, "Should throw EntityNotFoundException when conversation does not exist");
+    }
+
+    // Verifies that the `hasUnreadMessages` flag is correctly set on the DTOs
+    @Test
+    void getConversationsForUser_shouldCorrectlySetHasUnreadMessagesFlag() {
+        // ARRANGE
+        // Convo 1 has unread messages, Convo 2 does not
+        Conversation convoWithUnread = Conversation.builder().id(101L).participants(new HashSet<>(Set.of(user1, user2))).messages(List.of(Message.builder().content("unread").build())).build();
+        Conversation convoWithoutUnread = Conversation.builder().id(102L).participants(new HashSet<>(Set.of(user1, user3))).messages(List.of(Message.builder().content("read").build())).build();
+        List<Conversation> conversations = Arrays.asList(convoWithUnread, convoWithoutUnread);
+
+        when(conversationRepository.findByParticipantIdOrderByUpdatedAtDesc(user1.getId())).thenReturn(conversations);
+
+        // Mock the repository check for each conversation
+        when(messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(101L, user1.getId())).thenReturn(true);
+        when(messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(102L, user1.getId())).thenReturn(false);
+
+        // ACT
+        List<ConversationDTO> resultDTOs = messageService.getConversationsForUser(user1.getId());
+
+        // ASSERT
+        assertEquals(2, resultDTOs.size(), "Should return two DTOs");
+
+        ConversationDTO unreadDto = resultDTOs.stream().filter(dto -> dto.getId().equals(101L)).findFirst().orElseThrow();
+        assertTrue(unreadDto.isHasUnreadMessages(), "Conversation 101 should be marked as unread");
+
+        ConversationDTO readDto = resultDTOs.stream().filter(dto -> dto.getId().equals(102L)).findFirst().orElseThrow();
+        assertFalse(readDto.isHasUnreadMessages(), "Conversation 102 should be marked as read");
+    }
+
+
+    // Verifies the important side-effect that when a user gets messages for a
+    // conversation, the messages are marked as read in the database
+    @Test
+    void getConversationById_shouldMarkMessagesAsRead() {
+        // ARRANGE
+        Long conversationId = 200L;
+        Long currentUserId = user1.getId();
+        Conversation conversation = Conversation.builder().id(conversationId).participants(new HashSet<>(Set.of(user1, user2))).messages(new ArrayList<>()).build();
+
+        when(conversationRepository.findById(conversationId)).thenReturn(Optional.of(conversation));
+
+        // ACT
+        messageService.getConversationById(conversationId, currentUserId);
+
+        // ASSERT
+        // Verify that the repository method to mark messages as read was called exactly once with the correct parameters
+        verify(messageRepository, times(1)).markMessagesAsReadInConversation(conversationId, currentUserId);
+    }
+
+
+    // A test to ensure the unread count method is wired correctly to the repository
+    @Test
+    void getUnreadMessageCount_shouldReturnCountFromRepository() {
+        // ARRANGE
+        Long currentUserId = user1.getId();
+        long expectedCount = 5L;
+        when(messageRepository.countUnreadMessagesForUser(currentUserId)).thenReturn(expectedCount);
+
+        // ACT
+        long actualCount = messageService.getUnreadMessageCount(currentUserId);
+
+        // ASSERT
+        assertEquals(expectedCount, actualCount, "The count from the service should match the count from the repository");
     }
 }
