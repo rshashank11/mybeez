@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     List<Review> findByExperienceId(Long experienceId);
+    List<Review> findFirst3ByExperience_Host_IdOrderByCreatedAtDesc(Long hostId);
 }

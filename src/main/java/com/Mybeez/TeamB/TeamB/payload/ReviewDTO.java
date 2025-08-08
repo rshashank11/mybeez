@@ -1,29 +1,23 @@
 package com.Mybeez.TeamB.TeamB.payload;
 
 import lombok.Data;
-import java.time.LocalDateTime;
+import lombok.NoArgsConstructor; // Import NoArgsConstructor
 
 @Data
+@NoArgsConstructor // Add this to generate the default no-argument constructor
 public class ReviewDTO {
     private Long id;
     private String reviewerName;
-    private Long experienceId;
-    private int rating;
+    private String experienceTitle;
     private String reviewText;
-    private LocalDateTime createdAt;
+    private int rating;
 
-    public ReviewDTO(Long id, String reviewerName, Long experienceId, int rating, String reviewText, LocalDateTime createdAt) {
-        this.id = id;
-        this.reviewerName = reviewerName;
-        this.experienceId = experienceId;
-        this.rating = rating;
-        this.reviewText = reviewText;
-        this.createdAt = createdAt;
-    }
 
     public ReviewDTO(String reviewerName, String reviewText, int rating) {
         this.reviewerName = reviewerName;
         this.reviewText = reviewText;
         this.rating = rating;
     }
+
 }
+
