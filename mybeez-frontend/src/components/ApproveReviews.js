@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
-import api from '../services/api'; 
+import api from '../services/api';
 
 export default function ApprovedReviews() {
     const [reviews, setReviews] = useState([]);
