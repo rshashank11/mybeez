@@ -1,30 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import {
-    Trash,
-    Eye,
-    X,
-    Check,
-    DotsThreeVertical,
-    House,
-    Users,
-    ChartBar,
-    Star,
-    CheckCircle
+    Trash, Eye, X, Check, DotsThreeVertical,
+    House, Users, ChartBar, Star, CheckCircle
 } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router-dom';
+import api from '../services/api';
 
 export default function UserActions() {
     const [users, setUsers] = useState([]);
     const [loading, setLoading] = useState(false);
     const [openDropdownId, setOpenDropdownId] = useState(null);
     const navigate = useNavigate();
+
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
         { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
         { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
-
     ];
 
     useEffect(() => {
@@ -34,41 +27,52 @@ export default function UserActions() {
     const fetchUsers = async () => {
         setLoading(true);
         try {
-            const res = await fetch('http://localhost:8080/api/check');
-            const data = await res.json();
-            setUsers((data.content || []).filter(user => !user.deleted));
+            // GET /api/check
+            const { data } = await api.get('/check', { params: { page: 0, size: 100 } });
+            setUsers((data?.content ?? []).filter(u => !u.deleted));
         } catch (err) {
-            console.error(err);
+            const status = err.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch users:', err);
             setUsers([]);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     const handleBanUnban = async (id, isActive) => {
         const action = isActive ? 'ban' : 'unban';
         try {
-            await fetch(`http://localhost:8080/api/check/${id}/${action}`, {
-                method: 'POST'
-            });
+            // POST /api/check/{id}/ban or /unban
+            await api.post(`/check/${id}/${action}`);
+            setOpenDropdownId(null);
             fetchUsers();
         } catch (err) {
-            console.error(err);
+            const status = err.response?.status;
+            if (status === 401 || status === 403) return navigate('/login', { replace: true });
+            console.error(`Failed to ${action} user ${id}:`, err);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this user?")) return;
+        if (!window.confirm('Are you sure you want to delete this user?')) return;
         try {
-            await fetch(`http://localhost:8080/api/check/${id}`, {
-                method: 'DELETE'
-            });
+            // DELETE /api/check/{id}
+            await api.delete(`/check/${id}`);
+            setOpenDropdownId(null);
             fetchUsers();
         } catch (err) {
-            console.error(err);
+            const status = err.response?.status;
+            if (status === 401 || status === 403) return navigate('/login', { replace: true });
+            console.error(`Failed to delete user ${id}:`, err);
         }
     };
 
     const handleViewProfile = (id) => {
+        setOpenDropdownId(null);
         navigate(`/profile/${id}`);
     };
 
@@ -119,9 +123,7 @@ export default function UserActions() {
                                 <td className="py-2 px-4 border">{user.firstName} {user.lastName}</td>
                                 <td className="py-2 px-4 border">{user.email}</td>
                                 <td className="py-2 px-4 border">{user.role}</td>
-                                <td className="py-2 px-4 border">
-                                    {user.active ? 'Active' : 'Inactive'}
-                                </td>
+                                <td className="py-2 px-4 border">{user.active ? 'Active' : 'Inactive'}</td>
                                 <td className="py-2 px-4 border text-center relative">
                                     <button onClick={() => toggleDropdown(user.id)} className="hover:bg-gray-200 p-1 rounded">
                                         <DotsThreeVertical size={20} className="opacity-60" />
@@ -164,6 +166,11 @@ export default function UserActions() {
                                 </td>
                             </tr>
                         ))}
+                        {users.length === 0 && (
+                            <tr>
+                                <td colSpan="6" className="text-center py-4">No users found.</td>
+                            </tr>
+                        )}
                         </tbody>
                     </table>
                 )}

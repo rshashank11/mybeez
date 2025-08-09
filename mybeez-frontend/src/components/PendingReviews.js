@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
+import api from '../services/api';
 
 export default function PendingReviews() {
     const [reviews, setReviews] = useState([]);
@@ -19,41 +20,55 @@ export default function PendingReviews() {
     const fetchPendingReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews/pending?page=${pageNumber}&size=${size}`);
-            if (!response.ok) throw new Error('Failed to fetch pending reviews');
-            const data = await response.json();
-            setReviews(Array.isArray(data.content) ? data.content : []);
-            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
+            // GET /api/admin/reviews/pending?page=&size=
+            const { data } = await api.get('/admin/reviews/pending', {
+                params: { page: pageNumber, size }
+            });
+            setReviews(Array.isArray(data?.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data?.totalPages) ? data.totalPages : 1);
         } catch (error) {
-            console.error(error);
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch pending reviews:', error);
             setReviews([]);
             setTotalPages(1);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     const handleApprove = async (reviewId) => {
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews/${reviewId}/approve`, { method: 'PUT' });
-            if (!response.ok) throw new Error('Failed to approve review');
+            // PUT /api/admin/reviews/{id}/approve
+            await api.put(`/admin/reviews/${reviewId}/approve`);
+            setDropdownOpenId(null);
             fetchPendingReviews(page);
         } catch (error) {
+            const status = error.response?.status;
+            if (status === 401 || status === 403) return navigate('/login', { replace: true });
             console.error('Error approving review:', error);
         }
     };
 
     const handleReject = async (reviewId) => {
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews/${reviewId}/reject`, { method: 'PUT' });
-            if (!response.ok) throw new Error('Failed to reject review');
+            // PUT /api/admin/reviews/{id}/reject
+            await api.put(`/admin/reviews/${reviewId}/reject`);
+            setDropdownOpenId(null);
             fetchPendingReviews(page);
         } catch (error) {
+            const status = error.response?.status;
+            if (status === 401 || status === 403) return navigate('/login', { replace: true });
             console.error('Error rejecting review:', error);
         }
     };
 
     useEffect(() => {
         fetchPendingReviews(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     useEffect(() => {
@@ -149,7 +164,7 @@ export default function PendingReviews() {
                                             <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
-                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
+                                            <td className="py-2 px-4 border-b">{review.createdAt ? new Date(review.createdAt).toLocaleString() : '-'}</td>
                                             <td className="py-2 px-4 border-b dropdown">
                                                 <div className="relative">
                                                     <button onClick={() => setDropdownOpenId(dropdownOpenId === review.id ? null : review.id)} className="px-2 py-1 text-lg">

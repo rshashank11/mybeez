@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
+import api from '../services/api';
 
 export default function ReviewsManagement() {
     const [reviews, setReviews] = useState([]);
@@ -17,21 +18,29 @@ export default function ReviewsManagement() {
     const fetchReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews?page=${pageNumber}&size=${size}`);
-            if (!response.ok) throw new Error('Failed to fetch reviews');
-            const data = await response.json();
-            setReviews(Array.isArray(data.content) ? data.content : []);
-            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
+            // GET /api/admin/reviews?page=...&size=...
+            const { data } = await api.get('/admin/reviews', {
+                params: { page: pageNumber, size }
+            });
+            setReviews(Array.isArray(data?.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data?.totalPages) ? data.totalPages : 1);
         } catch (error) {
-            console.error(error);
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch reviews:', error);
             setReviews([]);
             setTotalPages(1);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     useEffect(() => {
         fetchReviews(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     useEffect(() => {
@@ -41,9 +50,7 @@ export default function ReviewsManagement() {
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     return (
@@ -121,7 +128,7 @@ export default function ReviewsManagement() {
                                             <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
-                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
+                                            <td className="py-2 px-4 border-b">{review.createdAt ? new Date(review.createdAt).toLocaleString() : '-'}</td>
                                         </tr>
                                     ))
                                 )}

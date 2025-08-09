@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, Trash, ChartBar,
+    House, Users, Star, CheckCircle, ChartBar,
     Eye, Envelope, IdentificationCard, Calendar, Check, X
 } from '@phosphor-icons/react';
+import api from '../services/api';
 
 export default function UserManagement() {
     const [users, setUsers] = useState([]);
@@ -23,26 +24,32 @@ export default function UserManagement() {
 
     useEffect(() => {
         fetchUsers(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     const fetchUsers = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/check?page=${pageNumber}&size=${size}`);
-            if (!response.ok) throw new Error('Failed to fetch users');
-            const data = await response.json();
-            setUsers(data.content);
-            setTotalPages(data.totalPages);
+            // NOTE: if api.baseURL = 'http://localhost:8080/api', the path is '/check'
+            const { data } = await api.get('/check', { params: { page: pageNumber, size } });
+            setUsers(data?.content ?? []);
+            setTotalPages(data?.totalPages ?? 1);
         } catch (error) {
-            console.error(error);
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch users:', error);
             setUsers([]);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
-    const handleViewProfile = (id) => {
-        navigate(`/profile/${id}`);
-    };
+    const handleViewProfile = (id) => navigate(`/profile/${id}`);
+
+    const fmt = (v) => (v ? new Date(v).toLocaleString() : '-');
 
     return (
         <div className="flex h-screen bg-white">
@@ -103,9 +110,9 @@ export default function UserManagement() {
                                             <td className="py-2 px-4 border-b">
                                                 {user.active ? <Check size={16} /> : <X size={16} />}
                                             </td>
-                                            <td className="py-2 px-4 border-b">{user.createdAt}</td>
-                                            <td className="py-2 px-4 border-b">{user.updatedAt}</td>
-                                            <td className="py-2 px-4 border-b">{user.registrationDate}</td>
+                                            <td className="py-2 px-4 border-b">{fmt(user.createdAt)}</td>
+                                            <td className="py-2 px-4 border-b">{fmt(user.updatedAt)}</td>
+                                            <td className="py-2 px-4 border-b">{fmt(user.registrationDate)}</td>
                                             <td className="py-2 px-4 border-b break-words">{user.summary || '-'}</td>
                                             <td className="py-2 px-4 border-b">
                                                 <button
@@ -127,7 +134,7 @@ export default function UserManagement() {
                         <div className="mt-4 flex justify-between items-center">
                             <button
                                 disabled={page === 0}
-                                onClick={() => setPage(prev => Math.max(prev - 1, 0))}
+                                onClick={() => setPage((prev) => Math.max(prev - 1, 0))}
                                 className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300"
                             >
                                 ← Previous
@@ -135,7 +142,7 @@ export default function UserManagement() {
                             <span className="text-sm">Page {page + 1} of {totalPages}</span>
                             <button
                                 disabled={page + 1 >= totalPages}
-                                onClick={() => setPage(prev => Math.min(prev + 1, totalPages - 1))}
+                                onClick={() => setPage((prev) => Math.min(prev + 1, totalPages - 1))}
                                 className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50 hover:bg-gray-300"
                             >
                                 Next →

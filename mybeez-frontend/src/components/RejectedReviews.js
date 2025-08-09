@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
+import api from '../services/api';
 
 export default function RejectedReviews() {
     const [reviews, setReviews] = useState([]);
@@ -20,21 +21,29 @@ export default function RejectedReviews() {
     const fetchRejectedReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews/rejected?page=${pageNumber}&size=${size}`);
-            if (!response.ok) throw new Error('Failed to fetch rejected reviews');
-            const data = await response.json();
-            setReviews(Array.isArray(data.content) ? data.content : []);
-            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
+            // GET /admin/reviews/rejected?page=&size=
+            const { data } = await api.get('/admin/reviews/rejected', {
+                params: { page: pageNumber, size }
+            });
+            setReviews(Array.isArray(data?.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data?.totalPages) ? data.totalPages : 1);
         } catch (error) {
-            console.error(error);
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch rejected reviews:', error);
             setReviews([]);
             setTotalPages(1);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     useEffect(() => {
         fetchRejectedReviews(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     useEffect(() => {
@@ -124,7 +133,7 @@ export default function RejectedReviews() {
                                             <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
-                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
+                                            <td className="py-2 px-4 border-b">{review.createdAt ? new Date(review.createdAt).toLocaleString() : '-'}</td>
                                         </tr>
                                     ))
                                 )}

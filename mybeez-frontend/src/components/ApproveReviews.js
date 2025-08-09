@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {
     House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
 } from '@phosphor-icons/react';
+import api from '../services/api'; 
 
 export default function ApprovedReviews() {
     const [reviews, setReviews] = useState([]);
@@ -30,25 +31,34 @@ export default function ApprovedReviews() {
     const fetchApprovedReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews/approved?page=${pageNumber}&size=${size}`);
-            if (!response.ok) throw new Error('Failed to fetch approved reviews');
-            const data = await response.json();
-            setReviews(Array.isArray(data.content) ? data.content : []);
-            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
+            // GET /admin/reviews/approved?page=&size=
+            const { data } = await api.get('/admin/reviews/approved', {
+                params: { page: pageNumber, size }
+            });
+            setReviews(Array.isArray(data?.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data?.totalPages) ? data.totalPages : 1);
         } catch (error) {
-            console.error(error);
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch approved reviews:', error);
             setReviews([]);
             setTotalPages(1);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     useEffect(() => {
         fetchApprovedReviews(page);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
     return (
         <div className="flex h-screen bg-white">
+            {/* Sidebar */}
             <aside
                 ref={sidebarRef}
                 className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4"
@@ -91,6 +101,7 @@ export default function ApprovedReviews() {
                 </div>
             </aside>
 
+            {/* Main content */}
             <main className="flex-grow p-6 overflow-auto">
                 <h2 className="text-2xl font-semibold mb-6">Approved Reviews</h2>
 
@@ -108,8 +119,7 @@ export default function ApprovedReviews() {
                                     <th className="py-2 px-4 border-b">Rating</th>
                                     <th className="py-2 px-4 border-b">Comment</th>
                                     <th className="py-2 px-4 border-b">
-                                        <Calendar size={16} className="inline mr-1" />
-                                        Date
+                                        <Calendar size={16} className="inline mr-1" /> Date
                                     </th>
                                 </tr>
                                 </thead>
@@ -124,7 +134,7 @@ export default function ApprovedReviews() {
                                             <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
-                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
+                                            <td className="py-2 px-4 border-b">{review.createdAt ? new Date(review.createdAt).toLocaleString() : '-'}</td>
                                         </tr>
                                     ))
                                 )}

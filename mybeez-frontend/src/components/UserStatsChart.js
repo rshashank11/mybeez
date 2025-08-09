@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Trash
+    House, Users, Star, CheckCircle, ChartBar
 } from '@phosphor-icons/react';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell
 } from 'recharts';
+import api from '../services/api';
 
 const COLORS = ['#4F46E5', '#10B981', '#EF4444', '#9CA3AF']; // Indigo, Green, Red, Gray
 
@@ -14,18 +15,28 @@ export default function UserStatsChartPage() {
     const [data, setData] = useState([]);
 
     useEffect(() => {
-        fetch('http://localhost:8080/api/check/stats')
-            .then(res => res.json())
-            .then(stats => {
+        const load = async () => {
+            try {
+                // If api.baseURL = 'http://localhost:8080/api', path is '/check/stats'
+                const { data: stats } = await api.get('/check/stats');
                 setData([
                     { name: 'Active Users', value: stats.activeUsers },
-                    { name: 'Total Users', value: stats.totalUsers },
+                    { name: 'Total Users',  value: stats.totalUsers },
                     { name: 'Banned Users', value: stats.bannedUsers },
                     { name: 'Deleted Users', value: stats.deletedUsers }
                 ]);
-            })
-            .catch(err => console.error('Error fetching stats:', err));
-    }, []);
+            } catch (err) {
+                const status = err.response?.status;
+                if (status === 401 || status === 403) {
+                    navigate('/login', { replace: true });
+                    return;
+                }
+                console.error('Error fetching stats:', err);
+                setData([]); // ensure render fallback
+            }
+        };
+        load();
+    }, [navigate]);
 
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
@@ -33,7 +44,6 @@ export default function UserStatsChartPage() {
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
         { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
         { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
-
     ];
 
     return (
@@ -63,10 +73,7 @@ export default function UserStatsChartPage() {
 
                     {data.length > 0 ? (
                         <ResponsiveContainer width="100%" height={350}>
-                            <BarChart
-                                data={data}
-                                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                            >
+                            <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="name" />
                                 <YAxis allowDecimals={false} />
