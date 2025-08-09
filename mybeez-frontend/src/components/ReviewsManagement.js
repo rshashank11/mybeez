@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
+    House, Users, Star, CheckCircle, ChartBar, Calendar
 } from '@phosphor-icons/react';
 import api from '../services/api';
 
@@ -11,14 +11,11 @@ export default function ReviewsManagement() {
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
-    const [showReviewSubmenu, setShowReviewSubmenu] = useState(false);
-    const submenuRef = useRef(null);
     const navigate = useNavigate();
 
     const fetchReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            // GET /api/admin/reviews?page=...&size=...
             const { data } = await api.get('/admin/reviews', {
                 params: { page: pageNumber, size }
             });
@@ -40,18 +37,7 @@ export default function ReviewsManagement() {
 
     useEffect(() => {
         fetchReviews(page);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
-
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (submenuRef.current && !submenuRef.current.contains(e.target)) {
-                setShowReviewSubmenu(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
 
     return (
         <div className="flex h-screen bg-white">
@@ -59,36 +45,58 @@ export default function ReviewsManagement() {
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     <button onClick={() => navigate('/admin-dashboard')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
                         <House size={24} />
-                        <span className="hidden group-hover:inline text-sm">Dashboard</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Dashboard</span>
                     </button>
                     <button onClick={() => navigate('/admin/users')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
                         <Users size={24} />
-                        <span className="hidden group-hover:inline text-sm">Users</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Users</span>
                     </button>
                     <button onClick={() => navigate('/admin/stats')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
                         <ChartBar size={24} />
-                        <span className="hidden group-hover:inline text-sm">User Stats</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">User Stats</span>
                     </button>
                     <button onClick={() => navigate('/admin/users-actions')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
                         <CheckCircle size={24} />
-                        <span className="hidden group-hover:inline text-sm">Approvals</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Approvals</span>
                     </button>
 
-                    <div className="w-full relative" ref={submenuRef}>
+                    <div className="w-full group/reviews">
                         <button
-                            onClick={() => setShowReviewSubmenu(prev => !prev)}
+                            onClick={() => navigate('/admin/reviews')}
                             className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
                         >
                             <Star size={24} />
-                            <span className="hidden group-hover:inline text-sm flex-grow">Reviews</span>
-                            <CaretDown size={16} className={`hidden group-hover:inline transition-transform ${showReviewSubmenu ? 'rotate-180' : ''}`} />
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">Reviews</span>
                         </button>
-                        {showReviewSubmenu && (
-                            <div className="pl-8 mt-1 space-y-1">
-                                <button onClick={() => navigate('/admin/reviews')} className="text-sm text-gray-600 hover:text-black block">– All Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/pending')} className="text-sm text-gray-600 hover:text-black block">– Pending Reviews</button>
+
+                        <div className="hidden group-hover/reviews:block">
+                            <div className="pl-10 mt-1 space-y-1">
+                                <button
+                                    onClick={() => navigate('/admin/reviews')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - All Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/pending')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Pending Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/approved')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Approved Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/rejected')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Rejected Reviews
+                                </button>
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </aside>

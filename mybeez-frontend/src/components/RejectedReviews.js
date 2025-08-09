@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
+    House, Users, Star, CheckCircle, ChartBar, Calendar
 } from '@phosphor-icons/react';
 import api from '../services/api';
 
@@ -11,8 +11,6 @@ export default function RejectedReviews() {
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
-    const [showReviewSubmenu, setShowReviewSubmenu] = useState(false);
-    const sidebarRef = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -21,7 +19,6 @@ export default function RejectedReviews() {
     const fetchRejectedReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            // GET /admin/reviews/rejected?page=&size=
             const { data } = await api.get('/admin/reviews/rejected', {
                 params: { page: pageNumber, size }
             });
@@ -46,59 +43,82 @@ export default function RejectedReviews() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [page]);
 
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (sidebarRef.current && !sidebarRef.current.contains(event.target)) {
-                setShowReviewSubmenu(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
     return (
         <div className="flex h-screen bg-white">
-            <aside
-                ref={sidebarRef}
-                className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4"
-            >
+            {/* Sidebar (matches the others: hover-only Reviews submenu, hyphen items, one line) */}
+            <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
-                    <button onClick={() => navigate('/admin-dashboard')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin-dashboard') ? 'bg-gray-100 font-semibold' : ''}`}>
+                    <button
+                        onClick={() => navigate('/admin-dashboard')}
+                        className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded transition-colors ${isActive('/admin-dashboard') ? 'bg-gray-100 font-semibold' : ''}`}
+                    >
                         <House size={24} />
-                        <span className="hidden group-hover:inline text-sm">Dashboard</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Dashboard</span>
                     </button>
-                    <button onClick={() => navigate('/admin/users')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/users') ? 'bg-gray-100 font-semibold' : ''}`}>
+                    <button
+                        onClick={() => navigate('/admin/users')}
+                        className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded transition-colors ${isActive('/admin/users') ? 'bg-gray-100 font-semibold' : ''}`}
+                    >
                         <Users size={24} />
-                        <span className="hidden group-hover:inline text-sm">Users</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Users</span>
                     </button>
-                    <button onClick={() => navigate('/admin/stats')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/stats') ? 'bg-gray-100 font-semibold' : ''}`}>
+                    <button
+                        onClick={() => navigate('/admin/stats')}
+                        className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded transition-colors ${isActive('/admin/stats') ? 'bg-gray-100 font-semibold' : ''}`}
+                    >
                         <ChartBar size={24} />
-                        <span className="hidden group-hover:inline text-sm">User Stats</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">User Stats</span>
                     </button>
-                    <button onClick={() => navigate('/admin/users-actions')} className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded ${isActive('/admin/users-actions') ? 'bg-gray-100 font-semibold' : ''}`}>
+                    <button
+                        onClick={() => navigate('/admin/users-actions')}
+                        className={`flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded transition-colors ${isActive('/admin/users-actions') ? 'bg-gray-100 font-semibold' : ''}`}
+                    >
                         <CheckCircle size={24} />
-                        <span className="hidden group-hover:inline text-sm">Approvals</span>
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Approvals</span>
                     </button>
-                    <div className="w-full">
+
+                    {/* Reviews + hover submenu */}
+                    <div className="w-full group/reviews">
                         <button
-                            onClick={() => setShowReviewSubmenu(!showReviewSubmenu)}
-                            className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded"
+                            onClick={() => navigate('/admin/reviews')}
+                            className="flex items-center w-full gap-2 text-gray-700 hover:bg-gray-100 p-2 rounded transition-colors"
                         >
                             <Star size={24} />
-                            <span className="hidden group-hover:inline text-sm flex-grow">Reviews</span>
-                            <CaretDown size={16} className={`hidden group-hover:inline transition-transform ${showReviewSubmenu ? 'rotate-180' : ''}`} />
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap flex-grow">Reviews</span>
                         </button>
-                        {showReviewSubmenu && (
-                            <div className="pl-10 mt-1">
-                                <button onClick={() => navigate('/admin/reviews')} className={`text-sm mb-1 block ${isActive('/admin/reviews') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- All Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/pending')} className={`text-sm mb-1 block ${isActive('/admin/reviews/pending') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Pending Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/approved')} className={`text-sm mb-1 block ${isActive('/admin/reviews/approved') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Approved Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/rejected')} className={`text-sm block ${isActive('/admin/reviews/rejected') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Rejected Reviews</button>
+
+                        <div className="hidden group-hover/reviews:block">
+                            <div className="pl-10 mt-1 space-y-1">
+                                <button
+                                    onClick={() => navigate('/admin/reviews')}
+                                    className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}
+                                >
+                                    - All Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/pending')}
+                                    className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/pending') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}
+                                >
+                                    - Pending Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/approved')}
+                                    className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/approved') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}
+                                >
+                                    - Approved Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/rejected')}
+                                    className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/rejected') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}
+                                >
+                                    - Rejected Reviews
+                                </button>
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </aside>
+
 
             <main className="flex-grow p-6 overflow-auto">
                 <h2 className="text-2xl font-semibold mb-6">Rejected Reviews</h2>

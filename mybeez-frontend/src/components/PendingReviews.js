@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Calendar, CaretDown
+    House, Users, Star, CheckCircle, ChartBar, Calendar
 } from '@phosphor-icons/react';
 import api from '../services/api';
 
@@ -11,16 +11,13 @@ export default function PendingReviews() {
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
-    const [showReviewSubmenu, setShowReviewSubmenu] = useState(true);
     const [dropdownOpenId, setDropdownOpenId] = useState(null);
-    const sidebarRef = useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
 
     const fetchPendingReviews = async (pageNumber) => {
         setLoading(true);
         try {
-            // GET /api/admin/reviews/pending?page=&size=
             const { data } = await api.get('/admin/reviews/pending', {
                 params: { page: pageNumber, size }
             });
@@ -42,7 +39,6 @@ export default function PendingReviews() {
 
     const handleApprove = async (reviewId) => {
         try {
-            // PUT /api/admin/reviews/{id}/approve
             await api.put(`/admin/reviews/${reviewId}/approve`);
             setDropdownOpenId(null);
             fetchPendingReviews(page);
@@ -55,7 +51,6 @@ export default function PendingReviews() {
 
     const handleReject = async (reviewId) => {
         try {
-            // PUT /api/admin/reviews/{id}/reject
             await api.put(`/admin/reviews/${reviewId}/reject`);
             setDropdownOpenId(null);
             fetchPendingReviews(page);
@@ -81,17 +76,11 @@ export default function PendingReviews() {
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
-    const handleSidebarLeave = () => setShowReviewSubmenu(false);
     const isActive = (path) => location.pathname === path;
 
     return (
         <div className="flex h-screen bg-white">
-            {/* Sidebar */}
-            <aside
-                ref={sidebarRef}
-                onMouseLeave={handleSidebarLeave}
-                className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4"
-            >
+            <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     <button onClick={() => navigate('/admin-dashboard')} className={`flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors text-sm ${isActive('/admin-dashboard') ? 'bg-gray-100 font-semibold' : ''}`}>
                         <House size={24} />
@@ -110,27 +99,27 @@ export default function PendingReviews() {
                         <span className="hidden group-hover:inline">Approvals</span>
                     </button>
 
-                    <div className="w-full relative">
+                    <div className="w-full group/reviews">
                         <button
-                            onClick={() => setShowReviewSubmenu(!showReviewSubmenu)}
+                            onClick={() => navigate('/admin/reviews')}
                             className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors text-sm"
                         >
                             <Star size={24} />
                             <span className="hidden group-hover:inline flex-grow">Reviews</span>
-                            <CaretDown size={16} className={`hidden group-hover:inline transition-transform ${showReviewSubmenu ? 'rotate-180' : ''}`} />
                         </button>
 
-                        {showReviewSubmenu && (
+                        <div className="hidden group-hover/reviews:block">
                             <div className="pl-10 mt-1 space-y-1">
-                                <button onClick={() => navigate('/admin/reviews')} className={`block text-sm ${isActive('/admin/reviews') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- All Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/pending')} className={`block text-sm ${isActive('/admin/reviews/pending') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Pending Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/approved')} className={`block text-sm ${isActive('/admin/reviews/approved') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Approved Reviews</button>
-                                <button onClick={() => navigate('/admin/reviews/rejected')} className={`block text-sm ${isActive('/admin/reviews/rejected') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Rejected Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews')} className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- All Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/pending')} className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/pending') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Pending Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/approved')} className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/approved') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Approved Reviews</button>
+                                <button onClick={() => navigate('/admin/reviews/rejected')} className={`block text-sm text-left whitespace-nowrap ${isActive('/admin/reviews/rejected') ? 'text-black font-semibold' : 'text-gray-600 hover:text-black'}`}>- Rejected Reviews</button>
                             </div>
-                        )}
+                        </div>
                     </div>
                 </div>
             </aside>
+
 
             {/* Main content */}
             <main className="flex-grow p-6 overflow-auto">

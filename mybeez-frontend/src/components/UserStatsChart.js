@@ -17,7 +17,6 @@ export default function UserStatsChartPage() {
     useEffect(() => {
         const load = async () => {
             try {
-                // If api.baseURL = 'http://localhost:8080/api', path is '/check/stats'
                 const { data: stats } = await api.get('/check/stats');
                 setData([
                     { name: 'Active Users', value: stats.activeUsers },
@@ -32,7 +31,7 @@ export default function UserStatsChartPage() {
                     return;
                 }
                 console.error('Error fetching stats:', err);
-                setData([]); // ensure render fallback
+                setData([]);
             }
         };
         load();
@@ -42,8 +41,7 @@ export default function UserStatsChartPage() {
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
-        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' }
     ];
 
     return (
@@ -58,9 +56,50 @@ export default function UserStatsChartPage() {
                             className="flex items-center w-full gap-2 text-gray-800 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
                         >
                             {item.icon}
-                            <span className="hidden group-hover:inline text-sm">{item.label}</span>
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">{item.label}</span>
                         </button>
                     ))}
+
+                    {/* Reviews with hover-only submenu (closes on mouse leave) */}
+                    <div className="w-full group/reviews">
+                        <button
+                            onClick={() => navigate('/admin/reviews')}
+                            className="flex items-center w-full gap-2 text-gray-800 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
+                        >
+                            <Star size={24} />
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">Reviews</span>
+                        </button>
+
+                        {/* Subheadings: one per line, prefixed with hyphen */}
+                        <div className="hidden group-hover/reviews:block">
+                            <div className="pl-10 mt-1 space-y-1">
+                                <button
+                                    onClick={() => navigate('/admin/reviews')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - All Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/pending')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Pending Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/approved')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Approved Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/rejected')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Rejected Reviews
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </aside>
 
