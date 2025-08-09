@@ -54,9 +54,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        // 1) Allow ALL OPTIONS requests (so CORS preflight can succeed)
-                        .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
+                        // 1) Allow ALL OPTIONS requests (CORS preflight)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
                         // 2) Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
@@ -68,21 +68,17 @@ public class SecurityConfig {
                                 "/api/test/**",
                                 "/images/**",
                                 "/api/host-onboarding/**",
-                                "/api/stripe-webhook",
-                                "/api/check/**",
-                                "/api/admin/**",
-                                "/api/check/stats",
-                                "/api/admin/reviews"
-
+                                "/api/stripe-webhook"
                         ).permitAll()
-                        .requestMatchers("/api/calendar/**").hasRole("HOST")
-                        // 3) Wishlist calls require a valid JWT
-                        .requestMatchers(
-                                "/api/wishlist/**",
-                                "/api/messages/**"
-                        ).authenticated()
 
-                        // 4) Everything else also authenticated
+                        // 3) ADMIN-ONLY (lock these down)
+                        .requestMatchers("/api/check/**", "/api/admin/**").hasRole("ADMIN")
+
+                        // 4) HOST-ONLY
+                        .requestMatchers("/api/calendar/**").hasRole("HOST")
+
+                        // 5) Authenticated (wishlist/messages) + everything else
+                        .requestMatchers("/api/wishlist/**", "/api/messages/**").authenticated()
                         .anyRequest().authenticated()
                 )
 
