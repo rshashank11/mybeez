@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/reviews")
@@ -44,4 +46,18 @@ public class ReviewController {
         Review saved = reviewRepo.save(review);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
+    @GetMapping("/stats/{experienceId}")
+    public ResponseEntity<Map<String, Object>> getStats(@PathVariable Long experienceId) {
+        Double avg = reviewRepo.findAvgRatingByExperienceId(experienceId);
+        Long count = reviewRepo.countApprovedByExperienceId(experienceId);
+
+        double rounded = Math.round(((avg != null ? avg : 0d) * 10.0)) / 10.0;
+
+        return ResponseEntity.ok(Map.of(
+                "experienceId", experienceId,
+                "avgRating", rounded,
+                "count", count != null ? count : 0L
+        ));
+    }
 }
+

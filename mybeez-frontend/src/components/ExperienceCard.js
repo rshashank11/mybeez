@@ -1,84 +1,82 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import api from "../services/api";
 
 export default function ExperienceCard({ experience }) {
-    console.log(experience)
-    const linkTo = experience.id ? `/experience/${experience.id}` : '#';
+    const linkTo = experience?.id ? `/experience/${experience.id}` : "#";
+    const [avgRating, setAvgRating] = useState(null);
+    const [reviewCount, setReviewCount] = useState(null);
 
-    // Convert the Set<SessionType>
-    const sessionTypesArray = experience.sessionTypes
-        ? Array.from(experience.sessionTypes)
-        : [];
+    useEffect(() => {
+        let ignore = false;
+        if (!experience?.id) return;
+        (async () => {
+            try {
+                const { data } = await api.get(`/reviews/stats/${experience.id}`);
+                if (!ignore) {
+                    setAvgRating(typeof data?.avgRating === "number" ? data.avgRating : 0);
+                    setReviewCount(typeof data?.count === "number" ? data.count : 0);
+                }
+            } catch {
+                if (!ignore) {
+                    setAvgRating(typeof experience?.rating === "number" ? experience.rating : 0);
+                    setReviewCount(Array.isArray(experience?.reviews) ? experience.reviews.length : 0);
+                }
+            }
+        })();
+        return () => { ignore = true; };
+    }, [experience?.id]);
 
-    // Detect whether both types are present
-    const hasGroup = sessionTypesArray.includes('GROUP');
-    const hasPrivate = sessionTypesArray.includes('PRIVATE');
+    const sessionTypesArray = experience?.sessionTypes ? Array.from(experience.sessionTypes) : [];
+    const hasGroup = sessionTypesArray.includes("GROUP");
+    const hasPrivate = sessionTypesArray.includes("PRIVATE");
+    const primarySessionType = sessionTypesArray[0] || experience?.sessionType || "GROUP";
 
-    // Fallback “primary” session type if you only want one displayed
-    const primarySessionType =
-        sessionTypesArray[0] || experience.sessionType || 'GROUP';
+    const displayRating = useMemo(() => {
+        const r = typeof avgRating === "number" ? avgRating : (typeof experience?.rating === "number" ? experience.rating : 0);
+        return Number.isFinite(r) ? r.toFixed(1) : "0.0";
+    }, [avgRating, experience?.rating]);
+
+    const displayCount = useMemo(() => {
+        if (typeof reviewCount === "number") return reviewCount;
+        if (Array.isArray(experience?.reviews)) return experience.reviews.length;
+        return 0;
+    }, [reviewCount, experience?.reviews]);
+
     return (
         <Link to={linkTo} className="block">
-            <div className="bg-white border rounded-xl shadow hover:shadow-xl transform hover:scale-105 transition duration-300 overflow-hidden flex flex-col h-full">
+            <div className="bg-white border rounded-xl shadow hover:shadow-xl transform hover:scale-105 transition duration-300 overflow-hidden flex flex-col h-[420px]">
                 <img
-                    src={
-                        experience.images && experience.images.length > 0
-                            ? experience.images[0]
-                            : 'https://via.placeholder.com/400x250'
-                    }
-                    alt={experience.title || 'Experience image'}
-                    className="w-full h-48 object-cover flex-shrink-0"
+                    src={experience?.images && experience.images.length > 0 ? experience.images[0] : "https://via.placeholder.com/400x250"}
+                    alt={experience?.title || "Experience image"}
+                    className="w-full h-40 object-cover flex-shrink-0"
                     loading="lazy"
                 />
-                <div className="p-4 flex flex-col flex-grow text-gray-800 min-h-[220px]">
-                    <h3 className="text-lg font-semibold mb-1">{experience.title || 'Untitled Experience'}</h3>
-                    <p className="text-sm text-gray-500 mb-2">{experience.location || 'Unknown location'}</p>
-                    <p className="text-sm flex-grow overflow-hidden text-ellipsis max-h-16">{experience.description || 'No description available.'}</p>
+                <div className="p-4 flex flex-col flex-grow text-gray-800">
+                    <h3 className="text-lg font-semibold mb-1">{experience?.title || "Untitled Experience"}</h3>
+                    <p className="text-sm text-gray-500 mb-2">{experience?.location || "Unknown location"}</p>
+                    <p className="text-sm flex-grow overflow-hidden text-ellipsis max-h-16">{experience?.description || "No description available."}</p>
                     <div className="flex items-center text-sm mt-2">
-                        <span className="font-bold text-yellow-500">
-                            {typeof experience.rating === 'number' ? experience.rating.toFixed(1) : '0.0'} ★
-                        </span>
-                        <span className="ml-1 text-gray-500">({experience.reviews.length ?? 0} reviews)</span>
+                        <span className="font-bold text-yellow-500">{displayRating} ★</span>
+                        <span className="ml-1 text-gray-500">({displayCount} reviews)</span>
                     </div>
                     <div className="text-sm mt-2 space-y-1">
                         {hasGroup && hasPrivate ? (
-                            // Show both prices when you have both session types
                             <>
-                                <p>
-                                    <strong>£{experience.groupPricePerPerson ?? 'N/A'}</strong> per person
-                                </p>
-                                <p>
-                                    <strong>£{experience.privatePrice ?? 'N/A'}</strong> per session
-                                </p>
+                                <p><strong>£{experience?.groupPricePerPerson ?? "N/A"}</strong> per person</p>
+                                <p><strong>£{experience?.privatePrice ?? "N/A"}</strong> per session</p>
                             </>
                         ) : (
-                            // Otherwise show the single primary price
                             <p>
                                 <strong>
-                                    £
-                                    {primarySessionType === 'GROUP'
-                                        ? experience.groupPricePerPerson ?? 'N/A'
-                                        : experience.privatePrice ?? 'N/A'}
-                                </strong>{' '}
-                                {primarySessionType === 'GROUP' ? 'per person' : 'per session'}
+                                    £{primarySessionType === "GROUP" ? experience?.groupPricePerPerson ?? "N/A" : experience?.privatePrice ?? "N/A"}
+                                </strong>{" "}
+                                {primarySessionType === "GROUP" ? "per person" : "per session"}
                             </p>
                         )}
-
-                        {/* List all session types available */}
-                        <p>
-                            Session:{' '}
-                            {sessionTypesArray.length > 0
-                                ? sessionTypesArray.join(', ')
-                                : primarySessionType}
-                        </p>
-
-                        {/* Other details */}
-                        <p>Duration: {experience.durationInMinutes ?? 'N/A'} min</p>
-                        <p>
-                            Group size:{' '}
-                            {experience.groupMinAttendees ?? 'N/A'}–
-                            {experience.groupMaxAttendees ?? 'N/A'} people
-                        </p>
+                        <p>Session: {sessionTypesArray.length > 0 ? sessionTypesArray.join(", ") : primarySessionType}</p>
+                        <p>Duration: {experience?.durationInMinutes ?? "N/A"} min</p>
+                        <p>Group size: {experience?.groupMinAttendees ?? "N/A"}–{experience?.groupMaxAttendees ?? "N/A"} people</p>
                     </div>
                 </div>
             </div>
