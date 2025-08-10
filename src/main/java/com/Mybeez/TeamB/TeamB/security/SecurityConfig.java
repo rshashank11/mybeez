@@ -62,7 +62,6 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/api/experiences/**",
                                 "/api/coupons/**",
-                                "/api/reviews/**",
                                 "/api/search/**",
                                 "/api/availability/**",
                                 "/api/test/**",
@@ -77,7 +76,11 @@ public class SecurityConfig {
                         // 4) HOST-ONLY
                         .requestMatchers("/api/calendar/**").hasRole("HOST")
 
-                        // 5) Authenticated (wishlist/messages) + everything else
+                        // 5) Allows post for submission admin approval
+                        .requestMatchers(HttpMethod.GET,  "/api/reviews/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/reviews", "/api/reviews/**").permitAll()
+
+                        // 6) Authenticated (wishlist/messages) + everything else
                         .requestMatchers("/api/wishlist/**", "/api/messages/**").authenticated()
                         .anyRequest().authenticated()
                 )

@@ -6,6 +6,7 @@ import WishlistService from '../services/wishlist.service';
 import AuthService from '../services/auth.service';
 import BookingModal from './BookingModal';
 import MessageHostModal from './MessageHostModal';
+import ReviewModal from './ReviewModal';
 
 // --- SVG ICONS ---
 const StarIcon = ({ className = 'w-5 h-5' }) => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" className={className}><path fillRule="evenodd" d="M8 1.75a.75.75 0 01.692.462l1.41 3.393 3.663.413a.75.75 0 01.416 1.298l-2.734 2.392.733 3.59a.75.75 0 01-1.1.805L8 11.616l-3.28 1.96a.75.75 0 01-1.1-.805l.732-3.59-2.734-2.392a.75.75 0 01.416-1.298l3.663-.413 1.41-3.393A.75.75 0 018 1.75z" clipRule="evenodd" /></svg>);
@@ -178,6 +179,13 @@ const ExperienceDetail = ({ onAuthChange }) => {
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isMessageModalOpen, setIsMessageModalOpen] = useState(false);
+    const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+    const handleReviewModalOpen = () => {
+        setIsReviewModalOpen(true);
+    };
+    const handleReviewModalClose = () => {
+        setIsReviewModalOpen(false);
+    };
 
     // Fetch main experience data
     useEffect(() => {
@@ -323,6 +331,17 @@ const ExperienceDetail = ({ onAuthChange }) => {
                             </aside>
                         </div>
 
+                        {currentUser && (currentUser.role === 'USER' || currentUser.role === 'HOST') && (
+                            <div className="text-center mt-4">
+                                <button
+                                    onClick={handleReviewModalOpen}
+                                    className="px-6 py-3 font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors duration-300"
+                                >
+                                    Leave a Review
+                                </button>
+                            </div>
+                        )}
+
                         <motion.section
                             initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={containerVariants}
                             className="py-16 border-t mt-16">
@@ -356,6 +375,13 @@ const ExperienceDetail = ({ onAuthChange }) => {
                 </motion.main>
             )}
         </AnimatePresence>
+
+            {/* Review Modal */}
+            <ReviewModal
+                experience={experience}
+                isOpen={isReviewModalOpen}  // Use the state to control modal visibility
+                onClose={handleReviewModalClose}  // Close the modal when requested
+            />
 
         {/* --- Render the Modal --- */}
         {experience && (
