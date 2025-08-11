@@ -1,19 +1,22 @@
 package com.Mybeez.TeamB.TeamB.controller;
+
 import com.Mybeez.TeamB.TeamB.model.PasswordResetToken;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.model.UserProfile;
 import com.Mybeez.TeamB.TeamB.model.UserRole;
-import com.Mybeez.TeamB.TeamB.payload.*;
+import com.Mybeez.TeamB.TeamB.payload.JwtAuthenticationResponse;
+import com.Mybeez.TeamB.TeamB.payload.LoginRequest;
+import com.Mybeez.TeamB.TeamB.payload.SignUpRequest;
 import com.Mybeez.TeamB.TeamB.repository.PasswordResetTokenRepository;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import com.Mybeez.TeamB.TeamB.security.JwtTokenProvider;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import jakarta.mail.internet.MimeMessage;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,7 +30,6 @@ import java.util.Date;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -42,7 +44,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
-        Optional<User> optionalUser = userRepository.findByEmail(loginRequest.getEmail());
+        // normalise email to avoid case/whitespace mismatches
+        String email = loginRequest.getEmail().trim().toLowerCase();
+        Optional<User> optionalUser = userRepository.findByEmail(email);
 
         if (optionalUser.isEmpty()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -67,16 +71,20 @@ public class AuthController {
         }
 
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword()));
+                new UsernamePasswordAuthenticationToken(email, loginRequest.getPassword()));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         String jwt = tokenProvider.generateToken(authentication);
 
-        // Get the full User object from the authentication principal
+        // principal is your User entity (implements UserDetails)
         User currentUser = (User) authentication.getPrincipal();
 
+        // return a clean role for the frontend (ADMIN/HOST/USER)
         String role = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority).collect(Collectors.joining());
+                .map(GrantedAuthority::getAuthority)                 // e.g. ROLE_ADMIN
+                .map(a -> a.startsWith("ROLE_") ? a.substring(5) : a) // -> ADMIN
+                .findFirst()
+                .orElse("USER");
 
         return ResponseEntity.ok(new JwtAuthenticationResponse(
                 jwt,
@@ -85,24 +93,38 @@ public class AuthController {
                 currentUser.getFirstName(),
                 role
         ));
-
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<?> me(Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "Not authenticated"));
+        }
+        User u = userRepository.findByEmail(auth.getName()).orElseThrow();
+        return ResponseEntity.ok(Map.of(
+                "id", u.getId(),
+                "email", u.getEmail(),
+                "firstName", u.getFirstName(),
+                "role", u.getRole().name()
+        ));
+    }
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@Valid @RequestBody SignUpRequest signUpRequest) {
-        if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+        String email = signUpRequest.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
             return new ResponseEntity<>(Map.of("message", "Error: Email is already in use!"), HttpStatus.BAD_REQUEST);
         }
 
         User user = new User();
         user.setFirstName(signUpRequest.getFirstName());
         user.setLastName(signUpRequest.getLastName());
-        user.setEmail(signUpRequest.getEmail());
+        user.setEmail(email);
         user.setPasswordHash(passwordEncoder.encode(signUpRequest.getPassword()));
         user.setRole(UserRole.USER);
 
-        // Set the new status and timestamp fields for the user
+        // status + timestamps
         user.setActive(true);
         user.setBanned(false);
         user.setDeleted(false);
@@ -119,10 +141,10 @@ public class AuthController {
         return new ResponseEntity<>(Map.of("message", "User registered successfully!"), HttpStatus.CREATED);
     }
 
-
     @PostMapping("/forgot-password")
     public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
         String email = request.get("email");
+        if (email != null) email = email.trim().toLowerCase();
         Optional<User> userOptional = userRepository.findByEmail(email);
 
         if (userOptional.isPresent()) {
@@ -136,7 +158,7 @@ public class AuthController {
             }
 
             passwordResetToken.setToken(token);
-            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000));
+            passwordResetToken.setExpiryDate(new Date(System.currentTimeMillis() + 3600000)); // 1 hour
             tokenRepository.save(passwordResetToken);
 
             try {

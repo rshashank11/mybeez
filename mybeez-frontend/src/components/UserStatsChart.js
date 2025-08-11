@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar, Trash
+    House, Users, Star, CheckCircle, ChartBar
 } from '@phosphor-icons/react';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell
 } from 'recharts';
+import api from '../services/api';
 
 const COLORS = ['#4F46E5', '#10B981', '#EF4444', '#9CA3AF']; // Indigo, Green, Red, Gray
 
@@ -14,26 +15,33 @@ export default function UserStatsChartPage() {
     const [data, setData] = useState([]);
 
     useEffect(() => {
-        fetch('http://localhost:8080/api/check/stats')
-            .then(res => res.json())
-            .then(stats => {
+        const load = async () => {
+            try {
+                const { data: stats } = await api.get('/check/stats');
                 setData([
                     { name: 'Active Users', value: stats.activeUsers },
-                    { name: 'Total Users', value: stats.totalUsers },
+                    { name: 'Total Users',  value: stats.totalUsers },
                     { name: 'Banned Users', value: stats.bannedUsers },
                     { name: 'Deleted Users', value: stats.deletedUsers }
                 ]);
-            })
-            .catch(err => console.error('Error fetching stats:', err));
-    }, []);
+            } catch (err) {
+                const status = err.response?.status;
+                if (status === 401 || status === 403) {
+                    navigate('/login', { replace: true });
+                    return;
+                }
+                console.error('Error fetching stats:', err);
+                setData([]);
+            }
+        };
+        load();
+    }, [navigate]);
 
     const menuItems = [
         { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
         { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
         { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
-        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
-
+        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' }
     ];
 
     return (
@@ -48,9 +56,50 @@ export default function UserStatsChartPage() {
                             className="flex items-center w-full gap-2 text-gray-800 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
                         >
                             {item.icon}
-                            <span className="hidden group-hover:inline text-sm">{item.label}</span>
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">{item.label}</span>
                         </button>
                     ))}
+
+                    {/* Reviews with hover-only submenu (closes on mouse leave) */}
+                    <div className="w-full group/reviews">
+                        <button
+                            onClick={() => navigate('/admin/reviews')}
+                            className="flex items-center w-full gap-2 text-gray-800 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
+                        >
+                            <Star size={24} />
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">Reviews</span>
+                        </button>
+
+                        {/* Subheadings: one per line, prefixed with hyphen */}
+                        <div className="hidden group-hover/reviews:block">
+                            <div className="pl-10 mt-1 space-y-1">
+                                <button
+                                    onClick={() => navigate('/admin/reviews')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - All Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/pending')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Pending Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/approved')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Approved Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/rejected')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Rejected Reviews
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </aside>
 
@@ -63,10 +112,7 @@ export default function UserStatsChartPage() {
 
                     {data.length > 0 ? (
                         <ResponsiveContainer width="100%" height={350}>
-                            <BarChart
-                                data={data}
-                                margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                            >
+                            <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="name" />
                                 <YAxis allowDecimals={false} />

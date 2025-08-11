@@ -24,12 +24,14 @@ INSERT INTO users (
     created_at, updated_at, registration_date,
     active, banned, deleted
 ) VALUES
-      (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/yoga1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (2, 'James', 'Brown', 'james@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Creative photographer and experienced tour guide.', '/images/photography2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/cooking3.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$H3BvQnZIb5X7N0U1tZmUT.RnXcMP79U4oN.4by/zLEJ8ZzfrZdxMW', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-      (6, 'Shashank', 'Ramesha', 'shashank@gmail.com', '$2a$10$0SaeCTgfwDUvN/i8wpS2B.RBAauHw.7csV6Wg/dWDfycwg92IucrG', 'HOST', 'The main host for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
+    (1, 'Lina', 'Smith', 'lina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Passionate yoga teacher and wellness coach.', '/images/yoga1.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (2, 'James', 'Brown', 'james@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Creative photographer and experienced tour guide.', '/images/photography2.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (3, 'Amina', 'Bennani', 'amina@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Skilled chef specializing in authentic Moroccan cuisine.', '/images/cooking3.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (4, 'John', 'Doe', 'john.doe@example.com', '$2a$10$Pr3sF5a2xW3y4S5b6c7D8e.G9H0i1J2k3L4m5N6o7P8q9R0s1T2u', 'USER', 'Regular user for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOa8cVnM6mEwQzJcV2FsdzjG8y0VY5c5e', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (6, 'Shashank', 'Ramesha', 'shashank@gmail.com', '$2a$10$0SaeCTgfwDUvN/i8wpS2B.RBAauHw.7csV6Wg/dWDfycwg92IucrG', 'HOST', 'The main host for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (7, 'Test', 'User', 'testuser@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'USER', 'Account for login testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (8, 'Test', 'Admin', 'testadmin@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'ADMIN', 'Account for admin login testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
 
 
 -- CATEGORIES
@@ -124,13 +126,15 @@ INSERT INTO experience_session_types (experience_id, session_type) VALUES
                                                                        (6, 'GROUP'), (6, 'PRIVATE');
 
 -- REVIEWS
-INSERT INTO reviews (experience_id, reviewer_name, review_text, rating, created_at, updated_at)
+INSERT INTO reviews (experience_id, reviewer_name, review_text, rating, created_at, updated_at, status)
 VALUES
-    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5, NOW(), NOW()),
-    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4, NOW(), NOW()),
-    (2, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5, NOW(), NOW()),
-    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4, NOW(), NOW()),
-    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5, NOW(), NOW());
+    (1, 'David Chen', 'An amazing and calming yoga session by the sea.', 5, NOW(), NOW(), 'PENDING'),
+    (1, 'Emily Nguyen', 'Loved the peaceful setting and flow.', 4, NOW(), NOW(), 'PENDING'),
+    (2, 'Alex Patel', 'Learned a lot about street photography. Highly recommended!', 5, NOW(), NOW(), 'PENDING'),
+    (3, 'John Smith', 'Authentic Moroccan experience, would go again!', 4, NOW(), NOW(), 'PENDING'),
+    (3, 'Fatima Zahra', 'Incredible food, atmosphere, and instruction.', 5, NOW(), NOW(), 'PENDING');
+
+
 
 -- WISHLIST
 INSERT INTO wishlist_items (user_id, experience_id)

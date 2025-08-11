@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, ChartBar,
-    Calendar
+    House, Users, Star, CheckCircle, ChartBar, Calendar
 } from '@phosphor-icons/react';
+import api from '../services/api';
 
 export default function ReviewsManagement() {
     const [reviews, setReviews] = useState([]);
@@ -13,55 +13,94 @@ export default function ReviewsManagement() {
     const [loading, setLoading] = useState(false);
     const navigate = useNavigate();
 
-    const menuItems = [
-        { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
-        { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
-        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' },
-        { label: 'Reviews', icon: <Star size={24} />, route: '/admin/reviews' }
-    ];
+    const fetchReviews = async (pageNumber) => {
+        setLoading(true);
+        try {
+            const { data } = await api.get('/admin/reviews', {
+                params: { page: pageNumber, size }
+            });
+            setReviews(Array.isArray(data?.content) ? data.content : []);
+            setTotalPages(Number.isInteger(data?.totalPages) ? data.totalPages : 1);
+        } catch (error) {
+            const status = error.response?.status;
+            if (status === 401 || status === 403) {
+                navigate('/login', { replace: true });
+                return;
+            }
+            console.error('Failed to fetch reviews:', error);
+            setReviews([]);
+            setTotalPages(1);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
         fetchReviews(page);
     }, [page]);
 
-    const fetchReviews = async (pageNumber) => {
-        setLoading(true);
-        try {
-            const response = await fetch(`http://localhost:8080/api/admin/reviews?page=${pageNumber}&size=${size}`);
-
-            if (!response.ok) throw new Error('Failed to fetch reviews');
-            const data = await response.json();
-
-            setReviews(Array.isArray(data.content) ? data.content : []);
-            setTotalPages(Number.isInteger(data.totalPages) ? data.totalPages : 1);
-        } catch (error) {
-            console.error(error);
-            setReviews([]);
-            setTotalPages(1);
-        }
-        setLoading(false);
-    };
-
     return (
         <div className="flex h-screen bg-white">
-            {/* Sidebar */}
             <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
-                    {menuItems.map((item, index) => (
+                    <button onClick={() => navigate('/admin-dashboard')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
+                        <House size={24} />
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Dashboard</span>
+                    </button>
+                    <button onClick={() => navigate('/admin/users')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
+                        <Users size={24} />
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Users</span>
+                    </button>
+                    <button onClick={() => navigate('/admin/stats')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
+                        <ChartBar size={24} />
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">User Stats</span>
+                    </button>
+                    <button onClick={() => navigate('/admin/users-actions')} className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors">
+                        <CheckCircle size={24} />
+                        <span className="hidden group-hover:inline text-sm whitespace-nowrap">Approvals</span>
+                    </button>
+
+                    <div className="w-full group/reviews">
                         <button
-                            key={index}
-                            onClick={() => navigate(item.route)}
+                            onClick={() => navigate('/admin/reviews')}
                             className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
                         >
-                            {item.icon}
-                            <span className="hidden group-hover:inline text-sm">{item.label}</span>
+                            <Star size={24} />
+                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">Reviews</span>
                         </button>
-                    ))}
+
+                        <div className="hidden group-hover/reviews:block">
+                            <div className="pl-10 mt-1 space-y-1">
+                                <button
+                                    onClick={() => navigate('/admin/reviews')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - All Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/pending')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Pending Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/approved')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Approved Reviews
+                                </button>
+                                <button
+                                    onClick={() => navigate('/admin/reviews/rejected')}
+                                    className="block w-full text-left text-sm text-gray-700 hover:text-blue-600 whitespace-nowrap"
+                                >
+                                    - Rejected Reviews
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </aside>
 
-            {/* Main content */}
             <main className="flex-grow p-6 overflow-auto">
                 <h2 className="text-2xl font-semibold mb-6">Reviews</h2>
 
@@ -85,7 +124,7 @@ export default function ReviewsManagement() {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {(!reviews || reviews.length === 0) ? (
+                                {reviews.length === 0 ? (
                                     <tr>
                                         <td colSpan="6" className="text-center py-4">No reviews found.</td>
                                     </tr>
@@ -97,7 +136,7 @@ export default function ReviewsManagement() {
                                             <td className="py-2 px-4 border-b">{review.experienceId}</td>
                                             <td className="py-2 px-4 border-b">{review.rating} ★</td>
                                             <td className="py-2 px-4 border-b break-words">{review.reviewText}</td>
-                                            <td className="py-2 px-4 border-b">{new Date(review.createdAt).toLocaleString()}</td>
+                                            <td className="py-2 px-4 border-b">{review.createdAt ? new Date(review.createdAt).toLocaleString() : '-'}</td>
                                         </tr>
                                     ))
                                 )}
@@ -105,7 +144,6 @@ export default function ReviewsManagement() {
                             </table>
                         </div>
 
-                        {/* Pagination */}
                         <div className="mt-4 flex justify-between items-center">
                             <button
                                 disabled={page === 0}

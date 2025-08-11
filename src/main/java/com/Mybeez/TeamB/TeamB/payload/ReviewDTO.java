@@ -12,15 +12,6 @@ public class ReviewDTO {
     private String reviewText;
     private LocalDateTime createdAt;
 
-    public ReviewDTO(Long id, String reviewerName, Long experienceId, int rating, String reviewText, LocalDateTime createdAt) {
-        this.id = id;
-        this.reviewerName = reviewerName;
-        this.experienceId = experienceId;
-        this.rating = rating;
-        this.reviewText = reviewText;
-        this.createdAt = createdAt;
-    }
-
     public ReviewDTO(String reviewerName, String reviewText, int rating) {
         this.reviewerName = reviewerName;
         this.reviewText = reviewText;
