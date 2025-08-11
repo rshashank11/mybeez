@@ -4,6 +4,7 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.model.Image;
 import com.Mybeez.TeamB.TeamB.model.Review;
 import com.Mybeez.TeamB.TeamB.model.SessionType;
+import com.Mybeez.TeamB.TeamB.model.ReviewStatus;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -76,6 +77,8 @@ public class ExperienceDTO {
 
         if (e.getReviews() != null) {
             this.reviews = e.getReviews().stream()
+                    .filter(review -> review.getStatus() == ReviewStatus.APPROVED)
+
                     .sorted(Comparator.comparing(Review::getCreatedAt).reversed())
                     .map(r -> new ReviewDTO(r.getReviewerName(), r.getReviewText(), r.getRating()))
                     .collect(Collectors.toList());

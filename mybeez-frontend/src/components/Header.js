@@ -12,6 +12,16 @@ const MessageIcon = ({ className = 'w-7 h-7' }) => <svg xmlns="http://www.w3.org
 const Header = ({ currentUser, onLogout, unreadCount }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const isAdmin =
+        !!currentUser &&
+        (
+            currentUser.role === 'ROLE_ADMIN' ||
+            currentUser.role === 'ADMIN' ||
+            (Array.isArray(currentUser.roles) && (currentUser.roles.includes('ROLE_ADMIN') || currentUser.roles.includes('ADMIN'))) ||
+            (Array.isArray(currentUser.authorities) && currentUser.authorities.some(a =>
+                a === 'ROLE_ADMIN' || a === 'ADMIN' || a?.authority === 'ROLE_ADMIN' || a?.authority === 'ADMIN'
+            ))
+        );
 
     const navLinkClasses = ({ isActive }) =>
         `font-semibold text-slate-700 hover:text-indigo-600 transition-colors duration-300 relative after:content-[''] after:absolute after:left-0 after:bottom-[-4px] after:w-full after:h-[2px] after:bg-indigo-500 after:scale-x-0 after:origin-left after:transition-transform after:duration-300 ${isActive ? 'text-indigo-600 after:scale-x-100' : 'hover:after:scale-x-100'}`;
@@ -72,6 +82,15 @@ const Header = ({ currentUser, onLogout, unreadCount }) => {
                                     {isProfileOpen && (
                                         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="absolute right-0 mt-3 w-48 bg-white rounded-lg shadow-xl py-2 z-50 border">
                                             <Link to="/profile" onClick={closeAllMenus} className="block px-4 py-2 text-sm text-slate-700 hover:bg-indigo-50">View Profile</Link>
+                                            {isAdmin && (
+                                                <Link
+                                                    to="/admin-dashboard"
+                                                    onClick={closeAllMenus}
+                                                    className="block px-4 py-2 text-sm text-slate-700 hover:bg-indigo-50"
+                                                >
+                                                    Admin Dashboard
+                                                </Link>
+                                            )}
                                             <button onClick={onLogout} className="w-full text-left block px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-50">Logout</button>
                                         </motion.div>
                                     )}
@@ -107,8 +126,18 @@ const Header = ({ currentUser, onLogout, unreadCount }) => {
                                 <NavLink to="/messages" className={mobileNavLinkClasses} onClick={closeAllMenus}>Messages</NavLink>
                                 <NavLink to="/cart" className={mobileNavLinkClasses} onClick={closeAllMenus}>My Cart</NavLink>
                                 <NavLink to="/profile" className={mobileNavLinkClasses} onClick={closeAllMenus}>View Profile</NavLink>
-                                <button onClick={onLogout}
-                                        className="w-full py-3 text-center text-lg font-bold text-red-600">Logout
+
+                                {isAdmin && (
+                                    <NavLink to="/admin-dashboard" className={mobileNavLinkClasses} onClick={closeAllMenus}>
+                                        Admin Dashboard
+                                    </NavLink>
+                                )}
+
+                                <button
+                                    onClick={onLogout}
+                                    className="w-full py-3 text-center text-lg font-bold text-red-600"
+                                >
+                                    Logout
                                 </button>
                             </>
                         ) : (

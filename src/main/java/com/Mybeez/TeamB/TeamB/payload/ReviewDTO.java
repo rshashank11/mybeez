@@ -12,7 +12,6 @@ public class ReviewDTO {
     private String reviewText;
     private int rating;
 
-
     public ReviewDTO(String reviewerName, String reviewText, int rating) {
         this.reviewerName = reviewerName;
         this.reviewText = reviewText;

@@ -9,35 +9,53 @@ const Login = ({ onLoginSuccess }) => {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
 
-    const handleLogin = (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
+        if (loading) return;
         setMessage('');
         setLoading(true);
 
-        AuthService.login(email, password).then(
-            () => {
-                onLoginSuccess();
+        try {
+            const normalisedEmail = email.trim().toLowerCase();
 
-                // 👇 THIS IS THE NEW REDIRECT LOGIC
-                const redirectUrl = sessionStorage.getItem('loginRedirectUrl');
-                if (redirectUrl) {
-                    sessionStorage.removeItem('loginRedirectUrl'); // Clean up after use
-                    navigate(redirectUrl);
-                } else {
-                    navigate('/profile'); // Default redirect if none is set
-                }
-                // 👆 END OF NEW LOGIC
-            },
-            (error) => {
-                const resMessage = (error.response?.data?.message) || error.response?.data || error.message || error.toString();
-                setLoading(false);
-                setMessage(resMessage);
+            // 1) log in
+            const resp = await AuthService.login(normalisedEmail, password);
+            onLoginSuccess?.();
+
+            // 2) get the role (pick ONE of the approaches below)
+            // A) If your AuthService.login returns { role: 'ADMIN' | 'HOST' | 'USER' }
+            const roleFromLogin = resp?.role;
+
+            // B) Otherwise, fetch from /api/auth/me after the token is stored by AuthService
+            const me = roleFromLogin ? null : await AuthService.me();
+            const role = roleFromLogin ?? me?.role;
+
+            // 3) honour any pre-set redirect first (e.g., when a protected route set it)
+            const redirectUrl = sessionStorage.getItem('loginRedirectUrl');
+
+            if (redirectUrl) {
+                sessionStorage.removeItem('loginRedirectUrl');
+                navigate(redirectUrl);
+            } else if (role === 'ADMIN') {
+                navigate('/admin-dashboard');
+            } else if (role === 'HOST') {
+                navigate('/host-dashboard');
+            } else {
+                navigate('/profile'); // your original default
             }
-        );
+        } catch (error) {
+            const resMessage =
+                error.response?.data?.message ||
+                error.response?.data ||
+                error.message ||
+                error.toString();
+            setMessage(resMessage);
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
-        // ... The rest of your Login JSX remains exactly the same ...
         <div className="bg-gray-100 flex items-center justify-center min-h-screen p-4 font-sans">
             <div className="relative w-full max-w-4xl min-h-[70vh] bg-white rounded-2xl shadow-2xl flex flex-col md:flex-row overflow-hidden">
                 <div className="relative bg-indigo-600 w-full md:w-1/2 h-64 md:h-auto p-8 text-white flex flex-col justify-between">
@@ -84,7 +102,11 @@ const Login = ({ onLoginSuccess }) => {
                                 </Link>
                             </div>
                             <div className="mt-8">
-                                <button type="submit" disabled={loading} className="w-full bg-indigo-600 text-white py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400">
+                                <button
+                                    type="submit"
+                                    disabled={loading}
+                                    className="w-full bg-indigo-600 text-white py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-400"
+                                >
                                     {loading ? 'Logging In...' : 'Log In'}
                                 </button>
                             </div>
@@ -106,4 +128,5 @@ const Login = ({ onLoginSuccess }) => {
         </div>
     );
 };
+
 export default Login;

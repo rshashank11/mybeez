@@ -33,17 +33,20 @@ import HostLayout from './components/HostLayout';
 import CalendarPage from './pages/CalendarPage';
 import InboxPage from './components/InboxPage';
 import HostExperiencesPage from './pages/HostExperiencesPage';
-
-// --- Import Admin Components ---
-import Dashboard from "./components/Dashboard";
-
 import BecomeHostPage from './components/BecomeHostPage';
 import HostApplicationForm from './components/HostApplicationForm';
 
+
+// --- Import Admin Components ---
+import Dashboard from "./components/Dashboard";
 import UserManagement from "./components/UserManagement";
 import UserActions from "./components/UserActions";
 import UserStatsChartPage from "./components/UserStatsChart";
 import ReviewsManagement from "./components/ReviewsManagement";
+import ApproveReviews from "./components/ApproveReviews";
+import RejectedReviews from "./components/RejectedReviews";
+import PendingReviews from "./components/PendingReviews";
+
 
 
 // --- Import Other Components ---
@@ -51,6 +54,24 @@ import AboutPage from './pages/AboutPage';
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthService from './services/auth.service';
 
+// --- Admin Protected Routes ---
+const AdminRoute = ({ children }) => {
+    const location = useLocation();
+    const user = AuthService.getCurrentUser();
+
+    // Not logged in → go to login and remember target
+    if (!user?.accessToken) {
+        sessionStorage.setItem('loginRedirectUrl', location.pathname);
+        return <Navigate to="/login" replace />;
+    }
+
+    // Logged in but not admin
+    if (user.role !== 'ADMIN') {
+        return <Navigate to="/" replace />;
+    }
+
+    return children;
+};
 
 function App() {
     const [currentUser, setCurrentUser] = useState(AuthService.getCurrentUser());
@@ -117,7 +138,20 @@ function App() {
                     <Route path="/reset-password" element={<ResetPassword />} />
                     <Route path="/about" element={<AboutPage />} />
 
-                    <Route path="/login" element={currentUser ? <Navigate to="/profile" /> : <Login onLoginSuccess={handleAuthChange} />} />
+                    <Route
+                        path="/login"
+                        element={
+                            currentUser
+                                ? <Navigate to={
+                                    currentUser.role === 'ADMIN'
+                                        ? '/admin-dashboard'
+                                        : currentUser.role === 'HOST'
+                                            ? '/host/dashboard'
+                                            : '/profile'
+                                } />
+                                : <Login onLoginSuccess={handleAuthChange} />
+                        }
+                    />
                     <Route path="/signup" element={currentUser ? <Navigate to="/profile" /> : <SignUp onSignupSuccess={handleAuthChange} />} />
                     <Route path="/confirm-booking" element={<BookingConfirmationPage onAuthChange={handleAuthChange} />} />
 
@@ -129,13 +163,40 @@ function App() {
                     <Route path="/wishlist" element={<WishlistPage />} />
                     <Route path="/cart" element={<PaymentCart />} />
                     <Route path="/verify-identity" element={<VerifyIdentityPage />} />
+                    {/* --- Admin Routes (Protected) --- */}
+                    <Route
+                        path="/admin-dashboard"
+                        element={<AdminRoute><Dashboard /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/users"
+                        element={<AdminRoute><UserManagement /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/users-actions"
+                        element={<AdminRoute><UserActions /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/stats"
+                        element={<AdminRoute><UserStatsChartPage /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/reviews"
+                        element={<AdminRoute><ReviewsManagement /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/reviews/pending"
+                        element={<AdminRoute><PendingReviews /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/reviews/approved"
+                        element={<AdminRoute><ApproveReviews /></AdminRoute>}
+                    />
+                    <Route
+                        path="/admin/reviews/rejected"
+                        element={<AdminRoute><RejectedReviews /></AdminRoute>}
+                    />
 
-                    {/* --- Temporarily Unprotected Admin Routes --- */}
-                    <Route path="/admin-dashboard" element={<Dashboard />} />
-                    <Route path="/admin/users" element={<UserManagement />} />
-                    <Route path="/admin/users-actions" element={<UserActions />} />
-                    <Route path="/admin/stats" element={<UserStatsChartPage/>} />
-                    <Route path="/admin/reviews" element={<ReviewsManagement/>} />
 
 
 
