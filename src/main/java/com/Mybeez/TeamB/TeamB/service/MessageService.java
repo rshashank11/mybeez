@@ -13,6 +13,10 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.Mybeez.TeamB.TeamB.exception.InvalidMessageContentException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -29,9 +33,15 @@ public class MessageService {
     private ConversationRepository conversationRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ContentValidationService contentValidationService;
 
     @Transactional
     public Message sendMessage(MessageRequest messageRequest, Long senderId) {
+        // Validation check
+        if (contentValidationService.isContentInvalid(messageRequest.getContent())) {
+            throw new InvalidMessageContentException("Message contains inappropriate or unsafe content.");
+        }
         // Find the sender and recipient users from DB
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new EntityNotFoundException("Sender not found with id: " + senderId));
