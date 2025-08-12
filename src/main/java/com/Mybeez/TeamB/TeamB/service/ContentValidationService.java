@@ -11,13 +11,13 @@ public class ContentValidationService {
 
     private final List<String> bannedWords;
 
-    // Regex to detect common email and phone number patterns
-    private static final Pattern EMAIL_PATTERN = Pattern.compile(
-            "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b"
-    );
-    private static final Pattern PHONE_PATTERN = Pattern.compile(
-            "(\\b\\d{3}[-.]?\\d{3}[-.]?\\d{4}\\b)|(\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4})"
-    );
+    // Make these public so I can access them from other classes
+    public static final String EMAIL_REGEX_STRING = "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b";
+    public static final String PHONE_REGEX_STRING = "(\\b\\d{3}[-.]?\\d{3}[-.]?\\d{4}\\b)|(\\(\\d{3}\\)\\s*\\d{3}[-.]?\\d{4})";
+
+    private static final Pattern EMAIL_PATTERN = Pattern.compile(EMAIL_REGEX_STRING);
+    private static final Pattern PHONE_PATTERN = Pattern.compile(PHONE_REGEX_STRING);
+
 
     public ContentValidationService(@Value("${profanity.banned-words}") List<String> bannedWords) {
         this.bannedWords = bannedWords;
