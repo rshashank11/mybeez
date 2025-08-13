@@ -49,14 +49,54 @@ const Header = ({ title, rating, reviewsCount, location, duration }) => (
 
 const ImageGallery = ({ images = [] }) => {
     if (!images || images.length === 0) return null;
-    const baseUrl = window.location.origin;
+
     return (
-        <motion.div initial="hidden" animate="visible" variants={containerVariants}
-                    className="grid grid-cols-2 md:grid-cols-4 gap-4 h-[450px]">
-            <motion.div variants={itemVariants} className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[0]}`} alt="Main experience" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>
-            {images[1] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[1]}`} alt="Experience view 2" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
-            {images[2] && <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[2]}`} alt="Experience view 3" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
-            {images[3] && <motion.div variants={itemVariants} className="col-span-2 rounded-2xl overflow-hidden shadow-2xl"><img src={`${baseUrl}${images[3]}`} alt="Experience view 4" className="w-full h-full object-cover transition-transform duration-500 hover:scale-110" /></motion.div>}
+        <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={containerVariants}
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 h-[450px]"
+        >
+            <motion.div
+                variants={itemVariants}
+                className="col-span-2 row-span-2 rounded-2xl overflow-hidden shadow-2xl"
+            >
+                <img
+                    src={images[0]}
+                    alt="Main experience"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                />
+            </motion.div>
+
+            {images[1] && (
+                <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl">
+                    <img
+                        src={images[1]}
+                        alt="Experience view 2"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                    />
+                </motion.div>
+            )}
+
+            {images[2] && (
+                <motion.div variants={itemVariants} className="rounded-2xl overflow-hidden shadow-2xl">
+                    <img
+                        src={images[2]}
+                        alt="Experience view 3"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                    />
+                </motion.div>
+            )}
+
+            {images[3] && (
+                <motion.div variants={itemVariants} className="col-span-2 rounded-2xl overflow-hidden shadow-2xl">
+                    <img
+                        src={images[3]}
+                        alt="Experience view 4"
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+                    />
+                </motion.div>
+            )}
         </motion.div>
     );
 };
