@@ -1,7 +1,8 @@
 import React from 'react';
 import { SpinnerGap, PaperPlaneTilt, Star, FileVideo } from '@phosphor-icons/react';
+import {ToastContainer} from "react-toastify";
 
-const Publish = ({ formData, isSubmitting, onSubmit, onBack }) => {
+const Publish = ({ formData, isSubmitting, onSubmit, onBack, isEditMode }) => {
 
   return (
     <div className="animate-fade-in max-w-3xl">
@@ -103,27 +104,49 @@ const Publish = ({ formData, isSubmitting, onSubmit, onBack }) => {
       </div>
 
       <div className="mt-12 flex justify-between">
-        <button onClick={onBack} disabled={isSubmitting} className="bg-gray-200 text-gray-800 font-semibold py-3 px-6 rounded-lg text-sm">
+        <button onClick={onBack} disabled={isSubmitting}
+                className="bg-gray-200 text-gray-800 font-semibold py-3 px-6 rounded-lg text-sm">
           Back
         </button>
         <button
-          onClick={onSubmit}
-          disabled={isSubmitting}
-          className="bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg text-sm flex items-center justify-center disabled:bg-blue-400"
+            onClick={onSubmit}
+            disabled={isSubmitting}
+            className="bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg text-sm flex items-center justify-center disabled:bg-blue-400"
         >
           {isSubmitting ? (
-            <>
-              <SpinnerGap size={20} className="animate-spin mr-2" />
-              Submitting...
-            </>
+              <>
+                <SpinnerGap size={20} className="animate-spin mr-2"/>
+                {isEditMode ? 'Updating...' : 'Submitting...'}
+              </>
           ) : (
-             <>
-              <PaperPlaneTilt size={20} className="mr-2" />
-               Submit Experience
-             </>
+              <>
+                <PaperPlaneTilt size={20} className="mr-2"/>
+                {isEditMode ? 'Update Experience' : 'Submit Experience'}
+              </>
           )}
         </button>
       </div>
+      <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          rtl={false}
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+          style={{
+            zIndex: 9999,
+            position: 'fixed',
+            top: '20px',
+            right: '20px'
+          }}
+          toastClassName="!z-[9999]"
+          bodyClassName="!z-[9999]"
+      />
+
     </div>
   );
 };

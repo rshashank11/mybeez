@@ -7,43 +7,24 @@ import Photos from '../components/form_steps/Photos';
 import PricingAndAvailability from '../components/form_steps/PricingAndAvailability';
 import Publish from '../components/form_steps/Publish';
 import ExperienceService from '../services/experience.service';
+// Imports the arrayMove utility for reordering.
+import { arrayMove } from '@dnd-kit/sortable';
+import {toast} from "react-toastify";
 
 const CreateExperiencePage = () => {
-  // React Router hook to extract URL parameters.
   const { id } = useParams();
-  console.log('=== URL PARAMS DEBUG ===');
-  console.log('Raw id from useParams:', id);
-  console.log('Type of id:', typeof id);
-  console.log('Current URL:', window.location.href);
-  console.log('Current pathname:', window.location.pathname);
-  // Boolean flag to determine component mode (create vs. edit).
   const isEditMode = !!id;
-
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  // Initial loading state is true only when in edit mode.
   const [isLoading, setIsLoading] = useState(isEditMode);
   const navigate = useNavigate();
   const mainContentRef = useRef(null);
 
   const [masterFormData, setMasterFormData] = useState({
-    basics: {
-      title: '',
-      category: { id: null, name: '' },
-      tags: [],
-    },
-    itinerary: {
-      description: '',
-      location: '',
-      duration: '1',
-    },
+    basics: { title: '', category: { id: null, name: '' }, tags: [] },
+    itinerary: { description: '', location: '', duration: '1' },
     photos: [],
-    pricing: {
-      sessionTypes: [],
-      groupPricePerPerson: '',
-      privatePrice: '',
-      availabilitySlots: [],
-    },
+    pricing: { sessionTypes: [], groupPricePerPerson: '', privatePrice: '', availabilitySlots: [] },
   });
 
   // Effect to scroll the main content area to the top on step change.
@@ -56,10 +37,9 @@ const CreateExperiencePage = () => {
   // Effect to fetch existing experience data when in edit mode.
   useEffect(() => {
     if (isEditMode) {
-      ExperienceService.getExperienceForEdit(parseInt(id,10))
+      ExperienceService.getExperienceForEdit(id)
           .then(response => {
             const exp = response.data;
-            // Populate the form state with the fetched data from the backend DTO.
             setMasterFormData({
               basics: { title: exp.title, category: exp.category, tags: exp.tags || [] },
               itinerary: {
@@ -91,39 +71,11 @@ const CreateExperiencePage = () => {
     }
   }, [id, isEditMode, navigate]);
 
-
   const handleNext = () => currentStep < 5 && setCurrentStep(prev => prev + 1);
   const handleBack = () => currentStep > 1 && setCurrentStep(prev => prev - 1);
 
   const handleMasterChange = (stepName, event) => {
-    console.log('=== handleMasterChange DEBUG ===');
-    console.log('stepName:', stepName);
-    console.log('event:', event);
-    console.log('event.target:', event?.target);
-
-    // Safety check with more specific handling:
-    if (!event) {
-      console.error('No event passed to handleMasterChange!');
-      return;
-    }
-
-    if (!event.target) {
-      console.error('event.target is undefined!');
-      console.error('Event received:', event);
-      return;
-    }
-
-    if (!event.target.name) {
-      console.error('event.target.name is undefined!');
-      console.error('Event target:', event.target);
-      console.error('Available properties:', Object.keys(event.target));
-      return;
-    }
-
     const { name, value } = event.target;
-
-    console.log('Processing valid event - name:', name, 'value:', value);
-
     setMasterFormData(prev => ({
       ...prev,
       [stepName]: { ...prev[stepName], [name]: value },
@@ -137,6 +89,15 @@ const CreateExperiencePage = () => {
     }));
   };
 
+  // This handler is now simplified to only perform the array move,
+  // making it independent of the child component's internal logic.
+  const handlePhotoReorder = (oldIndex, newIndex) => {
+    setMasterFormData((prev) => ({
+      ...prev,
+      photos: arrayMove(prev.photos, oldIndex, newIndex),
+    }));
+  };
+
   const addMediaItem = (itemData) => {
     setMasterFormData(prev => ({
       ...prev,
@@ -144,6 +105,7 @@ const CreateExperiencePage = () => {
     }));
   };
 
+  // This handler correctly removes an item from the photos array by its index.
   const deleteMediaItem = (indexToRemove) => {
     setMasterFormData(prev => ({
       ...prev,
@@ -190,20 +152,31 @@ const CreateExperiencePage = () => {
   const handleFinalSubmit = async () => {
     setIsSubmitting(true);
     try {
-      // Conditional submission logic based on component mode.
+      let successMessage = '';
       if (isEditMode) {
         await ExperienceService.updateExperience(id, masterFormData);
-        alert('Experience updated successfully!');
+        successMessage = 'Experience updated successfully!';
       } else {
         await ExperienceService.createExperience(masterFormData);
-        alert('Experience submitted successfully!');
+        successMessage = 'Experience submitted for approval!';
       }
-      navigate('/host/dashboard');
+
+      toast.success(successMessage);
+
+      // Delays navigation to allow the user to see the success toast.
+      setTimeout(() => {
+        navigate('/host/experiences/pending');
+      }, 4000); // 2000 milliseconds = 2 seconds
+
     } catch (err) {
-      alert('Something went wrong during submission. Please check the console for details.');
-      console.error(err);
+      console.error("Submission failed:", err);
+      const errorMessage = err.response?.data?.message || 'Something went wrong during submission.';
+      toast.error(errorMessage);
     } finally {
-      setIsSubmitting(false);
+      // Delays resetting the submitting state to prevent button re-enabling during the redirect delay.
+      setTimeout(() => {
+        setIsSubmitting(false);
+      }, 4000);
     }
   };
 
@@ -214,7 +187,14 @@ const CreateExperiencePage = () => {
       case 2:
         return <Itinerary formData={masterFormData.itinerary} handleChange={(e) => handleMasterChange('itinerary', e)} onNext={handleNext} onBack={handleBack} />;
       case 3:
-        return <Photos mediaItems={masterFormData.photos} onFileUpload={addMediaItem} onFileRemove={deleteMediaItem} onNext={handleNext} onBack={handleBack} />;
+        return <Photos
+            mediaItems={masterFormData.photos}
+            onFileUpload={addMediaItem}
+            onFileRemove={deleteMediaItem}
+            onPhotoReorder={handlePhotoReorder}
+            onNext={handleNext}
+            onBack={handleBack}
+        />;
       case 4:
         return <PricingAndAvailability formData={masterFormData.pricing} durationInHours={masterFormData.itinerary.duration} handleChange={(e) => handleMasterChange('pricing', e)} handleSessionTypeChange={handleSessionTypeChange} addAvailabilitySlot={addAvailabilitySlot} deleteAvailabilitySlot={deleteAvailabilitySlot} handleUpdateSlot={handleUpdateSlot} onNext={handleNext} onBack={handleBack} />;
       case 5:
@@ -224,12 +204,11 @@ const CreateExperiencePage = () => {
     }
   };
 
-  const totalSteps = 5;
-
-  // Render a loading indicator while fetching data in edit mode.
   if (isLoading) {
     return <div className="flex justify-center items-center h-screen"><p>Loading experience data...</p></div>;
   }
+
+  const totalSteps = 5;
 
   return (
       <div className="flex h-[90vh] bg-white">

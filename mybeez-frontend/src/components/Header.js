@@ -36,6 +36,7 @@ const Header = ({ currentUser, onLogout, unreadCount }) => {
 
     const renderHostLink = (isMobile = false) => {
         if (currentUser && currentUser.role === 'HOST') {
+            console.log(currentUser)
             return <NavLink to="/host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Host Dashboard</NavLink>;
         } else {
             return <NavLink to="/become-a-host" className={isMobile ? mobileNavLinkClasses : navLinkClasses} onClick={closeAllMenus}>Become a Host</NavLink>;
