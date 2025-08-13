@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaStar } from "react-icons/fa";
+import { FaStar, FaCheckCircle } from "react-icons/fa";
 import api from "../services/api";
 import AuthService from "../services/auth.service";
 import UserService from "../services/user.service";
@@ -13,6 +13,8 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
     const [err, setErr] = useState("");
     const [reviewerName, setReviewerName] = useState("");
     const [email, setEmail] = useState("");
+
+    const autoCloseRef = useRef(null);
 
     const fillFromProfile = (p = {}) => {
         const fn = p.firstName?.trim() || "";
@@ -33,11 +35,21 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
         if (auth?.accessToken) {
             UserService.getProfile()
                 .then(res => fillFromProfile(res.data))
-                .catch(() => fillFromProfile({}))
+                .catch(() => fillFromProfile({}));
         } else {
             fillFromProfile({});
         }
     }, [isOpen, currentUser]);
+
+    useEffect(() => {
+        // cleanup any pending auto-close timer when modal unmounts/closes
+        return () => {
+            if (autoCloseRef.current) {
+                clearTimeout(autoCloseRef.current);
+                autoCloseRef.current = null;
+            }
+        };
+    }, []);
 
     const reset = () => {
         setStep(1);
@@ -49,6 +61,7 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
 
     const close = () => {
         if (loading) return;
+        if (autoCloseRef.current) clearTimeout(autoCloseRef.current);
         reset();
         onClose?.();
     };
@@ -63,18 +76,27 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
             setErr("Please select a rating and enter a review.");
             return;
         }
+
         const payload = {
             reviewerName,
             rating,
             reviewText: reviewText.trim(),
             experienceId: experience.id,
         };
+
         setLoading(true);
         try {
             const { data } = await api.post("/reviews", payload);
             onSubmitted?.(data);
-            reset();
-            onClose?.();
+            setLoading(false);
+            setStep(4); // ✅ jump to success slide
+
+            // auto-close after 1.6s
+            if (autoCloseRef.current) clearTimeout(autoCloseRef.current);
+            autoCloseRef.current = setTimeout(() => {
+                reset();
+                onClose?.();
+            }, 1600);
         } catch (e) {
             setErr(e?.response?.data?.message || "Failed to submit review.");
             setLoading(false);
@@ -82,8 +104,14 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
     };
 
     if (!isOpen || !experience) return null;
-
     const isLoggedIn = !!email;
+
+    const steps = [
+        { n: 1, label: "Details" },
+        { n: 2, label: "Review" },
+        { n: 3, label: "Confirm" },
+        { n: 4, label: "Submitted" }, // new success step
+    ];
 
     return (
         <AnimatePresence>
@@ -102,14 +130,20 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                 >
                     <div className="px-6 pt-6 pb-2 border-b border-slate-200">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-2xl font-extrabold text-slate-900">Leave a Review</h2>
+                            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Leave a Review</h2>
                             <button onClick={close} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Close</button>
                         </div>
                         <p className="mt-1 text-sm text-slate-500">{experience.title ? `For: ${experience.title}` : ""}</p>
-                        <div className="mt-5 grid grid-cols-3 gap-6">
-                            {[{ n: 1, label: "Details" }, { n: 2, label: "Review" }, { n: 3, label: "Confirm" }].map(({ n, label }) => (
+                        <div className="mt-5 grid grid-cols-4 gap-6">
+                            {steps.map(({ n, label }) => (
                                 <div key={n} className="flex flex-col items-center">
-                                    <div className={`h-10 w-10 flex items-center justify-center rounded-full border-2 ${step >= n ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-500 border-slate-300"}`}>{n}</div>
+                                    <div
+                                        className={`h-10 w-10 flex items-center justify-center rounded-full border-2 ${
+                                            step >= n ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-500 border-slate-300"
+                                        }`}
+                                    >
+                                        {n < 4 ? n : <FaCheckCircle className="text-white" />}
+                                    </div>
                                     <div className={`mt-2 text-sm font-semibold ${step >= n ? "text-indigo-700" : "text-slate-500"}`}>{label}</div>
                                 </div>
                             ))}
@@ -141,7 +175,9 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                                     </div>
                                 </div>
                                 <div className="flex items-center justify-end gap-3 pt-2">
-                                    <button onClick={() => setStep(2)} className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-white font-semibold hover:bg-indigo-700">Continue</button>
+                                    <button onClick={() => setStep(2)} className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-white font-semibold hover:bg-indigo-700">
+                                        Continue
+                                    </button>
                                 </div>
                             </div>
                         )}
@@ -183,7 +219,9 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                                                 type="button"
                                                 key={s}
                                                 onClick={() => setRating(s)}
-                                                className={`h-9 w-9 flex items-center justify-center rounded-full border ${rating >= s ? "bg-indigo-500 border-indigo-500 text-white" : "border-slate-300 text-indigo-400 bg-white"}`}
+                                                className={`h-9 w-9 flex items-center justify-center rounded-full border ${
+                                                    rating >= s ? "bg-indigo-500 border-indigo-500 text-white" : "border-slate-300 text-indigo-400 bg-white"
+                                                }`}
                                                 title={`${s} star${s > 1 ? "s" : ""}`}
                                             >
                                                 <FaStar />
@@ -203,10 +241,16 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                                 </div>
                                 {err && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
                                 <div className="flex items-center justify-between pt-2">
-                                    <button onClick={() => setStep(1)} className="rounded-xl px-4 py-2 text-slate-700 hover:bg-slate-100 font-semibold">Back</button>
+                                    <button onClick={() => setStep(1)} className="rounded-xl px-4 py-2 text-slate-700 hover:bg-slate-100 font-semibold">
+                                        Back
+                                    </button>
                                     <div className="flex items-center gap-3">
-                                        <button onClick={close} disabled={loading} className="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60">Cancel</button>
-                                        <button onClick={() => setStep(3)} className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-white font-semibold hover:bg-indigo-700">Continue</button>
+                                        <button onClick={close} disabled={loading} className="rounded-xl px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 disabled:opacity-60">
+                                            Cancel
+                                        </button>
+                                        <button onClick={() => setStep(3)} className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-white font-semibold hover:bg-indigo-700">
+                                            Continue
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -217,19 +261,41 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                                 <h3 className="text-xl font-bold text-slate-900">Review</h3>
                                 <div className="rounded-xl border border-slate-200 p-4">
                                     <div className="text-sm text-slate-600">
-                                        <div className="flex items-center gap-2"><span className="font-semibold">Name:</span><span>{reviewerName}</span></div>
-                                        <div className="mt-2 flex items-center gap-2"><span className="font-semibold">Rating:</span><span>{"★".repeat(rating) || "—"}</span></div>
-                                        <div className="mt-2"><span className="font-semibold">Review:</span> {reviewText || "—"}</div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-semibold">Name:</span>
+                                            <span>{reviewerName}</span>
+                                        </div>
+                                        <div className="mt-2 flex items-center gap-2">
+                                            <span className="font-semibold">Rating:</span>
+                                            <span>{"★".repeat(rating) || "—"}</span>
+                                        </div>
+                                        <div className="mt-2">
+                                            <span className="font-semibold">Review:</span> {reviewText || "—"}
+                                        </div>
                                     </div>
                                     <p className="mt-4 text-xs text-slate-500">Submitted reviews may appear after admin approval.</p>
                                 </div>
                                 {err && <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{err}</div>}
                                 <div className="flex items-center justify-between">
-                                    <button onClick={() => setStep(2)} className="rounded-xl px-4 py-2 text-slate-700 hover:bg-slate-100 font-semibold">Back</button>
+                                    <button onClick={() => setStep(2)} className="rounded-xl px-4 py-2 text-slate-700 hover:bg-slate-100 font-semibold">
+                                        Back
+                                    </button>
                                     <button onClick={submit} disabled={loading} className="inline-flex items-center rounded-xl bg-indigo-600 px-5 py-2.5 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60">
                                         {loading ? "Submitting…" : "Submit Review"}
                                     </button>
                                 </div>
+                            </div>
+                        )}
+
+                        {step === 4 && (
+                            <div className="space-y-4 flex flex-col items-center text-center">
+                                <FaCheckCircle className="text-green-500" size={64} />
+                                <h3 className="text-2xl font-bold text-slate-900">Review submitted!</h3>
+                                <p className="text-slate-600">
+                                    Thanks, {reviewerName.split(" ")[0] || "there"}.
+                                    {" "}Your review will appear after admin approval.
+                                </p>
+                                <p className="text-xs text-slate-400">Closing…</p>
                             </div>
                         )}
                     </div>

@@ -16,10 +16,11 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByExperienceId(Long experienceId);
 
+    List<Review> findFirst3ByExperience_Host_IdOrderByCreatedAtDesc(Long hostId);
+
+
 
     Page<Review> findByStatus(ReviewStatus status, Pageable pageable);
-
-
     @Query("""
         SELECT COALESCE(AVG(r.rating), 0)
         FROM Review r
@@ -33,5 +34,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
         WHERE r.experience.id = :experienceId AND r.status = com.Mybeez.TeamB.TeamB.model.ReviewStatus.APPROVED
     """)
     Long countApprovedByExperienceId(@Param("experienceId") Long experienceId);
+
 }
 

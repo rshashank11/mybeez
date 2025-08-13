@@ -261,7 +261,7 @@ public class ExperienceService {
             Integer minGroupPrice,
             Integer maxGroupPrice) {
         // This is the modern replacement for the deprecated `where(null)`
-        Specification<Experience> spec = (root, query, cb) -> cb.conjunction();
+        Specification<Experience> spec = Specification.where(ExperienceSpecifications.hasStatus(ExperienceStatus.APPROVED));
 
         // Conditionally add filters to the specification chain
         if (keyword != null && !keyword.isEmpty()) {

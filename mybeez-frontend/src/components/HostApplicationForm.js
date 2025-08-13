@@ -37,7 +37,7 @@ const HostApplicationForm = () => {
     });
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
-    const [errors, setErrors] = useState({});
+    const [errors, setErrors] = useState({}); // State to hold validation errors
     const [isSuccess, setIsSuccess] = useState(false);
 
     const steps = ["Details", "Verification", "Requirements", "Review"];

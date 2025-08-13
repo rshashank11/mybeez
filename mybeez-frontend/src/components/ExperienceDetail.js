@@ -265,42 +265,52 @@ const ExperienceDetail = ({ onAuthChange }) => {
                             {currentUser && (
                                 <motion.button
                                     onClick={handleWishlistToggle}
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
+                                    whileHover={{scale: 1.1}}
+                                    whileTap={{scale: 0.9}}
                                     className="p-3 rounded-full bg-white/50 backdrop-blur-sm shadow-lg hover:bg-red-50 transition-colors duration-300 mt-4 border ml-4"
                                     aria-label="Toggle Wishlist"
                                 >
                                     {isWishlisted ? (
                                         // It uses the same 'path' as the outline icon but changes 'fill' and removes 'stroke'.
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7 text-red-500">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                                             className="w-7 h-7 text-red-500">
+                                            <path strokeLinecap="round" strokeLinejoin="round"
+                                                  d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
                                         </svg>
                                     ) : (
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-7 h-7 text-slate-500">
-                                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                             strokeWidth={1.5} stroke="currentColor" className="w-7 h-7 text-slate-500">
+                                            <path strokeLinecap="round" strokeLinejoin="round"
+                                                  d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"/>
                                         </svg>
                                     )}
                                 </motion.button>
                             )}
                         </div>
 
-                        <ImageGallery images={experience.images} />
+                        <ImageGallery images={experience.images}/>
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-16 mt-20">
                             <div className="lg:col-span-2">
-                                <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
+                                <motion.div initial="hidden" whileInView="visible" viewport={{once: true, amount: 0.2}}
+                                            variants={containerVariants}>
                                     <motion.div variants={itemVariants} className="prose prose-lg max-w-none mb-8">
                                         <h2 className="text-3xl font-bold text-gray-800">About This Experience</h2>
                                         <p className="lead text-slate-600">{experience.description}</p>
                                     </motion.div>
                                     <div className="border-t border-b divide-y divide-slate-200">
-                                        <InfoBlock icon={<MedalIcon />} title="Experienced Host">Our hosts are local experts who love sharing their passion.</InfoBlock>
-                                        <InfoBlock icon={<DoorIcon />} title="Seamless Check-in">Enjoy a smooth start to your adventure with our easy check-in process.</InfoBlock>
-                                        <InfoBlock icon={<CalendarIcon />} title="Flexible Cancellation">Cancel up to 24 hours in advance for a full refund.</InfoBlock>
+                                        <InfoBlock icon={<MedalIcon/>} title="Experienced Host">Our hosts are local
+                                            experts who love sharing their passion.</InfoBlock>
+                                        <InfoBlock icon={<DoorIcon/>} title="Seamless Check-in">Enjoy a smooth start to
+                                            your adventure with our easy check-in process.</InfoBlock>
+                                        <InfoBlock icon={<CalendarIcon/>} title="Flexible Cancellation">Cancel up to 24
+                                            hours in advance for a full refund.</InfoBlock>
                                     </div>
                                 </motion.div>
 
-                                {experience.location && <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={containerVariants}>
+                                {experience.location && <motion.div initial="hidden" whileInView="visible"
+                                                                    viewport={{once: true, amount: 0.2}}
+                                                                    variants={containerVariants}>
                                     <h2 className="text-2xl font-bold text-indigo-800 mb-4 flex items-center mt-12">
                                         <MapPinIcon className="w-6 h-6 mr-3 text-indigo-600"/>
                                         Where you'll be
@@ -331,46 +341,59 @@ const ExperienceDetail = ({ onAuthChange }) => {
                             </aside>
                         </div>
 
-                        {currentUser && (currentUser.role === 'USER' || currentUser.role === 'HOST') && (
-                            <div className="text-center mt-4">
-                                <button
-                                    onClick={handleReviewModalOpen}
-                                    className="px-6 py-3 font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors duration-300"
-                                >
-                                    Leave a Review
-                                </button>
-                            </div>
-                        )}
 
                         <motion.section
-                            initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.1 }} variants={containerVariants}
-                            className="py-16 border-t mt-16">
-                            <motion.h2 variants={itemVariants} className="text-3xl font-bold text-indigo-800 mb-8 flex items-center">
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{once: true, amount: 0.1}}
+                            variants={containerVariants}
+                            className="py-16 border-t mt-16"
+                            id="guest-reviews"
+                        >
+                            <motion.h2 variants={itemVariants}
+                                       className="text-3xl font-bold text-indigo-800 mb-8 flex items-center">
                                 <StarIcon className="w-7 h-7 mr-3 text-yellow-500"/>
                                 Guest Reviews
                             </motion.h2>
+
                             {experience.reviews && experience.reviews.length > 0 ? (
                                 <>
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {displayedReviews.map((review, index) => (
-                                            <ReviewCard key={index} review={review} />
+                                            <ReviewCard key={index} review={review}/>
                                         ))}
                                     </div>
 
                                     {!showAllReviews && experience.reviews.length > 6 && (
-                                        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-12 text-center">
+                                        <motion.div initial={{opacity: 0}} animate={{opacity: 1}}
+                                                    className="mt-12 text-center">
                                             <button
                                                 onClick={() => setShowAllReviews(true)}
-                                                className="font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-6 py-3 rounded-xl transition-colors duration-300">
+                                                className="font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 px-6 py-3 rounded-xl transition-colors duration-300"
+                                            >
                                                 Show all reviews
                                             </button>
                                         </motion.div>
                                     )}
                                 </>
                             ) : (
-                                <p className="text-slate-500 mt-4">Be the first to leave a review for this experience!</p>
+                                <p className="text-slate-500 mt-4">Be the first to leave a review for this
+                                    experience!</p>
+                            )}
+
+                            {/* ⬇️ NEW: Leave Review button UNDER the reviews */}
+                            {currentUser && (currentUser.role === 'USER' || currentUser.role === 'HOST') && (
+                                <div className="text-center mt-10">
+                                    <button
+                                        onClick={handleReviewModalOpen}
+                                        className="px-6 py-3 font-bold text-white bg-indigo-600 rounded-xl hover:bg-indigo-700 transition-colors duration-300"
+                                    >
+                                        Leave a Review
+                                    </button>
+                                </div>
                             )}
                         </motion.section>
+
                     </div>
                 </motion.main>
             )}
@@ -383,23 +406,23 @@ const ExperienceDetail = ({ onAuthChange }) => {
                 onClose={handleReviewModalClose}  // Close the modal when requested
             />
 
-        {/* --- Render the Modal --- */}
-        {experience && (
-            <BookingModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                experience={experience}
-            />
-        )}
-        {/* Render the Message Host Modal */}
-        {experience && (
-            <MessageHostModal
-                isOpen={isMessageModalOpen}
-                onClose={() => setIsMessageModalOpen(false)}
-                host={experience.host}
-                onAuthChange={onAuthChange}
-            />
-        )}
+            {/* --- Render the Modal --- */}
+            {experience && (
+                <BookingModal
+                    isOpen={isModalOpen}
+                    onClose={() => setIsModalOpen(false)}
+                    experience={experience}
+                />
+            )}
+            {/* Render the Message Host Modal */}
+            {experience && (
+                <MessageHostModal
+                    isOpen={isMessageModalOpen}
+                    onClose={() => setIsMessageModalOpen(false)}
+                    host={experience.host}
+                    onAuthChange={onAuthChange}
+                />
+            )}
         </>
     );
 };
