@@ -1,6 +1,7 @@
 package com.Mybeez.TeamB.TeamB.Integration;
 
 import com.Mybeez.TeamB.TeamB.controller.MessageController;
+import com.Mybeez.TeamB.TeamB.exception.EncryptionException;
 import com.Mybeez.TeamB.TeamB.exception.InvalidMessageContentException;
 import com.Mybeez.TeamB.TeamB.model.Conversation;
 import com.Mybeez.TeamB.TeamB.model.Message;
@@ -241,6 +242,26 @@ class MessageControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error", is("Message contains inappropriate or unsafe content.")));
+    }
+    /**
+     * Verifies that if decryption fails, the controller returns a 500 Internal Server Error.
+     * This tests the RestExceptionHandler's handling of EncryptionException.
+     */
+    @Test
+    void getConversations_whenDecryptionFails_shouldReturnInternalServerError() throws Exception {
+        // Arrange
+        User currentUser = new User();
+        currentUser.setId(1L);
+
+        // Mock the service layer to throw the exception our controller should handle
+        when(messageService.getConversationsForUser(any(Long.class)))
+                .thenThrow(new EncryptionException("Decryption failed due to corrupted data."));
+
+        // Act, Assert
+        mockMvc.perform(get("/api/messages/conversations")
+                        .with(user(currentUser)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error", is("A server error occurred while processing your request.")));
     }
 }
 
