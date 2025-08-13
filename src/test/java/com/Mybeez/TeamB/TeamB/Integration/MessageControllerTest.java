@@ -1,6 +1,7 @@
 package com.Mybeez.TeamB.TeamB.Integration;
 
 import com.Mybeez.TeamB.TeamB.controller.MessageController;
+import com.Mybeez.TeamB.TeamB.exception.InvalidMessageContentException;
 import com.Mybeez.TeamB.TeamB.model.Conversation;
 import com.Mybeez.TeamB.TeamB.model.Message;
 import com.Mybeez.TeamB.TeamB.model.User;
@@ -208,6 +209,32 @@ class MessageControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    // Simulates a client sending a message with invalid content directly to the API
+    // This tests the server-side validation and exception handling
+    @Test
+    void sendMessage_whenContentIsInvalid_shouldReturnBadRequest() throws Exception {
+        // Arrange
+        User mockUser = new User();
+        mockUser.setId(1L);
+
+        MessageRequest request = new MessageRequest();
+        request.setRecipientId(2L);
+        request.setContent("This message has my email: test@example.com");
+
+        // Mock the service layer to throw the exception our controller should handle
+        when(messageService.sendMessage(any(MessageRequest.class), any(Long.class)))
+                .thenThrow(new InvalidMessageContentException("Message contains inappropriate or unsafe content."));
+
+        // Act, Assert
+        mockMvc.perform(post("/api/messages/send")
+                        .with(user(mockUser))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", is("Message contains inappropriate or unsafe content.")));
     }
 }
 

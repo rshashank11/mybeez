@@ -1,5 +1,6 @@
 package com.Mybeez.TeamB.TeamB.Unit;
 
+import com.Mybeez.TeamB.TeamB.exception.InvalidMessageContentException;
 import com.Mybeez.TeamB.TeamB.exception.UnauthorizedException;
 import com.Mybeez.TeamB.TeamB.model.Conversation;
 import com.Mybeez.TeamB.TeamB.model.Message;
@@ -9,6 +10,7 @@ import com.Mybeez.TeamB.TeamB.payload.MessageRequest;
 import com.Mybeez.TeamB.TeamB.repository.ConversationRepository;
 import com.Mybeez.TeamB.TeamB.repository.MessageRepository;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
+import com.Mybeez.TeamB.TeamB.service.ContentValidationService;
 import com.Mybeez.TeamB.TeamB.service.MessageService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +39,9 @@ class MessageServiceTest {
     private ConversationRepository conversationRepository;
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private ContentValidationService contentValidationService;
 
     @InjectMocks
     private MessageService messageService;
@@ -277,5 +282,28 @@ class MessageServiceTest {
 
         // ASSERT
         assertEquals(expectedCount, actualCount, "The count from the service should match the count from the repository");
+    }
+
+
+    // Verifies that the sendMessage method blocks messages with invalid content
+    @Test
+    void sendMessage_shouldThrowException_whenContentIsInvalid() {
+        // ARRANGE
+        Long senderId = 1L;
+        MessageRequest request = new MessageRequest();
+        request.setRecipientId(2L);
+        request.setContent("This message contains profanity1 and is invalid.");
+
+        // Mock the validation service to return true (invalid) for any string
+        when(contentValidationService.isContentInvalid(anyString())).thenReturn(true);
+
+        // ACT, ASSERT
+        // Verify that calling sendMessage throws our custom exception
+        assertThrows(InvalidMessageContentException.class, () -> {
+            messageService.sendMessage(request, senderId);
+        }, "Should throw InvalidMessageContentException for invalid content");
+
+        // Verify that the repository save method was NEVER called, ensuring no invalid data is saved
+        verify(messageRepository, never()).save(any(Message.class));
     }
 }
