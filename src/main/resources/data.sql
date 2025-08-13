@@ -43,6 +43,7 @@ INSERT INTO experience_categories (id, name, description) VALUES
                                                               (5, 'Entertainment', 'Comedy shows, live music, themed parties, and local gigs.'),
                                                               (6, 'Workshops & Skills', 'Crafting, coding, public speaking, and other skills.');
 
+
 -- LOCATIONS
 INSERT INTO locations (id, address, city, postcode) VALUES
                                                         (1, 'Cardiff Bay', 'Cardiff', 'CF10 4GA'),
@@ -63,22 +64,23 @@ VALUES
 
 -- IMAGES
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
-                                                                  (1, '/images/yoga1.jpg', 'img_y1'),
-                                                                  (1, '/images/yoga2.jpg', 'img_y2'),
-                                                                  (1, '/images/yoga3.jpg', 'img_y3'),
-                                                                  (1, '/images/yoga4.jpg', 'img_y4'),
-                                                                  (1, '/images/yoga5.jpg', 'img_y5'),
-                                                                  (2, '/images/photography1.jpg', 'img_p1'),
-                                                                  (2, '/images/photography2.jpg', 'img_p2'),
-                                                                  (2, '/images/photography3.jpg', 'img_p3'),
-                                                                  (2, '/images/photography4.jpg', 'img_p4'),
-                                                                  (3, '/images/cooking1.jpg', 'img_c1'),
-                                                                  (3, '/images/cooking2.jpg', 'img_c2'),
-                                                                  (3, '/images/cooking3.jpg', 'img_c3'),
-                                                                  (3, '/images/cooking4.jpg', 'img_c4'),
+                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga1_v8udtz.jpg', 'img_y1'),
+                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga2_uhckkl.jpg', 'img_y2'),
+                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga3_li6ig6.png', 'img_y3'),
+                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga4_t77bus.webp', 'img_y4'),
+                                                                  (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga5_duv9s6.jpg', 'img_y5'),
+                                                                  (2, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100258/photography1_ew75ql.jpg', 'img_p1'),
+                                                                  (2, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100258/photography2_ph4pcb.jpg', 'img_p2'),
+                                                                  (2, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100258/photography3_sl1x2c.jpg', 'img_p3'),
+                                                                  (2, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/photography4_wcw2pt.jpg', 'img_p4'),
+                                                                  (3, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100258/cooking1_yghokb.jpg', 'img_c1'),
+                                                                  (3, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100257/cooking2_cnrm6y.jpg', 'img_c2'),
+                                                                  (3, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100257/cooking3_rfikv8.jpg', 'img_c3'),
+                                                                  (3, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100258/cooking4_fxu2om.jpg', 'img_c4'),
                                                                   (4, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h1'),
                                                                   (5, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h2'),
                                                                   (6, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1753136499/vabgqhszu694jhq1uuny.jpg', 'img_h3');
+
 
 -- AVAILABILITY
 DELETE FROM availability WHERE experience_id = 4;

@@ -26,7 +26,7 @@ const PendingExperiences = ({ experiences }) => (
                         {/* FIX: Added the "Edit" link as required by the user story */}
                         <div className="flex flex-col items-end space-y-2">
                             <Link to={`/host/edit-experience/${exp.id}`} className="text-indigo-600 hover:text-indigo-900">Edit</Link>
-                            <Link to={`/host/experience/${exp.id}/submission`} className="text-indigo-600 hover:text-indigo-900">View Details</Link>
+                            <Link to={`/experience/${exp.id}`} className="text-indigo-600 hover:text-indigo-900">View Details</Link>
                         </div>
                     </td>
                 </tr>
