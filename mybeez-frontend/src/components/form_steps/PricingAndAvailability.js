@@ -1,48 +1,51 @@
 import React, { useState } from 'react';
 import {
-    CheckSquare,
-    Square,
-    Trash,
-    PlusCircle,
-    Pencil,
-    FloppyDisk,
-    CurrencyGbp,
-    Users,
+    CheckSquare, Square, Trash, PlusCircle, Pencil, FloppyDisk, CurrencyGbp, Users
 } from '@phosphor-icons/react';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/dist/style.css';
-import { format } from 'date-fns';
+import { format, addDays } from 'date-fns';
+
+// Sets the number of days from today that will be disabled for admin approval.
+const ADMIN_APPROVAL_DAYS = 3;
 
 const PricingAndAvailability = ({
-    durationInHours,
-    formData,
-    handleChange,
-    handleSessionTypeChange,
-    addAvailabilitySlot,
-    deleteAvailabilitySlot,
-    handleUpdateSlot,
-    onNext,
-    onBack,
-}) => {
+                                    durationInHours, formData, handleChange, handleSessionTypeChange,
+                                    addAvailabilitySlot, deleteAvailabilitySlot, handleUpdateSlot,
+                                    onNext, onBack,
+                                }) => {
+    // Manages the state for a new, unsaved availability slot.
     const [newSlot, setNewSlot] = useState({ startTime: '09:00', endTime: '12:00', capacity: '10' });
+    // Manages the array of dates selected in the DayPicker component.
     const [selectedDates, setSelectedDates] = useState([]);
+    // Manages error messages related to adding new slots.
     const [slotError, setSlotError] = useState('');
+    // Manages the index of the slot currently being edited, or null if none.
     const [editingSlotIndex, setEditingSlotIndex] = useState(null);
-    const [error, setError] = useState(''); // State for validation errors
+    // Manages validation error messages for the main form submission.
+    const [error, setError] = useState('');
 
+    // Calculates the first date that can be selected by the host.
+    const today = new Date();
+    const firstSelectableDate = addDays(today, ADMIN_APPROVAL_DAYS);
+    const oneYearFromNow = addDays(today, 365);
+
+    // Calculates the difference in minutes between two time strings (HH:mm).
     const calculateDurationInMinutes = (startTime, endTime) => {
         if (!startTime || !endTime) return 0;
         const start = new Date(`1970-01-01T${startTime}:00`);
         const end = new Date(`1970-01-01T${endTime}:00`);
-        if (end <= start) return -1; // Handle overnight or invalid times
+        if (end <= start) return -1; // Returns -1 for invalid or overnight time ranges.
         const diffMs = end.getTime() - start.getTime();
-        return diffMs / 60000; // Convert milliseconds to minutes
+        return diffMs / 60000; // Converts milliseconds to minutes.
     };
 
+    // Updates the state for the new slot form fields.
     const handleNewSlotChange = (e) => {
         setNewSlot(prev => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
+    // Validates and adds new availability slots based on selected dates.
     const handleAddSlots = () => {
         if (selectedDates.length === 0) {
             setSlotError('Please select at least one date from the calendar.');
@@ -53,19 +56,33 @@ const PricingAndAvailability = ({
             return;
         }
 
-        const requiredDurationInHours = parseFloat(durationInHours); // Assuming field is named durationInHours
+        const requiredDurationInHours = parseFloat(durationInHours);
         const requiredDurationInMinutes = requiredDurationInHours * 60;
         const slotDurationInMinutes = calculateDurationInMinutes(newSlot.startTime, newSlot.endTime);
 
         if (isNaN(requiredDurationInMinutes) || requiredDurationInMinutes <= 0) {
-            setSlotError('Please specify a valid experience duration before adding slots.');
+            setSlotError('Please specify a valid experience duration before adding slots (you may need to go back a step).');
             return;
         }
 
         if (slotDurationInMinutes !== requiredDurationInMinutes) {
-            setSlotError(`Slot duration (${slotDurationInMinutes/60} hour(s)) must match the experience duration of ${requiredDurationInHours} hour(s).`);
+            setSlotError(`Slot duration (${slotDurationInMinutes / 60} hour(s)) must match the experience duration of ${requiredDurationInHours} hour(s).`);
             return;
         }
+
+        // Checks if an identical slot (date, start time, end time) already exists.
+        for (const date of selectedDates) {
+            const formattedDate = format(date, 'yyyy-MM-dd');
+            const isDuplicate = formData.availabilitySlots.some(
+                slot => slot.date === formattedDate && slot.startTime === newSlot.startTime && slot.endTime === newSlot.endTime
+            );
+
+            if (isDuplicate) {
+                setSlotError(`The slot for ${formattedDate} at ${newSlot.startTime} already exists.`);
+                return;
+            }
+        }
+
         setSlotError('');
         selectedDates.forEach(date => {
             addAvailabilitySlot({ ...newSlot, date: format(date, 'yyyy-MM-dd') });
@@ -73,13 +90,19 @@ const PricingAndAvailability = ({
         setSelectedDates([]);
     };
 
+    // Validates the main pricing and availability form before proceeding.
     const handleContinue = () => {
-        setError(''); // Clear previous errors
+        setError('');
         let isValid = true;
         let errorMessage = '';
 
         if (formData.sessionTypes.length === 0) {
             errorMessage = 'Please select at least one session type.';
+            isValid = false;
+        }
+
+        if (formData.availabilitySlots.length === 0) {
+            errorMessage = 'Please add at least one availability slot.';
             isValid = false;
         }
 
@@ -141,7 +164,6 @@ const PricingAndAvailability = ({
                             />
                         </div>
                     </div>
-
                 </div>
             )}
 
@@ -164,9 +186,18 @@ const PricingAndAvailability = ({
 
             <div className="mt-8">
                 <h3 className="text-lg font-semibold text-gray-700">Set Your Availability</h3>
-                <p className="text-sm text-gray-500 mt-1">Select dates on the calendar, then set a time and capacity for those dates.</p>
+                <p className="text-sm text-gray-500 mt-1">Select dates on the calendar. Dates within the next {ADMIN_APPROVAL_DAYS} days are disabled to allow for admin review.</p>
                 <div className="mt-4 p-4 border rounded-xl flex justify-center">
-                    <DayPicker mode="multiple" min={1} selected={selectedDates} onSelect={setSelectedDates} fromDate={new Date()} />
+                    <DayPicker
+                        mode="multiple"
+                        selected={selectedDates}
+                        onSelect={setSelectedDates}
+                        // Disables past dates and dates within the approval window.
+                        fromDate={firstSelectableDate}
+                        toDate={oneYearFromNow}
+                        disabled={{ before: firstSelectableDate }}
+                        defaultMonth={firstSelectableDate}
+                    />
                 </div>
                 <div className="p-4 mt-2 border rounded-lg bg-gray-50 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                     <div><label className="text-xs font-medium">Start Time</label><input type="time" name="startTime" value={newSlot.startTime} onChange={handleNewSlotChange} className="w-full p-2 border rounded-md" /></div>
