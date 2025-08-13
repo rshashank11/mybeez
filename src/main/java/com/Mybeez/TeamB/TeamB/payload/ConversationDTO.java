@@ -2,6 +2,7 @@ package com.Mybeez.TeamB.TeamB.payload;
 
 import com.Mybeez.TeamB.TeamB.model.Conversation;
 import com.Mybeez.TeamB.TeamB.model.Message;
+import com.Mybeez.TeamB.TeamB.service.EncryptionService;
 import com.Mybeez.TeamB.TeamB.model.User;
 import lombok.Data;
 
@@ -21,7 +22,7 @@ public class ConversationDTO {
     private List<MessageDTO> messages; // This will be null for the summary view
 
     // Constructor for the conversation list (summary view)
-    public ConversationDTO(Conversation conversation, Long currentUserId, boolean hasUnreadMessages) {
+    public ConversationDTO(Conversation conversation, Long currentUserId, boolean hasUnreadMessages, EncryptionService encryptionService) {
         this.id = conversation.getId();
         this.updatedAt = conversation.getUpdatedAt();
         this.hasUnreadMessages = hasUnreadMessages;
@@ -34,15 +35,16 @@ public class ConversationDTO {
 
         // Get a snippet of the last message
         if (conversation.getMessages() != null && !conversation.getMessages().isEmpty()) {
-            this.lastMessage = conversation.getMessages().get(conversation.getMessages().size() - 1).getContent();
+            Message lastMessageEntity = conversation.getMessages().get(conversation.getMessages().size() - 1);
+            this.lastMessage = encryptionService.decrypt(lastMessageEntity.getContent());
         }
     }
-
-    // Constructor for the detailed message view
-    public ConversationDTO(Conversation conversation) {
+    // Modify this constructor to accept and use the EncryptionService
+    public ConversationDTO(Conversation conversation, EncryptionService encryptionService) {
         this.id = conversation.getId();
+        // Pass the service to the MessageDTO constructor
         this.messages = conversation.getMessages().stream()
-                .map(MessageDTO::new)
+                .map(message -> new MessageDTO(message, encryptionService))
                 .collect(Collectors.toList());
     }
 }
