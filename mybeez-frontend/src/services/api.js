@@ -1,35 +1,60 @@
-import axios from 'axios';
-import AuthService from './auth.service';
+// src/services/api.js
+import axios from "axios";
+import AuthService from "./auth.service";
 
-// Create axios instance for backend API calls only
 const api = axios.create({
     baseURL: "http://localhost:8080/api",
-    headers: {
-        "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
 });
 
-// Request interceptor only applies to this api instance
+// Public endpoints (no Authorization header). Only GET /reviews.
+const NO_AUTH_RULES = [
+    { method: "GET", test: (path) => /^\/reviews(?:\/|$)/.test(path) },
+];
+
+function shouldSkipAuth(config) {
+    const method = (config.method || "GET").toUpperCase();
+
+    // Figure out the path relative to /api
+    let path = "";
+    try {
+        const full = new URL(config.url, api.defaults.baseURL);
+        path = full.pathname.replace(/^\/api/, ""); // e.g. "/reviews"
+    } catch {
+        path = (config.url || "").replace(/^\/api/, "");
+    }
+
+    return NO_AUTH_RULES.some((rule) => rule.method === method && rule.test(path));
+}
+
 api.interceptors.request.use(
     (config) => {
-        const user = AuthService.getCurrentUser();
-        if (user && user.accessToken) {
-            config.headers['Authorization'] = `Bearer ${user.accessToken}`;
+        if (!shouldSkipAuth(config)) {
+            const user = AuthService.getCurrentUser?.();
+            if (user?.accessToken) {
+                config.headers = config.headers || {};
+                config.headers.Authorization = `Bearer ${user.accessToken}`;
+            } else if (config.headers?.Authorization) {
+                delete config.headers.Authorization; // ensure no stale header
+            }
+        } else if (config.headers?.Authorization) {
+            delete config.headers.Authorization;
         }
         return config;
     },
-    (error) => {
-        return Promise.reject(error);
-    }
+    (error) => Promise.reject(error)
 );
 
-// Response interceptor for auth error handling
 api.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response?.status === 401) {
-            AuthService.logout();
-            window.location.href = '/login';
+        if (error?.response?.status === 401) {
+            try {
+                AuthService.logout?.();
+            } catch {}
+            if (typeof window !== "undefined") {
+                window.location.href = "/login";
+            }
         }
         return Promise.reject(error);
     }
