@@ -1,7 +1,9 @@
-import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaStar } from "react-icons/fa";
+import api from "../services/api";
+import AuthService from "../services/auth.service";
+import UserService from "../services/user.service";
 
 export default function ReviewModal({ isOpen, onClose, experience, currentUser, onSubmitted }) {
     const [step, setStep] = useState(1);
@@ -12,13 +14,28 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
     const [reviewerName, setReviewerName] = useState("");
     const [email, setEmail] = useState("");
 
+    const fillFromProfile = (p = {}) => {
+        const fn = p.firstName?.trim() || "";
+        const ln = p.lastName?.trim() || "";
+        const full = `${fn} ${ln}`.trim();
+        setReviewerName(full || p.email || "Guest");
+        setEmail(p.email || "");
+        if (p.email) setStep(2);
+    };
+
     useEffect(() => {
-        if (isOpen) {
-            const fn = currentUser?.firstName?.trim() || "";
-            const ln = currentUser?.lastName?.trim() || "";
-            const full = `${fn} ${ln}`.trim();
-            setReviewerName(full || currentUser?.email || "Guest");
-            setEmail(currentUser?.email || "");
+        if (!isOpen) return;
+        if (currentUser?.email) {
+            fillFromProfile(currentUser);
+            return;
+        }
+        const auth = AuthService.getCurrentUser?.();
+        if (auth?.accessToken) {
+            UserService.getProfile()
+                .then(res => fillFromProfile(res.data))
+                .catch(() => fillFromProfile({}))
+        } else {
+            fillFromProfile({});
         }
     }, [isOpen, currentUser]);
 
@@ -38,7 +55,6 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
 
     const submit = async () => {
         setErr("");
-
         if (!experience?.id) {
             setErr("No experience selected. Please refresh and try again.");
             return;
@@ -47,38 +63,27 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
             setErr("Please select a rating and enter a review.");
             return;
         }
-
-        // ✅ send experienceId instead of { experience: { id } }
         const payload = {
             reviewerName,
             rating,
             reviewText: reviewText.trim(),
-            experienceId: experience.id
+            experienceId: experience.id,
         };
-
-        console.log("Submitting review payload:", payload);
-
         setLoading(true);
         try {
-            const { data } = await axios.post(
-                "http://localhost:8080/api/reviews",
-                payload,
-                {
-                    headers: { "Content-Type": "application/json" },
-                    withCredentials: false
-                }
-            );
+            const { data } = await api.post("/reviews", payload);
             onSubmitted?.(data);
             reset();
             onClose?.();
         } catch (e) {
-            console.error("Review submission failed:", e);
             setErr(e?.response?.data?.message || "Failed to submit review.");
             setLoading(false);
         }
     };
 
     if (!isOpen || !experience) return null;
+
+    const isLoggedIn = !!email;
 
     return (
         <AnimatePresence>
@@ -95,15 +100,12 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                     transition={{ type: "spring", stiffness: 260, damping: 22 }}
                     className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
                 >
-                    {/* Header */}
                     <div className="px-6 pt-6 pb-2 border-b border-slate-200">
                         <div className="flex items-center justify-between">
-                            <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">Leave a Review</h2>
+                            <h2 className="text-2xl font-extrabold text-slate-900">Leave a Review</h2>
                             <button onClick={close} className="rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-100">Close</button>
                         </div>
-                        <p className="mt-1 text-sm text-slate-500">
-                            {experience.title ? `For: ${experience.title}` : ""}
-                        </p>
+                        <p className="mt-1 text-sm text-slate-500">{experience.title ? `For: ${experience.title}` : ""}</p>
                         <div className="mt-5 grid grid-cols-3 gap-6">
                             {[{ n: 1, label: "Details" }, { n: 2, label: "Review" }, { n: 3, label: "Confirm" }].map(({ n, label }) => (
                                 <div key={n} className="flex flex-col items-center">
@@ -114,7 +116,6 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
                         </div>
                     </div>
 
-                    {/* Step content */}
                     <div className="px-6 py-6">
                         {step === 1 && (
                             <div className="space-y-5">
@@ -147,7 +148,33 @@ export default function ReviewModal({ isOpen, onClose, experience, currentUser, 
 
                         {step === 2 && (
                             <div className="space-y-5">
-                                <h3 className="text-xl font-bold text-slate-900">Your Review</h3>
+                                {isLoggedIn && (
+                                    <div className="rounded-lg border border-slate-200 p-3 text-sm text-slate-600">
+                                        Using your profile: <span className="font-semibold">{reviewerName}</span> • <span className="font-semibold">{email}</span>
+                                    </div>
+                                )}
+                                {!isLoggedIn && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Name</label>
+                                            <input
+                                                type="text"
+                                                value={reviewerName}
+                                                onChange={(e) => setReviewerName(e.target.value)}
+                                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-slate-700">Email</label>
+                                            <input
+                                                type="email"
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
+                                            />
+                                        </div>
+                                    </div>
+                                )}
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700">Rating</label>
                                     <div className="mt-2 flex gap-1">
