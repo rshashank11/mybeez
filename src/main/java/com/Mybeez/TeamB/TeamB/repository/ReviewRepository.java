@@ -14,6 +14,10 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByExperienceId(Long experienceId);
 
+    List<Review> findFirst3ByExperience_Host_IdOrderByCreatedAtDesc(Long hostId);
+
+
 
     Page<Review> findByStatus(ReviewStatus status, Pageable pageable);
+
 }
