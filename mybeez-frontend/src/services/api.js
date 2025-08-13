@@ -1,27 +1,36 @@
 import axios from 'axios';
 import AuthService from './auth.service';
 
-// Create a new Axios instance with a predefined configuration
+// Create axios instance for backend API calls only
 const api = axios.create({
-  baseURL: "http://localhost:8080/api", // Your backend's base URL
-  headers: {
-    "Content-Type": "application/json",
-  },
+    baseURL: "http://localhost:8080/api",
+    headers: {
+        "Content-Type": "application/json",
+    },
 });
 
+// Request interceptor only applies to this api instance
 api.interceptors.request.use(
     (config) => {
         const user = AuthService.getCurrentUser();
-        console.log('Current user in interceptor:', user); // Debug line
         if (user && user.accessToken) {
             config.headers['Authorization'] = `Bearer ${user.accessToken}`;
-            console.log('Added auth header:', config.headers['Authorization']); // Debug line
-        } else {
-            console.log('No user or accessToken found'); // Debug line
         }
         return config;
     },
     (error) => {
+        return Promise.reject(error);
+    }
+);
+
+// Response interceptor for auth error handling
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            AuthService.logout();
+            window.location.href = '/login';
+        }
         return Promise.reject(error);
     }
 );

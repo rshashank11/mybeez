@@ -206,7 +206,7 @@ function App() {
                     <Route path="/become-a-host/apply" element={<HostApplicationForm />} />
 
                     {/* --- Host Routes --- */}
-                    <Route path="/host" element={<ProtectedRoute requiredRole="ROLE_HOST" />}>
+                    <Route path="/host" element={<ProtectedRoute requiredRole="HOST" />}>
                         <Route element={<HostLayout unreadCount={unreadCount} onLogout={logOut} />}>
                             <Route index element={<Navigate to="dashboard" replace />} />
                             <Route path="dashboard" element={<HostDashboard />} />

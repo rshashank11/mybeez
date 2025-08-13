@@ -1,10 +1,20 @@
 package com.Mybeez.TeamB.TeamB.repository;
 
 import com.Mybeez.TeamB.TeamB.model.Experience;
+import com.Mybeez.TeamB.TeamB.model.ExperienceStatus;
 import com.Mybeez.TeamB.TeamB.model.SessionType;
 import org.springframework.data.jpa.domain.Specification;
 
 public class ExperienceSpecifications {
+    /**
+     * Creates a specification to filter experiences by their status.
+     * This is used to ensure public searches only return APPROVED experiences.
+     * @param status The ExperienceStatus to filter by.
+     * @return A Specification for the query.
+     */
+    public static Specification<Experience> hasStatus(ExperienceStatus status) {
+        return (root, query, cb) -> cb.equal(root.get("status"), status);
+    }
 
     public static Specification<Experience> hasCategory(Long categoryId) {
         return (root, query, cb) -> {
