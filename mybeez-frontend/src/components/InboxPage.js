@@ -5,6 +5,7 @@ import { format, isToday, isYesterday, parseISO, isSameDay } from 'date-fns';
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthService from '../services/auth.service';
+import { isMessageContentInvalid } from '../utils/validation';
 
 // --- SVG ICONS ---
 const SendIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5"><path d="M3.105 2.289a.75.75 0 00-.826.95l1.414 4.949a.75.75 0 00.95.54l3.853-1.405a.75.75 0 010 1.372L4.642 9.92l-1.414 4.95a.75.75 0 00.95.826l13.5-4.875a.75.75 0 000-1.452L3.105 2.289z" /></svg>);
@@ -20,6 +21,8 @@ const InboxPage = ({ onConversationAction }) => {
     const [isLoadingMessages, setIsLoadingMessages] = useState(false);
     const [isSending, setIsSending] = useState(false);
     const [filter, setFilter] = useState('All');
+    const [validationRules, setValidationRules] = useState(null);
+    const [isLoading, setIsLoading] = useState(true); // Main loading state for initial data
 
     const currentUser = AuthService.getCurrentUser();
     const messagesEndRef = useRef(null);
@@ -29,15 +32,28 @@ const InboxPage = ({ onConversationAction }) => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [selectedConversation?.messages]);
 
-    // This effect fetches the initial list of conversations
+    // This effect fetches the initial list of conversations and validation rules
     useEffect(() => {
-        if (!currentUser) return;
+        if (!currentUser) {
+            setIsLoading(false);
+            return;
+        }
         const headers = { 'Authorization': `Bearer ${currentUser.accessToken}` };
-        axios.get('/api/messages/conversations', { headers })
-            .then(response => { setConversations(response.data); })
-            .catch(err => {
-                toast.error("Could not load your conversations.");
-            });
+
+        // Use Promise.all to fetch conversations and validation rules concurrently
+        Promise.all([
+            axios.get('/api/messages/conversations', { headers }),
+            axios.get('/api/config/validation')
+        ]).then(([conversationsResponse, validationResponse]) => {
+            setConversations(conversationsResponse.data);
+            setValidationRules(validationResponse.data);
+        }).catch(err => {
+            console.error("Failed to load initial page data", err);
+            toast.error("Could not load necessary data. Please refresh the page.");
+        }).finally(() => {
+            setIsLoading(false); // Set loading to false after both complete
+        });
+
     }, [currentUser, location.state]);
 
     const handleSelectConversation = (convoId) => {
@@ -76,7 +92,12 @@ const InboxPage = ({ onConversationAction }) => {
     // This function handles sending the message
     const handleSendMessage = (e) => {
         e.preventDefault();
-        if (!newMessage.trim() || !activeConversationId || isSending) return;
+        if (!newMessage.trim() || !activeConversationId || isSending || !validationRules) return;
+
+        if (isMessageContentInvalid(newMessage, validationRules)) {
+            toast.error("Message contains inappropriate or unsafe content.");
+            return;
+        }
 
         setIsSending(true);
 
@@ -127,7 +148,9 @@ const InboxPage = ({ onConversationAction }) => {
                 if (onConversationAction) { onConversationAction(); }
             })
             .catch(err => {
-                toast.error("Message failed to send. Please try again.");
+                // Error
+                const errorMessage = err.response?.data?.error || "Message failed to send. Please try again.";
+                toast.error(errorMessage);
 
                 setSelectedConversation(prev => {
                     if (!prev) return null;
@@ -151,6 +174,10 @@ const InboxPage = ({ onConversationAction }) => {
         }
         return true;
     });
+
+    if (isLoading) {
+        return <div className="text-center py-20">Loading conversations...</div>;
+    }
 
     if (!currentUser) {
         return <div className="text-center py-20">Please log in to view your messages.</div>;
@@ -243,7 +270,7 @@ const InboxPage = ({ onConversationAction }) => {
                                     placeholder="Write a message..."
                                     className="w-full bg-transparent border-none focus:ring-0 focus:outline-none text-base"
                                 />
-                                <button type="submit" aria-label="Send message" className="p-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors disabled:bg-gray-300" disabled={!newMessage.trim() || isSending}>
+                                <button type="submit" aria-label="Send message" className="p-2 bg-black text-white rounded-full hover:bg-gray-800 transition-colors disabled:bg-gray-300" disabled={!newMessage.trim() || isSending || !validationRules}>
                                     <SendIcon />
                                 </button>
                             </form>
