@@ -130,7 +130,7 @@ function App() {
             <main className="flex-grow">
                 <Routes>
                     {/* --- Guest, Public, and Auth Routes --- */}
-                    <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/experience" element={<ExperienceList />} />
                     <Route path="/experience/:id" element={<ExperienceDetail onAuthChange={handleAuthChange} />} />
 
