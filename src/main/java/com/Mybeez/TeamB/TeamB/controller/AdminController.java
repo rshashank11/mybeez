@@ -1,6 +1,8 @@
 package com.Mybeez.TeamB.TeamB.controller;
 
+import com.Mybeez.TeamB.TeamB.exception.UserNotFoundException; // <-- 1. IMPORT
 import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.UserRole;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -17,16 +19,16 @@ public class AdminController {
     @PostMapping("/approve-host/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> approveHostApplication(@PathVariable Long userId) {
+
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
 
 
-        // The user's role is already HOST. We only need to activate the account.
+        user.setRole(UserRole.HOST);
         user.setActive(true);
-
 
         userRepository.save(user);
 
-        return ResponseEntity.ok("Host application approved and user has been activated.");
+        return ResponseEntity.ok("Host application approved and user enabled.");
     }
 }
