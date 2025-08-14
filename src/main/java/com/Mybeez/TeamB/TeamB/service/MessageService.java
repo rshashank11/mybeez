@@ -35,6 +35,8 @@ public class MessageService {
     private UserRepository userRepository;
     @Autowired
     private ContentValidationService contentValidationService;
+    @Autowired
+    private EncryptionService encryptionService;
 
     @Transactional
     public Message sendMessage(MessageRequest messageRequest, Long senderId) {
@@ -57,10 +59,13 @@ public class MessageService {
                 });
         conversation.setUpdatedAt(LocalDateTime.now());
 
+        // Encrypt the content before building the message
+        String encryptedContent = encryptionService.encrypt(messageRequest.getContent());
+
         Message message = Message.builder()
                 .conversation(conversation)
                 .sender(sender)
-                .content(messageRequest.getContent())
+                .content(encryptedContent)
                 .isRead(false) // Set new messages as unread
                 .build();
 
@@ -74,7 +79,7 @@ public class MessageService {
                 .map(conversation -> {
                     // For each conversation, check if it has unread messages
                     boolean hasUnread = messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(conversation.getId(), userId);
-                    return new ConversationDTO(conversation, userId, hasUnread);
+                    return new ConversationDTO(conversation, userId, hasUnread, encryptionService);
                 })
                 .collect(Collectors.toList());
     }
@@ -93,7 +98,7 @@ public class MessageService {
         // When a user views a conversation, mark all messages sent by others as "read"
         messageRepository.markMessagesAsReadInConversation(conversationId, userId);
 
-        return new ConversationDTO(conversation);
+        return new ConversationDTO(conversation, encryptionService);
     }
 
     /**
