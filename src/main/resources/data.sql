@@ -31,7 +31,8 @@ INSERT INTO users (
     (5, 'Mohamed', 'Sheekh', 'Mohamedsheekhadmin@example.com', '$2a$10$7EqJtq98hPqEX7fNZaFWoOa8cVnM6mEwQzJcV2FsdzjG8y0VY5c5e', 'ADMIN', 'System administrator.', '/images/admin.jpg', NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
     (6, 'Shashank', 'Ramesha', 'shashank@gmail.com', '$2a$10$0SaeCTgfwDUvN/i8wpS2B.RBAauHw.7csV6Wg/dWDfycwg92IucrG', 'HOST', 'The main host for testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
     (7, 'Test', 'User', 'testuser@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'USER', 'Account for login testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
-    (8, 'Test', 'Admin', 'testadmin@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'ADMIN', 'Account for admin login testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
+    (8, 'Test', 'Admin', 'testadmin@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'ADMIN', 'Account for admin login testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0'),
+    (9, 'Test', 'Host', 'testhost@example.com', '$2a$10$ocZhKCyRuzeWOekkUH41C.6Hli8YLi0u5DPGD1MnGQLwsYTvncxYO', 'HOST', 'Main host for Metabase testing.', NULL, NOW(), NOW(), CURRENT_TIMESTAMP, b'1', b'0', b'0');
 
 
 -- CATEGORIES
@@ -60,7 +61,11 @@ VALUES
     (3, 'Moroccan Cooking Experience', 'Learn to make traditional Moroccan tagines and mint tea with a local chef.', 'APPROVED', 3, 1, 3, 30.00, 150.00, NOW(), NOW(), 150, 4.5),
     (4, 'Cardiff History Tour', 'A walking tour of Cardiff Castle and surrounding historic sites.', 'PENDING', 6, 2, 4, 35.00, 140.00, NOW(), NOW(), 180, NULL),
     (5, 'Gower Coastline Hike', 'A beautiful and challenging hike along the stunning Gower coastline.', 'APPROVED', 6, 3, 5, 50.00, 200.00, NOW(), NOW(), 240, NULL),
-    (6, 'Baking Welsh Cakes', 'A fun and delicious workshop learning to make traditional Welsh cakes.', 'COMPLETED', 6, 1, 1, 40.00, 160.00, NOW(), NOW(), 90, NULL);
+    (6, 'Baking Welsh Cakes', 'A fun and delicious workshop learning to make traditional Welsh cakes.', 'COMPLETED', 6, 1, 1, 40.00, 160.00, NOW(), NOW(), 90, NULL),
+    (7, 'Sunset Yoga by the Sea', 'A calming sunset yoga session.', 'APPROVED', 9, 4, 1, 25.00, 120.00, NOW(), NOW(), 90, 4.5),
+    (8, 'Street Photography Masterclass - Old Delhi', 'Explore photography techniques.', 'APPROVED', 9, 2, 2, 60.00, 250.00, NOW(), NOW(), 120, 5.0),
+    (9, 'South Indian Cooking Experience', 'Learn to make traditional south indian food.', 'APPROVED', 9, 1, 3, 30.00, 150.00, NOW(), NOW(), 150, 4.8),
+    (10, 'Mumbai Coastline Hike', 'A beautiful hike along the stunning Mumbai coastline.', 'APPROVED', 6, 3, 4, 50.00, 200.00, NOW(), NOW(), 240, 4.9);
 
 -- IMAGES
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
@@ -197,3 +202,24 @@ VALUES
     (6, 'Team Meeting', 'Weekly team sync for MyBeez platform', '2025-09-08 10:00:00', '2025-09-08 11:30:00', NOW(), NOW()),
     (6, 'Rugby Match', 'Wales vs England at Principality', '2025-09-14 14:00:00', '2025-09-14 18:00:00', NOW(), NOW()),
     (6, 'Conference', 'Tech conference in Bristol', '2025-09-26 08:00:00', '2025-09-26 18:00:00', NOW(), NOW());
+
+INSERT INTO bookings (user_id, availability_id, number_of_guests, total_price, status, created_at) VALUES
+-- January
+(4, 1, 2, 50.00, 'CONFIRMED', '2025-01-15 10:00:00'),
+(7, 1, 1, 60.00, 'CONFIRMED', '2025-01-20 12:30:00'),
+-- February
+(4, 1, 4, 120.00, 'CONFIRMED', '2025-02-10 11:00:00'),
+-- March
+(4, 1, 3, 75.00, 'CANCELLED', '2025-03-18 14:00:00'),
+-- April
+(7, 1, 2, 120.00, 'CONFIRMED', '2025-04-22 16:00:00'),
+-- May
+(7, 1, 3, 90.00, 'CONFIRMED', '2025-05-12 13:00:00'),
+-- June
+(4, 1, 2, 50.00, 'CONFIRMED', '2025-06-08 18:00:00'),
+(7, 1, 1, 60.00, 'PENDING', '2025-06-20 15:00:00'),
+-- July
+(4, 1, 2, 60.00, 'CONFIRMED', '2025-07-01 12:00:00'),
+(4, 1, 2, 120.00, 'CONFIRMED', '2025-07-28 17:00:00'),
+-- August
+(7, 1, 4, 100.00, 'PENDING', '2025-08-05 19:00:00');

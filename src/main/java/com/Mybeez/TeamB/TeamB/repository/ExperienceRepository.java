@@ -30,4 +30,7 @@ public interface ExperienceRepository extends JpaRepository<Experience, Long>, J
 
     @Query("SELECT e FROM Experience e LEFT JOIN FETCH e.availability WHERE e.id = :id")
     Optional<Experience> findByIdWithAvailability(@Param("id") Long id);
+
+    @Query("SELECT b.availability.experience FROM Booking b WHERE b.availability.experience.host.id = :hostId GROUP BY b.availability.experience ORDER BY COUNT(b) DESC LIMIT 1")
+    Optional<Experience> findMostPopularExperienceForHost(@Param("hostId") Long hostId);
 }

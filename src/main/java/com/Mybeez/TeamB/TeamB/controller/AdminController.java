@@ -19,10 +19,11 @@ public class AdminController {
     @PostMapping("/approve-host/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> approveHostApplication(@PathVariable Long userId) {
-
+        // --- THIS IS THE FIX ---
+        // Use the new, specific exception when the user is not found.
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
-
+        // --- END OF FIX ---
 
         user.setRole(UserRole.HOST);
         user.setActive(true);
