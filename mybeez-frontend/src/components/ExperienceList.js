@@ -55,14 +55,13 @@ export default function ExperienceList() {
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             {/* Flex container for SearchBar and Filter button */}
-            <div className="flex flex-col sm:flex-row items-center gap-4 mb-8">
-                <div className="flex-grow w-full">
-                    <SearchBar
-                        searchTerm={filters.keyword}
-                        setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
-                        handleSearch={fetchExperiences}
-                    />
-                </div>
+            {/* Centered container for SearchBar and Filter button */}
+            <div className="flex justify-center items-center flex-wrap gap-4 mb-8">
+                <SearchBar
+                    searchTerm={filters.keyword}
+                    setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
+                    handleSearch={fetchExperiences}
+                />
                 <FiltersModal
                     onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
                 />
@@ -80,9 +79,11 @@ export default function ExperienceList() {
                 ) : experiences.length === 0 ? (
                     <p className="text-center py-10 text-gray-600">No results found. 😔</p>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <div className="flex flex-wrap justify-center -mx-3">
                         {experiences.map(exp => (
-                            <ExperienceCard key={exp.id} experience={exp} />
+                            <div key={exp.id} className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 p-3">
+                                <ExperienceCard experience={exp} />
+                            </div>
                         ))}
                     </div>
                 )}

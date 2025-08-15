@@ -57,7 +57,7 @@ export default function ExperienceCard({ experience }) {
                     <p className="text-sm text-gray-500 mb-2">{experience?.location || "Unknown location"}</p>
                     <p className="text-sm mb-2">{experience?.description || "No description available."}</p>
 
-                    {/* This new div pushes everything inside it to the bottom */}
+                    {/* This div pushes everything inside it to the bottom */}
                     <div className="mt-auto pt-2">
                         <div className="flex items-center text-sm">
                             <span className="font-bold text-yellow-500">{displayRating} ★</span>
