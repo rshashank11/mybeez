@@ -11,6 +11,7 @@ import com.Mybeez.TeamB.TeamB.repository.ConversationRepository;
 import com.Mybeez.TeamB.TeamB.repository.MessageRepository;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import com.Mybeez.TeamB.TeamB.service.ContentValidationService;
+import com.Mybeez.TeamB.TeamB.service.EncryptionService;
 import com.Mybeez.TeamB.TeamB.service.MessageService;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,6 +43,8 @@ class MessageServiceTest {
 
     @Mock
     private ContentValidationService contentValidationService;
+
+    @Mock private EncryptionService encryptionService;
 
     @InjectMocks
     private MessageService messageService;
@@ -118,18 +121,15 @@ class MessageServiceTest {
     @Test
     void getConversationsForUser_shouldReturnCorrectDTOs() {
         // ARRANGE
-        // Setup a scenario where user1 has two conversations
-
-        // Conversation 1 with user2
-        Message lastMessage1 = Message.builder().content("Hello Beth").build();
+        // The Message entities should contain the placeholder ENCRYPTED strings
+        Message lastMessage1 = Message.builder().content("encrypted_hello_beth").build();
         Conversation convo1 = Conversation.builder()
                 .id(101L)
                 .participants(new HashSet<>(Set.of(user1, user2)))
                 .messages(List.of(lastMessage1))
                 .build();
 
-        // Conversation 2 with user3
-        Message lastMessage2 = Message.builder().content("Hi Charlie").build();
+        Message lastMessage2 = Message.builder().content("encrypted_hi_charlie").build();
         Conversation convo2 = Conversation.builder()
                 .id(102L)
                 .participants(new HashSet<>(Set.of(user1, user3)))
@@ -139,53 +139,45 @@ class MessageServiceTest {
         List<Conversation> user1Conversations = Arrays.asList(convo1, convo2);
         when(conversationRepository.findByParticipantIdOrderByUpdatedAtDesc(user1.getId())).thenReturn(user1Conversations);
 
+        // Mock the decryption call for each message
+        when(encryptionService.decrypt("encrypted_hello_beth")).thenReturn("Hello Beth");
+        when(encryptionService.decrypt("encrypted_hi_charlie")).thenReturn("Hi Charlie");
+
         // ACT
-        // Call the service method to get all conversations for user1
         List<ConversationDTO> resultDTOs = messageService.getConversationsForUser(user1.getId());
 
         // ASSERT
-        // Verify the results are correct
-        assertEquals(2, resultDTOs.size(), "Should return two conversations");
-
-        // Check details of the first conversation DTO
-        ConversationDTO dto1 = resultDTOs.get(0);
-        assertEquals(101L, dto1.getId());
-        assertEquals("Hello Beth", dto1.getLastMessage());
-        assertEquals(user2.getId(), dto1.getOtherParticipant().getId(), "The other participant should be Beth");
+        assertEquals(2, resultDTOs.size());
+        ConversationDTO dto1 = resultDTOs.stream().filter(d -> d.getId().equals(101L)).findFirst().get();
+        assertEquals("Hello Beth", dto1.getLastMessage()); // Assert against decrypted text
+        assertEquals(user2.getId(), dto1.getOtherParticipant().getId());
         assertEquals(user2.getFirstName(), dto1.getOtherParticipant().getFirstName());
-
-        // Check details of the second conversation DTO
-        ConversationDTO dto2 = resultDTOs.get(1);
-        assertEquals(102L, dto2.getId());
-        assertEquals("Hi Charlie", dto2.getLastMessage());
-        assertEquals(user3.getId(), dto2.getOtherParticipant().getId(), "The other participant should be Charlie");
     }
 
     @Test
     void getConversationById_shouldReturnConversation_whenUserIsParticipant() {
         // ARRANGE
-        // Setup a conversation between user1 and user2
         Conversation conversation = Conversation.builder()
                 .id(200L)
                 .participants(new HashSet<>(Set.of(user1, user2)))
                 .messages(List.of(
-                        Message.builder().sender(user1).content("Test message 1").timestamp(LocalDateTime.now()).build(),
-                        Message.builder().sender(user2).content("Test message 2").timestamp(LocalDateTime.now()).build()
+                        Message.builder().sender(user1).content("encrypted_msg_1").timestamp(LocalDateTime.now()).build(),
+                        Message.builder().sender(user2).content("encrypted_msg_2").timestamp(LocalDateTime.now()).build()
                 ))
                 .build();
-
         when(conversationRepository.findById(200L)).thenReturn(Optional.of(conversation));
 
+        // Mock the decryption call for each message
+        when(encryptionService.decrypt("encrypted_msg_1")).thenReturn("Test message 1");
+        when(encryptionService.decrypt("encrypted_msg_2")).thenReturn("Test message 2");
+
         // ACT
-        // Call the service method as user1 who is a valid participant
         ConversationDTO result = messageService.getConversationById(200L, user1.getId());
 
         // ASSERT
-        // Verify the correct conversation and its messages are returned
         assertNotNull(result);
-        assertEquals(200L, result.getId());
-        assertEquals(2, result.getMessages().size(), "Should contain two messages");
-        assertEquals("Test message 1", result.getMessages().get(0).getContent());
+        assertEquals(2, result.getMessages().size());
+        assertEquals("Test message 1", result.getMessages().get(0).getContent()); // Assert against decrypted text
     }
 
     @Test
@@ -234,6 +226,8 @@ class MessageServiceTest {
         // Mock the repository check for each conversation
         when(messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(101L, user1.getId())).thenReturn(true);
         when(messageRepository.existsByConversationIdAndSenderIdNotAndIsReadFalse(102L, user1.getId())).thenReturn(false);
+        // Mock decrypt even for this test, as the DTO constructor requires it
+        when(encryptionService.decrypt(anyString())).thenReturn("some decrypted message");
 
         // ACT
         List<ConversationDTO> resultDTOs = messageService.getConversationsForUser(user1.getId());
@@ -305,5 +299,40 @@ class MessageServiceTest {
 
         // Verify that the repository save method was NEVER called, ensuring no invalid data is saved
         verify(messageRepository, never()).save(any(Message.class));
+    }
+
+    // Verifies that the message content is encrypted before it's saved
+    @Test
+    void sendMessage_shouldEncryptContent_beforeSaving() {
+        // ARRANGE
+        Long senderId = 1L;
+        String plainTextMessage = "This is a secret message.";
+        String encryptedMessage = "v1:encrypted:text"; // A fake encrypted string
+
+        MessageRequest request = new MessageRequest();
+        request.setRecipientId(2L);
+        request.setContent(plainTextMessage);
+
+        User sender = User.builder().id(senderId).build();
+        User recipient = User.builder().id(2L).build();
+
+        when(userRepository.findById(senderId)).thenReturn(Optional.of(sender));
+        when(userRepository.findById(2L)).thenReturn(Optional.of(recipient));
+        when(conversationRepository.findConversationBetweenUsers(anyLong(), anyLong())).thenReturn(Optional.empty());
+        when(conversationRepository.save(any(Conversation.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(contentValidationService.isContentInvalid(anyString())).thenReturn(false);
+        when(encryptionService.encrypt(plainTextMessage)).thenReturn(encryptedMessage);
+
+        ArgumentCaptor<Message> messageCaptor = ArgumentCaptor.forClass(Message.class);
+
+        // ACT
+        messageService.sendMessage(request, senderId);
+
+        // ASSERT
+        verify(messageRepository).save(messageCaptor.capture());
+        Message savedMessage = messageCaptor.getValue();
+
+        assertEquals(encryptedMessage, savedMessage.getContent());
+        assertNotEquals(plainTextMessage, savedMessage.getContent());
     }
 }

@@ -67,7 +67,8 @@ public class SecurityConfig {
                                 "/api/test/**",
                                 "/images/**",
                                 "/api/host-onboarding/**",
-                                "/api/stripe-webhook"
+                                "/api/stripe-webhook",
+                                "/api/config/validation"
                         ).permitAll()
 
                         // 3) ADMIN-ONLY (lock these down)
