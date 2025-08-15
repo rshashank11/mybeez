@@ -6,6 +6,7 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.repository.AvailabilityRepository;
 import com.Mybeez.TeamB.TeamB.repository.BookingRepository;
 import com.Mybeez.TeamB.TeamB.repository.ExperienceRepository;
+import com.Mybeez.TeamB.TeamB.service.EncryptionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -39,6 +40,8 @@ class AvailabilityIntegrationTest {
     private AvailabilityRepository availabilityRepository;
     @MockBean
     private BookingRepository bookingRepository;
+    @MockBean
+    private EncryptionService encryptionService;
 
 
     @Test

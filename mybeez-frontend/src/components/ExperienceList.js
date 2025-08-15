@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ExperienceCard from './ExperienceCard';
 import FiltersModal from './FiltersModal';
 import SearchBar from './SearchBar';
 
 export default function ExperienceList() {
+    const [searchParams] = useSearchParams();
     const [experiences, setExperiences] = useState(null); // null means loading initially
     const [position, setPosition] = useState(0);
     const [filters, setFilters] = useState({
         keyword: '',
-        categoryId: '',
+        categoryId: searchParams.get('categoryId') || '',
         sessionType: '',
         minDuration: '',
         maxDuration: '',
