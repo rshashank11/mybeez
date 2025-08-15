@@ -12,8 +12,10 @@ import axios from 'axios';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 
 // --- Import Guest & Auth Components ---
+import HomePage from './components/Homepage';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -232,6 +234,7 @@ function App() {
 // App needs to be wrapped in Router to use hooks like useNavigate
 const AppWrapper = () => (
     <Router>
+        <ScrollToTop />
         <App />
     </Router>
 );
