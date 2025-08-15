@@ -1,5 +1,6 @@
 package com.Mybeez.TeamB.TeamB.security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -27,7 +28,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-@Profile("!test")
+//@Profile("!test")
 public class SecurityConfig {
 
     @Autowired
@@ -80,7 +81,11 @@ public class SecurityConfig {
                         // 5) Authenticated (wishlist/messages) + everything else
                         .requestMatchers("/api/wishlist/**", "/api/messages/**").authenticated()
                         .anyRequest().authenticated()
-                )
+                ).exceptionHandling(exceptions -> exceptions
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                })
+        )
 
                 // Add your JWT filter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

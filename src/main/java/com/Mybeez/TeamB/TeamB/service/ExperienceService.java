@@ -123,6 +123,11 @@ public class ExperienceService {
             throw new AccessDeniedException("You are not the owner of this experience.");
         }
 
+        // ADD THIS VALIDATION: Check if experience is completed
+        if (experience.getStatus() == ExperienceStatus.COMPLETED) {
+            throw new IllegalStateException("Cannot update a completed experience");
+        }
+
         // Update ALL the experience fields
         experience.setTitle(request.getTitle());
         experience.setDescription(request.getDescription());
@@ -261,7 +266,7 @@ public class ExperienceService {
             Integer minGroupPrice,
             Integer maxGroupPrice) {
         // This is the modern replacement for the deprecated `where(null)`
-        Specification<Experience> spec = Specification.where(ExperienceSpecifications.hasStatus(ExperienceStatus.APPROVED));
+        Specification<Experience> spec = (root, query, cb) -> cb.conjunction();
 
         // Conditionally add filters to the specification chain
         if (keyword != null && !keyword.isEmpty()) {

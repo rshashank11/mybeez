@@ -87,6 +87,7 @@ public class ExperienceController {
     // --- HOST-SPECIFIC, PROTECTED ENDPOINTS ---
 
     @PostMapping
+    @PreAuthorize("hasRole('HOST')")
     public ResponseEntity<Experience> createExperience(
             @Valid @RequestBody ExperienceRequest request,
             @AuthenticationPrincipal User user // Inject the custom User object directly
@@ -120,6 +121,7 @@ public class ExperienceController {
     }
 
     @GetMapping("/host/{id}")
+    @PreAuthorize("hasRole('HOST')")
     public ResponseEntity<ExperienceEditResponse> getExperienceForHost(
             @PathVariable Long id,
             @AuthenticationPrincipal User user

@@ -14,4 +14,5 @@ public class LocationRequest {
 
 //    @NotBlank(message = "Postcode cannot be blank")
     private String postcode;
-}
+
+    }
