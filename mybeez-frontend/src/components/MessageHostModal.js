@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import AuthService from '../services/auth.service';
+import { isMessageContentInvalid } from '../utils/validation';
 import axios from 'axios';
+import { toast } from 'react-toastify';
 
 // --- CONFIGURATION & ICONS ---
 const MAX_CHARS = 1000;
@@ -125,11 +127,13 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
     const localStorageKey = `draft_message_to_host_${host?.id}`;
     const [message, setMessage] = useState('');
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [validationRules, setValidationRules] = useState(null);
+    const [contentError, setContentError] = useState('');
 
     // Validation Logic
     const trimmedMessage = message.trim();
     const isMessageTooShort = trimmedMessage.length > 0 && trimmedMessage.length < MIN_CHARS;
-    const isSendDisabled = trimmedMessage.length < MIN_CHARS || trimmedMessage.length > MAX_CHARS;
+    const isSendDisabled = trimmedMessage.length < MIN_CHARS || trimmedMessage.length > MAX_CHARS || !validationRules;
 
     useEffect(() => {
         if (isOpen && host?.id) {
@@ -140,7 +144,13 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
                 setMessage('');
             }
         }
-    }, [isOpen, host, localStorageKey]);
+        // Fetch validation rules when modal opens
+        if (!validationRules) {
+            axios.get('/api/config/validation')
+                .then(response => { setValidationRules(response.data); })
+                .catch(err => { console.error("Could not load validation config", err); });
+        }
+    }, [isOpen, host, localStorageKey, validationRules]);
 
     useEffect(() => {
         if (isOpen && host?.id) {
@@ -149,6 +159,9 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
     }, [message, isOpen, host, localStorageKey]);
 
     const handleMessageChange = (e) => {
+        if (contentError) {
+            setContentError('');
+        }
         setMessage(e.target.value.slice(0, MAX_CHARS));
     };
 
@@ -170,13 +183,20 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
                 navigate('/messages', { state: { refresh: true } });
             })
             .catch(err => {
-                console.error("Failed to send message:", err);
-                alert("There was an error sending your message. Please try again.");
+                const errorMessage = err.response?.data?.error || "There was an error sending your message.";
+                toast.error(errorMessage);
             });
     };
 
     const handleSendMessage = () => {
         if (isSendDisabled) return;
+
+        // Perform the validation check and set the inline error message
+        if (isMessageContentInvalid(message, validationRules)) {
+            setContentError("Message contains inappropriate or unsafe content.");
+            return;
+        }
+
         const currentUser = AuthService.getCurrentUser();
 
         if (currentUser && currentUser.accessToken) {
@@ -235,13 +255,9 @@ const MessageHostModal = ({ isOpen, onClose, host, onAuthChange }) => {
                                 className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow duration-200 resize-y"
                             />
                             <div className="flex justify-between items-center text-sm px-1">
-                                {isMessageTooShort ? (
-                                    <p className="text-red-600 font-medium">
-                                        Please enter at least {MIN_CHARS} characters.
-                                    </p>
-                                ) : (
-                                    <p>&nbsp;</p>
-                                )}
+                                <p className="text-red-600 font-medium h-5">
+                                    {contentError || (isMessageTooShort ? `Please enter at least ${MIN_CHARS} characters.` : '')}
+                                </p>
                                 <p className={`font-medium ${message.length > MAX_CHARS ? 'text-red-600' : 'text-slate-500'}`}>
                                     {message.length}/{MAX_CHARS}
                                 </p>

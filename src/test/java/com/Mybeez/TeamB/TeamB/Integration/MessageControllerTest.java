@@ -1,6 +1,8 @@
 package com.Mybeez.TeamB.TeamB.Integration;
 
 import com.Mybeez.TeamB.TeamB.controller.MessageController;
+import com.Mybeez.TeamB.TeamB.exception.EncryptionException;
+import com.Mybeez.TeamB.TeamB.exception.InvalidMessageContentException;
 import com.Mybeez.TeamB.TeamB.model.Conversation;
 import com.Mybeez.TeamB.TeamB.model.Message;
 import com.Mybeez.TeamB.TeamB.model.User;
@@ -9,6 +11,7 @@ import com.Mybeez.TeamB.TeamB.payload.MessageRequest;
 import com.Mybeez.TeamB.TeamB.payload.UserSummaryDTO;
 import com.Mybeez.TeamB.TeamB.security.JwtTokenProvider;
 import com.Mybeez.TeamB.TeamB.service.MessageService;
+import com.Mybeez.TeamB.TeamB.service.EncryptionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +53,9 @@ class MessageControllerTest {
 
     @MockBean
     private MessageService messageService;
+
+    @MockBean
+    private EncryptionService encryptionService;
 
     // Needed by the security filter, so we mock them to avoid errors
     @MockBean private JwtTokenProvider jwtTokenProvider;
@@ -109,11 +115,13 @@ class MessageControllerTest {
         Conversation mockConversation = new Conversation();
         mockConversation.setId(101L);
         mockConversation.setParticipants(new HashSet<>(Set.of(currentUser, otherUser)));
-        mockConversation.setMessages(List.of(Message.builder().content("Hello there!").build()));
+        // The content in the DB would be encrypted, so we use a placeholder
+        mockConversation.setMessages(List.of(Message.builder().content("encrypted_string").build()));
         mockConversation.setUpdatedAt(LocalDateTime.now());
 
-        // Create the DTO using its actual constructor, just like the service does
-        ConversationDTO convoDTO = new ConversationDTO(mockConversation, currentUser.getId(), false);
+        // Mock the decrypt method to return the expected plain text
+        when(encryptionService.decrypt("encrypted_string")).thenReturn("Hello there!");
+        ConversationDTO convoDTO = new ConversationDTO(mockConversation, currentUser.getId(), false, encryptionService);
 
         when(messageService.getConversationsForUser(any(Long.class))).thenReturn(List.of(convoDTO));
 
@@ -148,7 +156,7 @@ class MessageControllerTest {
         mockConversation.setMessages(Collections.emptyList());
 
         // Create the DTO using its actual constructor
-        ConversationDTO convoDTO = new ConversationDTO(mockConversation);
+        ConversationDTO convoDTO = new ConversationDTO(mockConversation, encryptionService);
 
         when(messageService.getConversationById(eq(202L), any(Long.class))).thenReturn(convoDTO);
 
@@ -208,6 +216,52 @@ class MessageControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    // Simulates a client sending a message with invalid content directly to the API
+    // This tests the server-side validation and exception handling
+    @Test
+    void sendMessage_whenContentIsInvalid_shouldReturnBadRequest() throws Exception {
+        // Arrange
+        User mockUser = new User();
+        mockUser.setId(1L);
+
+        MessageRequest request = new MessageRequest();
+        request.setRecipientId(2L);
+        request.setContent("This message has my email: test@example.com");
+
+        // Mock the service layer to throw the exception our controller should handle
+        when(messageService.sendMessage(any(MessageRequest.class), any(Long.class)))
+                .thenThrow(new InvalidMessageContentException("Message contains inappropriate or unsafe content."));
+
+        // Act, Assert
+        mockMvc.perform(post("/api/messages/send")
+                        .with(user(mockUser))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", is("Message contains inappropriate or unsafe content.")));
+    }
+    /**
+     * Verifies that if decryption fails, the controller returns a 500 Internal Server Error.
+     * This tests the RestExceptionHandler's handling of EncryptionException.
+     */
+    @Test
+    void getConversations_whenDecryptionFails_shouldReturnInternalServerError() throws Exception {
+        // Arrange
+        User currentUser = new User();
+        currentUser.setId(1L);
+
+        // Mock the service layer to throw the exception our controller should handle
+        when(messageService.getConversationsForUser(any(Long.class)))
+                .thenThrow(new EncryptionException("Decryption failed due to corrupted data."));
+
+        // Act, Assert
+        mockMvc.perform(get("/api/messages/conversations")
+                        .with(user(currentUser)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error", is("A server error occurred while processing your request.")));
     }
 }
 
