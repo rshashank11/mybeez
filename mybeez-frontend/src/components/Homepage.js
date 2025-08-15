@@ -296,21 +296,21 @@ const HomePage = () => {
 
     return (
         <div className="bg-white font-sans">
-            <main className="container mx-auto px-4 md:px-8 py-8 md:py-12 space-y-16 md:space-y-24">
-                <HeroSection />
+            <main className="container mx-auto px-4 md:px-8 py-8 md:py-12">
+                <HeroSection/>
 
                 {loading ? (
                     <div className="text-center py-12 text-gray-500">Loading...</div>
                 ) : (
                     <>
-                        {featured.length > 0 && <FeaturedExperiences experiences={featured} />}
-                        {featured.length > 0 && <TestimonialsSection experiences={featured} />}
-                        <AboutSection />
-                        {categories.length > 0 && <CategoriesSection categories={categories} />}
+                        {featured.length > 0 && <FeaturedExperiences experiences={featured}/>}
+                        {featured.length > 0 && <TestimonialsSection experiences={featured}/>}
+                        <AboutSection/>
+                        {categories.length > 0 && <CategoriesSection categories={categories}/>}
                     </>
                 )}
 
-                <FinalCTASection />
+                <FinalCTASection/>
             </main>
         </div>
     );
