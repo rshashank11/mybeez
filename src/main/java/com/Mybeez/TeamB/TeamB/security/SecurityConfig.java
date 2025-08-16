@@ -34,7 +34,6 @@ public class SecurityConfig {
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
-
     @Value("${app.cors.allowed-origins}")
     private String[] allowedOrigins;
 
@@ -55,35 +54,20 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authz -> authz
-                        // 1) Allow ALL OPTIONS requests (CORS preflight)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                        // 2) Public endpoints
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/experiences/**",
                                 "/api/coupons/**",
                                 "/api/search/**",
                                 "/api/availability/**",
-                                "/api/test/**",
-                                "/images/**",
                                 "/api/host-onboarding/**",
-                                "/api/stripe-webhook",
-                                "/api/config/validation"
+                                "/api/stripe-webhook"
                         ).permitAll()
-
-                        // 3) ADMIN-ONLY (lock these down)
-                        .requestMatchers("/api/check/**", "/api/admin/**").hasRole("ADMIN")
-
-                        // 4) HOST-ONLY
-                        .requestMatchers("/api/calendar/**").hasRole("HOST")
-
-                        // 5) Allows post for submission admin approval
-                        .requestMatchers(HttpMethod.GET,  "/api/reviews/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/reviews", "/api/reviews/**").permitAll()
-
-                        // 6) Authenticated (wishlist/messages) + everything else
-                        .requestMatchers("/api/wishlist/**", "/api/messages/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/reviews/**").permitAll()
+                        .requestMatchers("/api/admin/**", "/api/check/**").hasRole("ADMIN")
+                        .requestMatchers("/api/host/**").hasRole("HOST")
+                        .requestMatchers(HttpMethod.POST, "/api/reviews/**").authenticated()
                         .anyRequest().authenticated()
                 ).exceptionHandling(exceptions -> exceptions
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
@@ -91,7 +75,6 @@ public class SecurityConfig {
                 })
         )
 
-                // Add your JWT filter
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -100,13 +83,10 @@ public class SecurityConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-
         configuration.setAllowedOrigins(List.of(allowedOrigins));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
-
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
         return source;

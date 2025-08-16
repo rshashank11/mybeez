@@ -4,6 +4,9 @@ import com.Mybeez.TeamB.TeamB.model.Experience;
 import com.Mybeez.TeamB.TeamB.model.User;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceDTO;
 import com.Mybeez.TeamB.TeamB.payload.ExperienceRejectionRequest;
+import com.Mybeez.TeamB.TeamB.exception.UserNotFoundException;
+import com.Mybeez.TeamB.TeamB.model.User;
+import com.Mybeez.TeamB.TeamB.model.UserRole;
 import com.Mybeez.TeamB.TeamB.repository.UserRepository;
 import com.Mybeez.TeamB.TeamB.service.AdminService;
 import jakarta.validation.Valid;
@@ -28,17 +31,18 @@ public class AdminController {
     @PostMapping("/approve-host/{userId}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> approveHostApplication(@PathVariable Long userId) {
+        // --- THIS IS THE FIX ---
+        // Use the new, specific exception when the user is not found.
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id: " + userId));
+        // --- END OF FIX ---
 
-
-        // The user's role is already HOST. We only need to activate the account.
+        user.setRole(UserRole.HOST);
         user.setActive(true);
-
 
         userRepository.save(user);
 
-        return ResponseEntity.ok("Host application approved and user has been activated.");
+        return ResponseEntity.ok("Host application approved and user enabled.");
     }
 
 
