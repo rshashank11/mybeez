@@ -28,7 +28,7 @@ import static org.springframework.security.config.Customizer.withDefaults;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
-//@Profile("!test")
+@Profile("!test")
 public class SecurityConfig {
 
     @Autowired

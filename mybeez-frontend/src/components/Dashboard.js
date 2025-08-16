@@ -1,35 +1,38 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    House, Users, Star, CheckCircle, Trash, ChartBar
+    House, Users, Star, CheckCircle, ChartBar, ClipboardText
 } from '@phosphor-icons/react';
 
 export default function AdminDashboard() {
     const navigate = useNavigate();
 
     const menuItems = [
-        { label: 'Dashboard', icon: <House size={24} />, route: '/admin-dashboard' },
-        { label: 'Users', icon: <Users size={24} />, route: '/admin/users' },
-        { label: 'User Stats', icon: <ChartBar size={24} />, route: '/admin/stats' },
-        { label: 'Approvals', icon: <CheckCircle size={24} />, route: '/admin/users-actions' }
+        { label: 'Dashboard', icon: House, route: '/admin-dashboard' },
+        { label: 'Users', icon: Users, route: '/admin/users' },
+        { label: 'User Stats', icon: ChartBar, route: '/admin/stats' },
+        { label: 'User Approvals', icon: CheckCircle, route: '/admin/users-actions' },
+        { label: 'Experience Approvals', icon: ClipboardText, route: '/admin/experience-approvals' }
     ];
 
-    return (
-        <div className="flex h-screen bg-gray-100">
-            {/* Sidebar */}
-            <aside className="group relative bg-white shadow-md transition-all duration-300 ease-in-out hover:w-48 w-16 flex flex-col justify-between py-4">
-                <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
-                    {menuItems.map((item, index) => (
-                        <button
-                            key={index}
-                            onClick={() => navigate(item.route)}
-                            className="flex items-center w-full gap-2 text-gray-700 hover:text-blue-600 hover:bg-gray-100 p-2 rounded transition-colors"
-                        >
-                            {item.icon}
-                            <span className="hidden group-hover:inline text-sm whitespace-nowrap">{item.label}</span>
-                        </button>
-                    ))}
 
+    return (
+        <div className="flex h-screen bg-white">
+            <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-52 w-16 flex flex-col justify-between py-4">
+                <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
+                    {menuItems.map((item, index) => {
+                        const IconComponent = item.icon;
+                        return (
+                            <button
+                                key={index}
+                                onClick={() => navigate(item.route)}
+                                className="flex items-center w-full gap-2 text-gray-700 hover:text-black hover:bg-gray-100 p-2 rounded transition-colors"
+                            >
+                                {IconComponent && <IconComponent size={24} />}
+                                <span className="hidden group-hover:inline text-sm whitespace-nowrap">{item.label}</span>
+                            </button>
+                        );
+                    })}
                     {/* Reviews with hover-only submenu (closes when cursor leaves) */}
                     <div className="w-full group/reviews">
                         <button

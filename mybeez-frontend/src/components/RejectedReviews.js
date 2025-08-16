@@ -45,7 +45,7 @@ export default function RejectedReviews() {
 
     return (
         <div className="flex h-screen bg-white">
-            {/* Sidebar (matches the others: hover-only Reviews submenu, hyphen items, one line) */}
+            {/* HostDashboardSidebar (matches the others: hover-only Reviews submenu, hyphen items, one line) */}
             <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     <button

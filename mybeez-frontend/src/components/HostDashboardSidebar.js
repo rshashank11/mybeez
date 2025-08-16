@@ -25,7 +25,7 @@ const experienceLinks = [
   { text: 'Ongoing Experiences', icon: CheckCircle, to: '/host/experiences/approved' },
   { text: 'Completed Experiences', icon: Archive, to: '/host/experiences/completed' },
 ];
-const Sidebar = ({ unreadCount, onLogout }) => {
+const HostDashboardSidebar = ({ unreadCount, onLogout }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const timerRef = useRef(null);
 
@@ -126,4 +126,4 @@ const Sidebar = ({ unreadCount, onLogout }) => {
   );
 };
 
-export default Sidebar;
+export default HostDashboardSidebar;

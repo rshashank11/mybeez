@@ -53,6 +53,7 @@ import PendingReviews from "./components/PendingReviews";
 import AboutPage from './pages/AboutPage';
 import ProtectedRoute from "./components/ProtectedRoute";
 import AuthService from './services/auth.service';
+import ExperienceApprovalsPage from "./pages/ExperienceApprovalsPage";
 
 // --- Admin Protected Routes ---
 const AdminRoute = ({ children }) => {
@@ -196,6 +197,8 @@ function App() {
                         path="/admin/reviews/rejected"
                         element={<AdminRoute><RejectedReviews /></AdminRoute>}
                     />
+                    <Route path="/admin/experience-approvals"
+                           element={<AdminRoute><ExperienceApprovalsPage /> </AdminRoute>} />
 
 
 

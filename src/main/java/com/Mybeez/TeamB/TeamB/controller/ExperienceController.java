@@ -97,7 +97,7 @@ public class ExperienceController {
         return new ResponseEntity<>(createdExperience, HttpStatus.CREATED);
     }
 
-    @GetMapping("/my-experiences") // Using a more descriptive path
+    @GetMapping("/my-experiences")
     public ResponseEntity<List<ExperienceDTO>> getMyExperiences(@AuthenticationPrincipal User user) {
         // Use the ID from the authenticated user
         List<ExperienceDTO> experiences = experienceService.getExperiencesByHost(user.getId());

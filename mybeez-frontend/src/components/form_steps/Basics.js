@@ -17,7 +17,7 @@ const iconMap = {
   'Arts & Culture': Palette,
   'Nature & Outdoors': Tree,
   'Sports & Fitness': Barbell,
-  'Health & Wellness': Heartbeat,
+  'Fitness & Wellness': Heartbeat,
   'Entertainment': Ticket,
   'Workshops & Skills': GraduationCap,
 };

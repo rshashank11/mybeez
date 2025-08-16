@@ -49,7 +49,7 @@ public class ExperienceDTO {
 
         // 2. Map the Location object to a simple string (e.g., the city).
         if (e.getLocation() != null) {
-            this.location = e.getLocation().getCity();
+            this.location = e.getLocation().getAddress();
         }
 
         // 3. Map the collections, handling potential nulls.

@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 const PendingExperiences = ({ experiences }) => (
+
     <div className="bg-white shadow-md rounded-lg overflow-hidden">
         <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
@@ -16,7 +17,7 @@ const PendingExperiences = ({ experiences }) => (
             {experiences.map(exp => (
                 <tr key={exp.id}>
                     <td className="px-6 py-4 whitespace-nowrap font-medium text-gray-900">{exp.title}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-gray-500">{exp.category?.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-gray-500">{exp.category}</td>
                     <td className="px-6 py-4 whitespace-nowrap">
                             <span className="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
                                 Under Review

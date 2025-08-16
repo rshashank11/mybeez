@@ -78,7 +78,7 @@ export default function UserActions() {
 
     return (
         <div className="flex h-screen bg-white">
-            {/* Sidebar (matches the completed pattern with Reviews hover submenu) */}
+            {/* HostDashboardSidebar (matches the completed pattern with Reviews hover submenu) */}
             <aside className="group relative bg-white shadow-md transition-all duration-300 hover:w-48 w-16 flex flex-col justify-between py-4">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     {menuItems.map((item, index) => (

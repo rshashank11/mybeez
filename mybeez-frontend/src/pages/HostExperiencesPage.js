@@ -15,6 +15,7 @@ const HostExperiencesPage = ({ status }) => {
         ExperienceService.getHostExperiencesByStatus(status)
             .then(response => {
                 setExperiences(response.data);
+                console.log(response.data)
             })
             .catch(err => {
                 console.error(`Failed to fetch ${status} experiences:`, err);

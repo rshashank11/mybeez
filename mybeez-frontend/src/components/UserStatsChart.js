@@ -46,7 +46,7 @@ export default function UserStatsChartPage() {
 
     return (
         <div className="flex h-screen bg-gray-100">
-            {/* Sidebar */}
+            {/* HostDashboardSidebar */}
             <aside className="group relative bg-white shadow-md hover:w-48 w-16 flex flex-col justify-between py-4 transition-all duration-300 ease-in-out">
                 <div className="flex flex-col items-center group-hover:items-start gap-4 px-2">
                     {menuItems.map((item, index) => (

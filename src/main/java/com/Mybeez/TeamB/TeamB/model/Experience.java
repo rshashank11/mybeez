@@ -87,6 +87,10 @@ public class Experience {
     @Builder.Default
     private List<Review> reviews = new ArrayList<>();
 
+    @OneToOne(mappedBy = "experience", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private Rejection rejection;
+
     // --- Timestamps ---
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

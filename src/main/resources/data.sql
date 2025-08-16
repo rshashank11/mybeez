@@ -123,7 +123,7 @@ INSERT INTO experience_session_types (experience_id, session_type) VALUES
                                                                        (1, 'GROUP'), (1, 'PRIVATE'),
                                                                        (2, 'GROUP'), (2, 'PRIVATE'),
                                                                        (3, 'GROUP'), (3, 'PRIVATE'),
-                                                                       (4, 'GROUP'),
+                                                                       (4, 'GROUP'),(4, 'PRIVATE'),
                                                                        (5, 'PRIVATE'),
                                                                        (6, 'GROUP'), (6, 'PRIVATE');
 
