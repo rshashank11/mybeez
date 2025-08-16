@@ -60,6 +60,11 @@ public class ExperienceController {
         return ResponseEntity.ok(experienceService.getExperienceById(id));
     }
 
+    @GetMapping("/featured")
+    public ResponseEntity<List<ExperienceDTO>> getFeaturedExperiences() {
+        return ResponseEntity.ok(experienceService.getFeaturedExperiences());
+    }
+
     @GetMapping("/categories")
     public ResponseEntity<List<ExperienceCategory>> getAllCategories() {
         List<ExperienceCategory> categories = experienceService.getAllCategories();

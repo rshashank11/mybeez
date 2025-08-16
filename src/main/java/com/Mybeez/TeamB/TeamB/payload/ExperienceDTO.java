@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
 @Data
@@ -44,8 +45,22 @@ public class ExperienceDTO {
         this.groupPricePerPerson = e.getGroupPricePerPerson();
         this.privatePrice = e.getPrivatePrice();
 
-        // 1. Use the persisted rating directly. No calculation needed.
-        this.rating = e.getRating();
+        // 1. Calculate the live average rating from the 'reviews' list on the Experience object
+        if (e.getReviews() != null) {
+            OptionalDouble average = e.getReviews().stream()
+                    // Filter to include only APPROVED reviews
+                    .filter(review -> review.getStatus() == ReviewStatus.APPROVED)
+                    // Map each review object to its integer rating
+                    .mapToInt(Review::getRating)
+                    // Calculate the average
+                    .average();
+
+            // Set the rating if an average was calculated, otherwise leave it null
+            this.rating = average.isPresent() ? average.getAsDouble() : null;
+        } else {
+            this.rating = null;
+        }
+
 
         // 2. Map the Location object to a simple string (e.g., the city).
         if (e.getLocation() != null) {

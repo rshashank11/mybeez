@@ -12,8 +12,10 @@ import axios from 'axios';
 
 import Header from './components/Header';
 import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
 
 // --- Import Guest & Auth Components ---
+import HomePage from './components/Homepage';
 import ExperienceDetail from './components/ExperienceDetail';
 import Login from './components/Login';
 import SignUp from './components/SignUp';
@@ -131,7 +133,7 @@ function App() {
             <main className="flex-grow">
                 <Routes>
                     {/* --- Guest, Public, and Auth Routes --- */}
-                    <Route path="/" element={<h1 className="text-center p-8 text-3xl font-bold">Welcome to MyBeez</h1>} />
+                    <Route path="/" element={<HomePage />} />
                     <Route path="/experience" element={<ExperienceList />} />
                     <Route path="/experience/:id" element={<ExperienceDetail onAuthChange={handleAuthChange} />} />
 
@@ -235,6 +237,7 @@ function App() {
 // App needs to be wrapped in Router to use hooks like useNavigate
 const AppWrapper = () => (
     <Router>
+        <ScrollToTop />
         <App />
     </Router>
 );

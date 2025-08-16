@@ -62,6 +62,7 @@ VALUES
     (5, 'Gower Coastline Hike', 'A beautiful and challenging hike along the stunning Gower coastline.', 'APPROVED', 6, 3, 5, 50.00, 200.00, NOW(), NOW(), 240, NULL),
     (6, 'Baking Welsh Cakes', 'A fun and delicious workshop learning to make traditional Welsh cakes.', 'COMPLETED', 6, 1, 1, 40.00, 160.00, NOW(), NOW(), 90, NULL);
 
+
 -- IMAGES
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
                                                                   (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga1_v8udtz.jpg', 'img_y1'),

@@ -5,13 +5,18 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.Collections;
+import java.util.Map;
+import java.util.function.Function;
 
 import com.Mybeez.TeamB.TeamB.payload.ExperienceEditResponse;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.Mybeez.TeamB.TeamB.repository.ReviewRepository;
 import com.Mybeez.TeamB.TeamB.exception.ResourceNotFoundException;
 import com.Mybeez.TeamB.TeamB.model.Availability;
 import com.Mybeez.TeamB.TeamB.model.Experience;
@@ -36,16 +41,19 @@ public class ExperienceService {
     private final UserRepository userRepository;
     private final ExperienceCategoryRepository experienceCategoryRepository;
     private final LocationRepository locationRepository;
+    private final ReviewRepository reviewRepository;
 
     public ExperienceService(
             ExperienceRepository experienceRepository,
             UserRepository userRepository,
             ExperienceCategoryRepository experienceCategoryRepository,
-            LocationRepository locationRepository) {
+            LocationRepository locationRepository,
+            ReviewRepository reviewRepository) {
         this.experienceRepository = experienceRepository;
         this.userRepository = userRepository;
         this.experienceCategoryRepository = experienceCategoryRepository;
         this.locationRepository = locationRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     // --- Write (Command) Method ---
@@ -305,5 +313,35 @@ public class ExperienceService {
     public List<ExperienceDTO> getExperiencesByHostAndStatus(Long hostId, ExperienceStatus status) {
         return experienceRepository.findByHostIdAndStatus(hostId, status);
     }
+    @Transactional(readOnly = true)
+    public List<ExperienceDTO> getFeaturedExperiences() {
+        PageRequest pageRequest = PageRequest.of(0, 3);
+        List<Long> topExperienceIds = reviewRepository.findTopRatedExperienceIds(pageRequest);
 
+        List<Experience> featuredExperiences;
+
+        if (!topExperienceIds.isEmpty()) {
+            // If we found experiences with reviews, fetch them
+            List<Experience> unorderedExperiences = experienceRepository.findAllById(topExperienceIds);
+
+            // Create a map for quick lookups to preserve the order from the review query
+            Map<Long, Experience> experienceMap = unorderedExperiences.stream()
+                    .collect(Collectors.toMap(Experience::getId, Function.identity()));
+
+            // Re-order the experiences based on the sorted IDs from the review query
+            featuredExperiences = topExperienceIds.stream()
+                    .map(experienceMap::get)
+                    .collect(Collectors.toList());
+
+        } else {
+            // FALLBACK: If there are no reviews in the system yet, fall back
+            // to the original logic of using the persisted `rating` field
+            // To ensure the homepage is not empty on launch
+            featuredExperiences = experienceRepository.findByOrderByRatingDesc(pageRequest);
+        }
+
+        return featuredExperiences.stream()
+                .map(ExperienceDTO::new)
+                .collect(Collectors.toList());
+    }
 }
