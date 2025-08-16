@@ -3,8 +3,11 @@ package com.Mybeez.TeamB.TeamB.repository;
 import com.Mybeez.TeamB.TeamB.model.Booking;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -24,4 +27,13 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Object[]> findTotalBookedGuestsForAvailabilityIds(List<Long> availabilityIds);
 
     List<Booking> findByUserIdOrderByCreatedAtDesc(Long userId);
+
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.availability.experience.host.id = :hostId AND b.availability.date >= CURRENT_DATE")
+    long countUpcomingBookingsForHost(@Param("hostId") Long hostId);
+
+    @Query("SELECT SUM(b.totalPrice) FROM Booking b WHERE b.availability.experience.host.id = :hostId AND b.createdAt >= :startOfMonth")
+    BigDecimal findTotalEarningsForMonth(@Param("hostId") Long hostId, @Param("startOfMonth") LocalDateTime startOfMonth);
+
+    @Query("SELECT COUNT(b) FROM Booking b WHERE b.availability.experience.host.id = :hostId AND b.status = 'PENDING'")
+    long countPendingRequestsForHost(@Param("hostId") Long hostId);
 }
