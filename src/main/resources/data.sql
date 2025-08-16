@@ -67,6 +67,7 @@ VALUES
     (9, 'South Indian Cooking Experience', 'Learn to make traditional south indian food.', 'APPROVED', 9, 1, 3, 30.00, 150.00, NOW(), NOW(), 150, 4.8),
     (10, 'Mumbai Coastline Hike', 'A beautiful hike along the stunning Mumbai coastline.', 'APPROVED', 6, 3, 4, 50.00, 200.00, NOW(), NOW(), 240, 4.9);
 
+
 -- IMAGES
 INSERT INTO experience_images (experience_id, url, public_id) VALUES
                                                                   (1, 'https://res.cloudinary.com/dxzxsw8qn/image/upload/v1755100259/yoga1_v8udtz.jpg', 'img_y1'),

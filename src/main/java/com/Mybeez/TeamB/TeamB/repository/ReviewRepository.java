@@ -35,5 +35,21 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     """)
     Long countApprovedByExperienceId(@Param("experienceId") Long experienceId);
 
+    /**
+     * Finds the IDs of experiences ordered by their average approved rating in descending order
+     * This query is used to determine the "featured" experiences for the homepage
+     *
+     * @param pageable Used to limit the number of results (e.g., top 3)
+     * @return A list of Experience IDs (Long)
+     */
+    @Query("""
+        SELECT r.experience.id
+        FROM Review r
+        WHERE r.status = com.Mybeez.TeamB.TeamB.model.ReviewStatus.APPROVED
+        GROUP BY r.experience.id
+        ORDER BY AVG(r.rating) DESC
+    """)
+    List<Long> findTopRatedExperienceIds(Pageable pageable);
+
 }
 

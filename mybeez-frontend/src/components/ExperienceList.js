@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ExperienceCard from './ExperienceCard';
 import FiltersModal from './FiltersModal';
 import SearchBar from './SearchBar';
 
 export default function ExperienceList() {
+    const [searchParams] = useSearchParams();
     const [experiences, setExperiences] = useState(null); // null means loading initially
-    const [position, setPosition] = useState(0);
     const [filters, setFilters] = useState({
         keyword: '',
-        categoryId: '',
+        categoryId: searchParams.get('categoryId') || '',
         sessionType: '',
         minDuration: '',
         maxDuration: '',
@@ -33,7 +34,7 @@ export default function ExperienceList() {
         if (filters.minGroupPrice && !isNaN(filters.minGroupPrice)) queryParams.append('minGroupPrice', filters.minGroupPrice);
         if (filters.maxGroupPrice && !isNaN(filters.maxGroupPrice)) queryParams.append('maxGroupPrice', filters.maxGroupPrice);
 
-        setExperiences(null); // set loading state before fetch
+        setExperiences(null); // Set loading state before fetch
         fetch(`http://localhost:8080/api/experiences?${queryParams.toString()}`)
             .then(res => {
                 if (!res.ok) throw new Error('Filter API not available');
@@ -41,11 +42,9 @@ export default function ExperienceList() {
             })
             .then(data => {
                 setExperiences(data);
-                setPosition(0);
             })
             .catch(() => {
-                setExperiences([]); // in case of error, show no results
-                setPosition(0);
+                setExperiences([]); // In case of error, show no results
             });
     };
 
@@ -53,84 +52,36 @@ export default function ExperienceList() {
         fetchExperiences();
     }, [filters]);
 
-    const cardWidth = 288;
-    const visibleCards = 4;
-    const maxPosition = Math.max(0, (experiences?.length - visibleCards) * cardWidth);
-
-    const slideLeft = () => setPosition(prev => Math.max(0, prev - cardWidth));
-    const slideRight = () => setPosition(prev => Math.min(maxPosition, prev + cardWidth));
-
     return (
-        <div className="relative max-w-7xl mx-auto px-6 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             {/* Flex container for SearchBar and Filter button */}
-            <div className="flex items-center gap-4 mb-6">
-                <div className="flex-grow">
-                    <SearchBar
-                        searchTerm={filters.keyword}
-                        setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
-                        handleSearch={fetchExperiences}
-                    />
-                </div>
+            {/* Centered container for SearchBar and Filter button */}
+            <div className="flex justify-center items-center flex-wrap gap-4 mb-8">
+                <SearchBar
+                    searchTerm={filters.keyword}
+                    setSearchTerm={(keyword) => setFilters(prev => ({ ...prev, keyword }))}
+                    handleSearch={fetchExperiences}
+                />
                 <FiltersModal
                     onApply={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
                 />
             </div>
 
-            <div className="flex items-center justify-between mb-8">
-                <h2 className="text-xl font-semibold text-gray-900 tracking-tight flex items-center">
-                    Available Experiences <span className="ml-2 text-gray-500 text-2xl font-bold">{'>'}</span>
+            <div className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+                    Available Experiences
                 </h2>
-
-                <div className="flex items-center gap-4">
-                    <button
-                        onClick={slideLeft}
-                        className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition"
-                        aria-label="Scroll left"
-                    >
-                        <svg
-                            className="w-4 h-4 text-gray-600"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
-                        >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                        </svg>
-                    </button>
-                    <button
-                        onClick={slideRight}
-                        className="w-8 h-8 flex items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 transition"
-                        aria-label="Scroll right"
-                    >
-                        <svg
-                            className="w-4 h-4 text-gray-600"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            viewBox="0 0 24 24"
-                        >
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </div>
             </div>
 
-            <div className="overflow-hidden">
+            <div>
                 {experiences === null ? (
-                    <p className="text-center py-10 text-gray-600">Loading experiences...</p>
+                    <p className="text-center py-10 text-gray-600">Loading experiences... ⏳</p>
                 ) : experiences.length === 0 ? (
-                    <p className="text-center py-10 text-gray-600">No results found.</p>
+                    <p className="text-center py-10 text-gray-600">No results found. 😔</p>
                 ) : (
-                    <div
-                        className="flex transition-transform duration-500"
-                        style={{ transform: `translateX(-${position}px)` }}
-                    >
+                    <div className="flex flex-wrap justify-center -mx-3">
                         {experiences.map(exp => (
-                            <div
-                                key={exp.id}
-                                className="flex-shrink-0 w-72 mr-4 last:mr-0"
-                                style={{ minWidth: cardWidth }}
-                            >
+                            <div key={exp.id} className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 p-3">
                                 <ExperienceCard experience={exp} />
                             </div>
                         ))}
